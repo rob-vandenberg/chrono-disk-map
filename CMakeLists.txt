@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.2.20 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.2.21 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.2.20
+# CMakeLists.txt 0.2.21
 
 # --- Version history ----------------------------------------------------
+# v0.2.21: The command line
 # v0.2.20: Edit > Configure
 # v0.2.19: Snapshots
 # v0.2.18: The export
@@ -46,6 +47,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/filter.h
     src/core/change_watcher.cpp
     src/core/change_watcher.h
+    src/core/command_line.cpp
+    src/core/command_line.h
     src/core/export_configurations.cpp
     src/core/export_configurations.h
     src/core/export_template.cpp
@@ -80,6 +83,8 @@ target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
 add_library(chrono_disk_map_ui STATIC
     src/ui/app_settings.cpp
     src/ui/app_settings.h
+    src/ui/command_runner.cpp
+    src/ui/command_runner.h
     src/ui/export_window.cpp
     src/ui/export_window.h
     src/ui/file_clipboard.cpp

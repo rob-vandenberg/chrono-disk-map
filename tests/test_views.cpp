@@ -31,9 +31,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.2.19
+// test_views.cpp 0.2.21
 
 // --- Version history ----------------------------------------------------
+// v0.2.21: Every key of chapter 17
 // v0.2.19: A snapshot opens as a view
 // v0.2.17: The log console, changes on the disk in a view
 // v0.1.16: The full right-click menu, Rename, Copy and Cut, Properties (6.5)
@@ -73,6 +74,7 @@ private slots:
     void a_filter_follows_changes_without_starting_over();
     void a_snapshot_opens_as_a_view_of_its_own();
     void a_file_that_is_no_snapshot_keeps_the_start_dialog_open();
+    void every_key_of_chapter_17_does_its_work();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -857,6 +859,82 @@ void TestViews::a_file_that_is_no_snapshot_keeps_the_start_dialog_open()
     dialog.snapshotField()->setText(whole);
     dialog.startSnapshot();
     QVERIFY(!dialog.isVisible());
+}
+
+void TestViews::every_key_of_chapter_17_does_its_work()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    AppSettings settings;
+    settings.zoomAnimationDuration = 0;
+    MainWindow window;
+    ViewManager views(&window, settings);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowActive(&window));
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    MapWidget* map = view->map();
+    map->setFocus();
+    auto press = [map](int key, Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        QTest::keyClick(map, static_cast<Qt::Key>(key), modifiers);
+    };
+    // Detail: Ctrl+- and Ctrl++, also Ctrl+= and the keypad
+    const int level = map->detailLevel();
+    press(Qt::Key_Minus, Qt::ControlModifier);
+    QCOMPARE(map->detailLevel(), level - 1);
+    press(Qt::Key_Plus, Qt::ControlModifier);
+    QCOMPARE(map->detailLevel(), level);
+    press(Qt::Key_Equal, Qt::ControlModifier);
+    QCOMPARE(map->detailLevel(), level + 1);
+    press(Qt::Key_Minus, Qt::ControlModifier | Qt::KeypadModifier);
+    QCOMPARE(map->detailLevel(), level);
+    press(Qt::Key_Plus, Qt::ControlModifier | Qt::KeypadModifier);
+    QCOMPARE(map->detailLevel(), level + 1);
+    // Styles and spaces
+    const bool classes = map->fileClassesStyle();
+    press(Qt::Key_T, Qt::ControlModifier);
+    QCOMPARE(map->fileClassesStyle(), !classes);
+    const bool free = map->showFreeSpace();
+    press(Qt::Key_F, Qt::ControlModifier);
+    QCOMPARE(map->showFreeSpace(), !free);
+    const bool unknown = map->showUnknownSpace();
+    press(Qt::Key_U, Qt::ControlModifier);
+    QCOMPARE(map->showUnknownSpace(), !unknown);
+    // Navigation: into a folder, Upper level, Backspace, Shift+Backspace, Ctrl+Home
+    const NodeIndex photos = nodeNamed(tree, QStringLiteral("photos"));
+    const NodeIndex year = nodeNamed(tree, QStringLiteral("2024"));
+    view->zoomInto(photos);
+    view->zoomInto(year);
+    QCOMPARE(map->focus(), year);
+    press(Qt::Key_Up, Qt::ControlModifier);
+    QCOMPARE(map->focus(), photos);
+    press(Qt::Key_Backspace);
+    QCOMPARE(map->focus(), year);
+    press(Qt::Key_Backspace, Qt::ShiftModifier);
+    QCOMPARE(map->focus(), photos);
+    press(Qt::Key_Home, Qt::ControlModifier);
+    QCOMPARE(map->focus(), tree.root());
+    // Tags: Ctrl+1 and 3 without Ctrl; Ctrl+0 and 0 remove every tag in the view
+    map->setSelected(photos);
+    press(Qt::Key_1, Qt::ControlModifier);
+    QCOMPARE(tree.node(photos).tag(), 1);
+    press(Qt::Key_3);
+    QCOMPARE(tree.node(photos).tag(), 3);
+    press(Qt::Key_0);
+    QCOMPARE(tree.node(photos).tag(), 0);
+    // Backspace in the filter field edits the text, and Enter applies the filter
+    auto* field = view->findChild<QLineEdit*>();
+    field->setFocus();
+    QTest::keyClicks(field, QStringLiteral("*.txtx"));
+    QTest::keyClick(field, Qt::Key_Backspace);
+    QCOMPARE(field->text(), QStringLiteral("*.txt"));
+    QCOMPARE(map->focus(), tree.root());
+    QTest::keyClick(field, Qt::Key_Return);
+    QCOMPARE(view->appliedFilter(), QStringLiteral("*.txt"));
+    // Ctrl+N: the start dialog
+    press(Qt::Key_N, Qt::ControlModifier);
+    QTRY_VERIFY_WITH_TIMEOUT(window.findChild<StartDialog*>() && window.findChild<StartDialog*>()->isVisible(), 2000);
 }
 
 QTEST_MAIN(TestViews)

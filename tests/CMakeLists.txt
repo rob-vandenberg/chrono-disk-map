@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.2.20
+# tests/CMakeLists.txt 0.2.21
 
 # --- Version history ----------------------------------------------------
+# v0.2.21: The tests of the command line
 # v0.2.20: The test of the settings window
 # v0.2.19: The test of snapshots
 # v0.2.18: The test of the export
@@ -42,6 +43,7 @@ add_core_test(test_filter)
 add_core_test(test_desktop_files)
 add_core_test(test_export)
 add_core_test(test_snapshot)
+add_core_test(test_command_line)
 
 # A test of the user interface, run without a screen
 function(add_ui_test name)
@@ -56,3 +58,4 @@ add_ui_test(test_start_dialog)
 add_ui_test(test_views)
 add_ui_test(test_export_window)
 add_ui_test(test_settings_dialog)
+add_ui_test(test_command_runner)

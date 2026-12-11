@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.2.20
+// view_window.cpp 0.2.21
 
 // --- Version history ----------------------------------------------------
+// v0.2.21: A filter from the command line
 // v0.2.20: Changed settings reach an open view: the map, and a filter that names a file class
 // v0.2.19: A snapshot's title and status say "Snapshot"; it offers no Rename or Move to Trash
 // v0.2.17: Changes on the disk: the filter follows, the changed elements flash; "full scan..." only for a scan
@@ -544,6 +545,13 @@ void ViewWindow::treeReplaced()
     updateState();
     emit filteringChanged();
     emit navigationChanged();
+}
+
+bool ViewWindow::applyFilterText(const QString& text)
+{
+    m_filter->setText(text);
+    applyFilter();
+    return m_appliedFilter == text;
 }
 
 void ViewWindow::settingsChanged()

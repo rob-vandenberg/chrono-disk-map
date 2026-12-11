@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.2.20
+// view_manager.h 0.2.21
 
 // --- Version history ----------------------------------------------------
+// v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
 // v0.2.20: Edit > Configure: the settings change, are stored and reach every view
 // v0.2.19: Opening a snapshot
 // v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
@@ -43,10 +44,15 @@ public:
     ViewWindow* openView(const QString& path);
     // Opens a view on a snapshot (13.2); returns nullptr (after telling the user why) when it cannot be read
     ViewWindow* openSnapshot(const QString& file);
+    // A run that closes itself (autoclose): a path that cannot be opened is reported in the log console and on the
+    // terminal, never in a message box that waits for a click
+    void setUnattended(bool unattended) { m_unattended = unattended; }
     ViewWindow* activeView() const;
     std::size_t masterScanCount() const { return m_scans.size(); }
 
 private:
+    void warn(const QString& text);
+    bool m_unattended = false;
     struct MasterScan
     {
         std::unique_ptr<Scanner> scanner;

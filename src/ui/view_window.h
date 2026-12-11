@@ -8,9 +8,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.2.20
+// view_window.h 0.2.21
 
 // --- Version history ----------------------------------------------------
+// v0.2.21: A filter from the command line
 // v0.2.20: Changed settings reach an open view
 // v0.2.17: A removed file leaves the filter's counts on its own
 // v0.1.16: The full right-click menu, Rename
@@ -65,6 +66,8 @@ public:
     void applyFilter();
     // Edit > Configure changed the settings (14)
     void settingsChanged();
+    // Puts a filter in the filter field and applies it (the command line, 15.4.3); false when it cannot be read
+    bool applyFilterText(const QString& text);
     QString appliedFilter() const { return m_appliedFilter; }
     const FilterRun& filterRun() const { return m_filterRun; }
     bool isFiltering() const { return m_filterRun.isFiltering(); }

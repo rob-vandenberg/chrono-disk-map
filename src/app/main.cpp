@@ -1,15 +1,20 @@
 #include "app/qt_arguments.h"
+#include "core/command_line.h"
 #include "ui/app_settings.h"
+#include "ui/command_runner.h"
 #include "ui/main_window.h"
 #include "ui/view_manager.h"
 
 #include <QApplication>
 #include <QIcon>
+#include <QMessageBox>
+#include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 0.2.20
+// main.cpp 0.2.21
 
 // --- Version history ----------------------------------------------------
+// v0.2.21: The command line: scan, load, filter, export, autoclose
 // v0.2.20: The settings can change while the program runs (Edit > Configure)
 // v0.0.8: The settings are read at the start; the views open on the chosen place
 // v0.0.7: The start dialog opens at the start
@@ -26,10 +31,32 @@ int main(int argc, char* argv[])
 
     QApplication::setOrganizationName(QStringLiteral("chrono-disk-map"));  // settings in ~/.config/chrono-disk-map/
 
+    // The program's own commands come from its original arguments, never from what Qt was given (L-9)
+    QStringList arguments;
+    for (int index = 1; index < argc; ++index)
+        arguments << QString::fromLocal8Bit(argv[index]);
+    std::vector<Command> commands;
+    QString error;
+    const bool readable = parseCommandLine(arguments, commands, &error);
+
+    if (!readable && arguments.contains(QStringLiteral("autoclose"), Qt::CaseInsensitive)) {
+        // A run meant to close itself ends at once with the reason on the terminal: nobody may be there to read a box
+        std::fprintf(stderr, "The command line cannot be read. %s\n", error.toLocal8Bit().constData());
+        return 1;
+    }
     AppSettings settings = AppSettings::load();
     MainWindow window;
     ViewManager views(&window, settings);
+    CommandRunner runner(&window, &views);
+    QObject::connect(&runner, &CommandRunner::finished, &application, [](int exitCode) { QApplication::exit(exitCode); });
     window.show();
-    window.showStartDialogWhenPlaced();
+    if (!readable) {
+        // Nothing of a command line that cannot be read is run; the program starts as without one (15.4)
+        QMessageBox::warning(&window, QStringLiteral("Chrono Disk Map"),
+                             QStringLiteral("The command line cannot be read.\n%1").arg(error));
+        commands.clear();
+    }
+    if (!runner.run(commands) && !runner.isWaiting())
+        window.showStartDialogWhenPlaced();
     return application.exec();
 }

@@ -175,3 +175,12 @@ Step 16: Edit > Configure (chapter 14): the dialog "Chrono Disk Map Configuratio
 Behavior, Look and Styles, every slider, check box and colour, the File Classes list with add, delete, Description,
 Extensions and Class color. OK stores the settings and applies them at once to every open view and scan; Cancel
 forgets every change. DynaSmooth now draws fewer frames while the mouse rests. Test: `test_settings_dialog`.
+
+## 0.2.21 (12 December 2026)
+
+Step 17: the command line (15.4): scan and load, several of each and ";" separated paths, filter, export once the scan
+and the filter are done, autoclose with exit code 1 when anything failed; anything the person does cancels the
+waiting exports and the autoclose; an unknown command gives a message naming it. A relative path is taken from the
+folder the program was started in. With autoclose, nothing waits for a click: a path that cannot be opened goes to
+the log console and the terminal. The Help menu items stay as they are. A test presses every key of chapter 17. Tests:
+`test_command_line`, `test_command_runner`, and `every_key_of_chapter_17_does_its_work` in `test_views`.

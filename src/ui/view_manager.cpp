@@ -18,11 +18,13 @@
 #include <QMenu>
 #include <QMdiSubWindow>
 #include <QMessageBox>
+#include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.2.20
+// view_manager.cpp 0.2.21
 
 // --- Version history ----------------------------------------------------
+// v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
 // v0.2.20: Edit > Configure: the settings change, are stored and reach every view
 // v0.2.19: Opening a snapshot; the scan actions are off on a snapshot
 // v0.2.18: File > Export to file opens the export window on the active view's focus
@@ -127,8 +129,7 @@ ViewWindow* ViewManager::openView(const QString& path)
         auto created = std::make_unique<Scanner>(MountTable::readSystem());
         QString error;
         if (!created->start(place, &error)) {
-            QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
-                                 QStringLiteral("Cannot scan \"%1\".\n%2").arg(path, error));
+            warn(QStringLiteral("Cannot scan \"%1\".\n%2").arg(path, error));
             return nullptr;
         }
         scanner = created.get();
@@ -165,6 +166,16 @@ void ViewManager::applySettings(const AppSettings& settings)
     updateActions();
 }
 
+void ViewManager::warn(const QString& text)
+{
+    if (!m_unattended) {
+        QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"), text);
+        return;
+    }
+    std::fprintf(stderr, "%s\n", text.toLocal8Bit().constData());
+    m_window->logConsole()->addLine(QString(text).replace(QLatin1Char('\n'), QLatin1Char(' ')), true);
+}
+
 ViewWindow* ViewManager::openSnapshot(const QString& file)
 {
     auto created = std::make_unique<Scanner>(MountTable{});
@@ -174,8 +185,7 @@ ViewWindow* ViewManager::openSnapshot(const QString& file)
     const bool loaded = created->loadSnapshot(file, &error);
     QApplication::restoreOverrideCursor();
     if (!loaded) {
-        QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
-                             QStringLiteral("Cannot open the snapshot \"%1\".\n%2").arg(file, error));
+        warn(QStringLiteral("Cannot open the snapshot \"%1\".\n%2").arg(file, error));
         return nullptr;
     }
     Scanner* scanner = created.get();
