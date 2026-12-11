@@ -8,9 +8,11 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.1.16
+// view_window.h 0.2.20
 
 // --- Version history ----------------------------------------------------
+// v0.2.20: Changed settings reach an open view
+// v0.2.17: A removed file leaves the filter's counts on its own
 // v0.1.16: The full right-click menu, Rename
 // v0.1.15: Keeping the place by its path through a new master scan or a scan of the view
 // v0.1.14: The right-click menu, Move to Trash, the colour tags
@@ -61,6 +63,8 @@ public:
 
     // The filter (SPECIFICATION.md chapter 8): applies the text of the filter field
     void applyFilter();
+    // Edit > Configure changed the settings (14)
+    void settingsChanged();
     QString appliedFilter() const { return m_appliedFilter; }
     const FilterRun& filterRun() const { return m_filterRun; }
     bool isFiltering() const { return m_filterRun.isFiltering(); }

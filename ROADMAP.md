@@ -24,6 +24,6 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | 13 | 0.2.17 | File system changes detection, the log console, the taskbar flash after a hidden scan (4.6, 4.7, 4.8, 15.1) | Done |
 | 14 | 0.2.18 | Export: the template language, the export window with preview, the five built-in configurations, store, delete, import and export of configurations (13.1) | Done |
 | 15 | 0.2.19 | Snapshots: writing and reading `.cdmsnap`, opening one from the start dialog, by dropping it, as a view without change detection (13.2) | Done |
-| 16 | 0.2.20 | Settings window Edit > Configure: the five pages with every setting working (look reworked later, the owner) (chapter 14) | Not started |
+| 16 | 0.2.20 | Settings window Edit > Configure: the five pages with every setting working (look reworked later, the owner) (chapter 14) | Done |
 | 17 | 0.2.21 | Command line (scan, load, filter, export, autoclose), the Help menu items, a last check of every key of chapter 17 and of the main window and map against the key captures (15.2, 15.4, chapter 17) | Not started |
 | 18 | 0.0.11 | Packages: `packaging/`, `.deb` and `.rpm` (R-22); brought forward after step 9 (the owner); a version of its own, as its install rule changes `CMakeLists.txt` (code) | Done |

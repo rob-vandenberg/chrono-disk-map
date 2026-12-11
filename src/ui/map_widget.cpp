@@ -19,9 +19,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.2.19
+// map_widget.cpp 0.2.20
 
 // --- Version history ----------------------------------------------------
+// v0.2.20: Changed settings reach an open map; DynaSmooth: fewer frames while the person does nothing
 // v0.2.19: A snapshot shows no free or unknown space: the disk of today is not the snapshot's
 // v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
 // v0.1.15: A new scan's tree: the hover, selection and zoom start over
@@ -55,12 +56,7 @@ MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
     m_fileClassesStyle = settings.defaultViewStyle == 1;
     m_showFreeSpace = settings.showFreeSpaceOnNewViews;
     m_showUnknownSpace = settings.showUnknownSpaceOnNewViews;
-    for (const FileClass& fileClass : settings.fileClasses) {
-        for (const QString& extension : fileClass.extensions)
-            m_classColours.insert(extension.trimmed().toLower(), fileClass.colour);
-        if (fileClass.executables)
-            m_executableColour = fileClass.colour;
-    }
+    readClassColours();
     connect(&m_frameTimer, &QTimer::timeout, this, &MapWidget::checkForChanges);
     connect(&m_zoomTimer, &QTimer::timeout, this, [this] { update(); });
     m_flashClock.start();
@@ -112,6 +108,27 @@ void MapWidget::setShowUnknownSpace(bool on)
     refresh();
 }
 
+void MapWidget::readClassColours()
+{
+    m_classColours.clear();
+    m_executableColour = QColor();
+    for (const FileClass& fileClass : m_settings.fileClasses) {
+        for (const QString& extension : fileClass.extensions)
+            m_classColours.insert(extension.trimmed().toLower(), fileClass.colour);
+        if (fileClass.executables)
+            m_executableColour = fileClass.colour;
+    }
+}
+
+void MapWidget::settingsChanged()
+{
+    // Colours, sizes, contrast and the frame rate as now set; the view's own toggles and detail level stay
+    readClassColours();
+    if (m_frameTimer.isActive())
+        m_frameTimer.start(1000 / std::max(1, m_settings.framesPerSecond()));
+    refresh();
+}
+
 void MapWidget::refresh()
 {
     m_layoutValid = false;
@@ -121,6 +138,11 @@ void MapWidget::refresh()
 
 void MapWidget::checkForChanges()
 {
+    // DynaSmooth (14.2): after two seconds without the mouse, a growing tree is drawn at a quarter of the frame rate
+    constexpr qint64 idleMilliseconds = 2000;
+    if (m_settings.dynaSmooth && m_flashClock.elapsed() - m_lastInteraction > idleMilliseconds
+        && (++m_idleFrames % 4) != 0)
+        return;
     // While the scan runs the tree grows: draw again when it changed, at most once a frame (SPECIFICATION.md 4.1)
     if (m_scanner && m_scanner->tree() && m_scanner->tree()->revision() != m_drawnRevision)
         refresh();
@@ -584,6 +606,7 @@ bool MapWidget::event(QEvent* event)
 
 void MapWidget::mouseMoveEvent(QMouseEvent* event)
 {
+    m_lastInteraction = m_flashClock.elapsed();
     if (!m_scanner || !m_scanner->tree() || m_zooming)
         return;
     const NodeIndex node = nodeAt(event->position());
@@ -609,6 +632,7 @@ void MapWidget::leaveEvent(QEvent* event)
 
 void MapWidget::mousePressEvent(QMouseEvent* event)
 {
+    m_lastInteraction = m_flashClock.elapsed();
     if (event->button() == Qt::BackButton) {
         emit backRequested();
         return;

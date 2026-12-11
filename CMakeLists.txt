@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.2.19 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.2.20 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.2.19
+# CMakeLists.txt 0.2.20
 
 # --- Version history ----------------------------------------------------
+# v0.2.20: Edit > Configure
 # v0.2.19: Snapshots
 # v0.2.18: The export
 # v0.2.17: Changes on the disk, the log console
@@ -93,6 +94,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/map_widget.h
     src/ui/properties_dialog.cpp
     src/ui/properties_dialog.h
+    src/ui/settings_dialog.cpp
+    src/ui/settings_dialog.h
     src/ui/start_dialog.cpp
     src/ui/start_dialog.h
     src/ui/status_progress.cpp

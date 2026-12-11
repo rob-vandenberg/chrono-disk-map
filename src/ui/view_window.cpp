@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.2.19
+// view_window.cpp 0.2.20
 
 // --- Version history ----------------------------------------------------
+// v0.2.20: Changed settings reach an open view: the map, and a filter that names a file class
 // v0.2.19: A snapshot's title and status say "Snapshot"; it offers no Rename or Move to Trash
 // v0.2.17: Changes on the disk: the filter follows, the changed elements flash; "full scan..." only for a scan
 // v0.1.16: The full right-click menu: Open with, terminal, the actions of installed programs, Compress, Extract,
@@ -543,6 +544,32 @@ void ViewWindow::treeReplaced()
     updateState();
     emit filteringChanged();
     emit navigationChanged();
+}
+
+void ViewWindow::settingsChanged()
+{
+    m_map->settingsChanged();
+    // A filter may name a file class whose extensions changed: it is read again and filters from the start
+    if (!m_appliedFilter.isEmpty() && m_filterRun.isActive()) {
+        std::vector<FilterClass> classes;
+        for (const FileClass& fileClass : m_settings.fileClasses)
+            classes.push_back({fileClass.description, fileClass.extensions, fileClass.executables});
+        Filter filter;
+        if (filter.parse(m_appliedFilter, classes)) {
+            m_filterRun.start(*m_scanner->tree(), filter, QDateTime::currentSecsSinceEpoch());
+            m_shownPercent = -1;
+            startFilterWork();
+            emit filteringChanged();
+        } else if (m_filter->text() == m_appliedFilter) {
+            // The class it names is gone: the text turns red and the last valid filter stays, as for a filter that
+            // cannot be read (8.6.9)
+            QPalette colours = m_filter->palette();
+            colours.setColor(QPalette::Text, Qt::red);
+            m_filter->setPalette(colours);
+            m_filterButton->setEnabled(true);
+        }
+    }
+    updateState();
 }
 
 void ViewWindow::findWantedFocus()

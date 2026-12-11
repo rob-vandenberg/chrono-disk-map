@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.2.19
+// view_manager.h 0.2.20
 
 // --- Version history ----------------------------------------------------
+// v0.2.20: Edit > Configure: the settings change, are stored and reach every view
 // v0.2.19: Opening a snapshot
 // v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
 // v0.1.13: The views, for "Filtering..."
@@ -33,7 +34,9 @@ class ViewManager : public QObject
     Q_OBJECT
 
 public:
-    ViewManager(MainWindow* window, const AppSettings& settings);
+    ViewManager(MainWindow* window, AppSettings& settings);
+    // Takes changed settings: stores them and applies them to every view and scan
+    void applySettings(const AppSettings& settings);
     ~ViewManager() override;
 
     // Opens a view on a folder; returns nullptr (after telling the user why) when it cannot be scanned
@@ -60,7 +63,7 @@ private:
     void updateActions();
 
     MainWindow* m_window;
-    const AppSettings& m_settings;
+    AppSettings& m_settings;
     std::vector<MasterScan> m_scans;
     QList<QPointer<ViewWindow>> m_views;  // every open view; a closed one turns null
     QTimer m_statusTimer;  // updates the master status while a scan runs

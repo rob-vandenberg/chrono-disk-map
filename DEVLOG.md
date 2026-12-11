@@ -168,3 +168,10 @@ focus (names, sizes, dates, attributes, tags); written by the export's "Chrono D
 opened from the start dialog (chosen, typed or dropped) or by a drop on the main window, as a view "<path> -
 Snapshot" that is never scanned again or watched. A damaged or foreign file is refused with a message and the start
 dialog stays open. Tests: `test_snapshot`, `test_views`, `test_export`.
+
+## 0.2.20 (12 December 2026)
+
+Step 16: Edit > Configure (chapter 14): the dialog "Chrono Disk Map Configuration" with Geometry, Animation,
+Behavior, Look and Styles, every slider, check box and colour, the File Classes list with add, delete, Description,
+Extensions and Class color. OK stores the settings and applies them at once to every open view and scan; Cancel
+forgets every change. DynaSmooth now draws fewer frames while the mouse rests. Test: `test_settings_dialog`.

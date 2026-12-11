@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.2.19
+# tests/CMakeLists.txt 0.2.20
 
 # --- Version history ----------------------------------------------------
+# v0.2.20: The test of the settings window
 # v0.2.19: The test of snapshots
 # v0.2.18: The test of the export
 # v0.1.16: The test of the desktop files and menu additions
@@ -54,3 +55,4 @@ add_ui_test(test_main_window)
 add_ui_test(test_start_dialog)
 add_ui_test(test_views)
 add_ui_test(test_export_window)
+add_ui_test(test_settings_dialog)

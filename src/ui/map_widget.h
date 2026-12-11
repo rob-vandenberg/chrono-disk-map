@@ -9,9 +9,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.2.17
+// map_widget.h 0.2.20
 
 // --- Version history ----------------------------------------------------
+// v0.2.20: Changed settings reach an open map
 // v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
 // v0.1.15: A new scan's tree: the hover, selection and zoom start over
 // v0.1.14: The right-click menu's request; the colour tags' triangles
@@ -55,6 +56,8 @@ public:
     const MapLayout& layout();
     // Draws again from the tree, after the tree or a setting changed
     void refresh();
+    // Edit > Configure changed the settings: draws with them at once
+    void settingsChanged();
     // The filter of this view (chapter 8); none shows every element at its full size
     void setFilterRun(const FilterRun* run);
     // The size on disk an element shows: under the filter, the size of what matches
@@ -114,6 +117,7 @@ private:
     bool m_fileClassesStyle = false;
     bool m_showFreeSpace = false;
     bool m_showUnknownSpace = false;
+    void readClassColours();
     QHash<QString, QColor> m_classColours;      // by extension, lower case
     QColor m_executableColour;                  // the class of files with the executable permission, if any
     NodeIndex m_hovered = noNode;
@@ -128,4 +132,6 @@ private:
     QHash<NodeIndex, qint64> m_flashUntil;  // changed elements, until when they are drawn lighter
     QElapsedTimer m_flashClock;
     QTimer m_flashTimer;
+    qint64 m_lastInteraction = 0;  // when the mouse last moved or pressed, on m_flashClock
+    int m_idleFrames = 0;
 };
