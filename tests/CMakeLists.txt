@@ -1,5 +1,5 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.0.9
+# tests/CMakeLists.txt 0.0.10
 
 # --- Version history ----------------------------------------------------
 # v0.0.9: The test of the ages as text

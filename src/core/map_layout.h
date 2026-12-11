@@ -6,9 +6,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// map_layout.h 0.0.5
+// map_layout.h 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The free and unknown space blocks of a partition
 // v0.0.5: Initial release
 
 // How a map is laid out (SPECIFICATION.md 5.1, 5.2, chapter 7, 14.1).
@@ -20,14 +21,17 @@ struct LayoutSettings
     bool sortItems = true;          // the larger elements first (top left)
     double headerHeight = 13;       // the header strip of an open folder (pixels)
     double padding = 2;             // between a folder's border and its content (pixels)
+    qint64 freeSpace = 0;           // a block "Free space" among the focus's content, when above 0 (chapter 11)
+    qint64 unknownSpace = 0;        // a block "Unknown space" among the focus's content, when above 0
 };
 
 // One block of the map.
 struct MapBlock
 {
-    enum class Kind { file, openFolder, closedFolder };
+    enum class Kind { file, openFolder, closedFolder, freeSpace, unknownSpace };
 
-    NodeIndex node = noNode;
+    NodeIndex node = noNode;        // noNode for the free and unknown space blocks
+    qint64 size = 0;                // the free and unknown space blocks: their size
     QRectF rect;
     int level = 0;                  // 0 the focus, 1 its children, ...
     Kind kind = Kind::file;

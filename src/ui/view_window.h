@@ -6,9 +6,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.0.9
+// view_window.h 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The colour style and the free and unknown space of the view
 // v0.0.9: Navigation: zoom in, Back, Forward, Upper level, Home; the detail level
 // v0.0.8: Initial release
 
@@ -46,6 +47,9 @@ public:
     bool canGoForward() const { return !m_forward.isEmpty(); }
     bool canGoUp() const;
     int detailLevel() const;
+    void setFileClassesStyle(bool on);
+    void setShowFreeSpace(bool on);
+    void setShowUnknownSpace(bool on);
 
 signals:
     // The focus, the history or the detail level changed

@@ -14,9 +14,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.0.9
+// view_manager.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: File Classes style, Show free space, Show unaccessible space act on the active view
 // v0.0.9: Back, Forward, Upper level, Home, Less and More detail act on the active view
 // v0.0.8: Initial release
 
@@ -30,6 +31,16 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
         {window->backAction, &ViewWindow::goBack},        {window->forwardAction, &ViewWindow::goForward},
         {window->upperLevelAction, &ViewWindow::goUp},    {window->homeAction, &ViewWindow::goHome},
         {window->lessDetailAction, &ViewWindow::lessDetail}, {window->moreDetailAction, &ViewWindow::moreDetail}};
+    const std::pair<QAction*, void (ViewWindow::*)(bool)> toggles[] = {
+        {window->fileClassesAction, &ViewWindow::setFileClassesStyle},
+        {window->freeSpaceAction, &ViewWindow::setShowFreeSpace},
+        {window->unknownSpaceAction, &ViewWindow::setShowUnknownSpace}};
+    for (const auto& [action, toggle] : toggles) {
+        connect(action, &QAction::triggered, this, [this, toggle = toggle](bool on) {
+            if (ViewWindow* view = activeView())
+                (view->*toggle)(on);
+        });
+    }
     for (const auto& [action, command] : commands) {
         connect(action, &QAction::triggered, this, [this, command = command] {
             if (ViewWindow* view = activeView())
@@ -162,4 +173,11 @@ void ViewManager::updateActions()
     m_window->homeAction->setEnabled(view && view->canGoUp());
     m_window->lessDetailAction->setEnabled(view && view->detailLevel() > 1);
     m_window->moreDetailAction->setEnabled(view && view->detailLevel() < 15);
+    // The toggles show the active view's own state, drawn pressed in when on (2.2.3)
+    m_window->fileClassesAction->setEnabled(view);
+    m_window->freeSpaceAction->setEnabled(view);
+    m_window->unknownSpaceAction->setEnabled(view);
+    m_window->fileClassesAction->setChecked(view && view->map()->fileClassesStyle());
+    m_window->freeSpaceAction->setChecked(view && view->map()->showFreeSpace());
+    m_window->unknownSpaceAction->setChecked(view && view->map()->showUnknownSpace());
 }

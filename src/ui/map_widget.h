@@ -3,14 +3,16 @@
 #include "core/map_layout.h"
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QPixmap>
 #include <QTimer>
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.0.9
+// map_widget.h 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The File Classes style; the free and unknown space blocks
 // v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
 // v0.0.8: Initial release
 
@@ -33,6 +35,15 @@ public:
     NodeIndex selected() const { return m_selected; }
     void setSelected(NodeIndex node);
     NodeIndex hovered() const { return m_hovered; }
+    // The colour style and the special blocks of this view (SPECIFICATION.md chapters 10, 11)
+    bool fileClassesStyle() const { return m_fileClassesStyle; }
+    void setFileClassesStyle(bool on);
+    bool showFreeSpace() const { return m_showFreeSpace; }
+    void setShowFreeSpace(bool on);
+    bool showUnknownSpace() const { return m_showUnknownSpace; }
+    void setShowUnknownSpace(bool on);
+    // The colour a node is drawn in before shading by level: drive, folder, file class or file
+    QColor baseColour(NodeIndex node) const;
     QString toolTipText(NodeIndex node) const;
     int detailLevel() const { return m_detailLevel; }
     void setDetailLevel(int level);
@@ -68,9 +79,10 @@ private:
     NodeIndex nodeAt(const QPointF& point);
     QRectF mapArea() const;
     LayoutSettings layoutSettings() const;
-    QColor baseColour(NodeIndex node) const;
+    LayoutSettings layoutSettingsWithSpace() const;  // with the free and unknown space of a partition's focus
     QString headerText(NodeIndex node, bool focus) const;
     void drawCentredText(QPainter& painter, const QRectF& rect, NodeIndex node) const;
+    void drawCentredLines(QPainter& painter, const QRectF& rect, const QString& name, const QString& size) const;
 
     const AppSettings& m_settings;
     Scanner* m_scanner = nullptr;
@@ -82,12 +94,18 @@ private:
     bool m_pictureValid = false;
     quint64 m_drawnRevision = 0;
     QTimer m_frameTimer;
+    bool m_fileClassesStyle = false;
+    bool m_showFreeSpace = false;
+    bool m_showUnknownSpace = false;
+    QHash<QString, QColor> m_classColours;      // by extension, lower case
+    QColor m_executableColour;                  // the class of files with the executable permission, if any
     NodeIndex m_hovered = noNode;
     NodeIndex m_selected = noNode;
     // The zoom animation: the old picture, and the block of the new focus in it
     bool m_zooming = false;
     QPixmap m_zoomFrom;
     QRectF m_zoomStart;
+    LayoutSettings m_zoomSettings;
     QElapsedTimer m_zoomClock;
     QTimer m_zoomTimer;
 };

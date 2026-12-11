@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.9 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.10 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.9
+# CMakeLists.txt 0.0.10
 
 # --- Version history ----------------------------------------------------
+# v0.0.10: The space of a partition; the colour styles
 # v0.0.9: Ages as text for the tooltips
 # v0.0.8: The views and the map drawing
 # v0.0.7: The start dialog
@@ -35,6 +36,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/mount_table.h
     src/core/name_store.cpp
     src/core/name_store.h
+    src/core/partition_space.cpp
+    src/core/partition_space.h
     src/core/scanner.cpp
     src/core/scanner.h
     src/core/size_text.cpp

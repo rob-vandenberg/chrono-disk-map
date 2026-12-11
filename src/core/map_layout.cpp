@@ -4,17 +4,19 @@
 #include <cmath>
 
 // --- Version ------------------------------------------------------------
-// map_layout.cpp 0.0.5
+// map_layout.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The free and unknown space blocks of a partition
 // v0.0.5: Initial release
 
 namespace {
 
 struct Item
 {
-    NodeIndex node;         // noNode: the rest, too small to draw, kept only so the others keep their size
+    NodeIndex node;         // noNode: the rest, too small to draw, or a free or unknown space block
     double weight;
+    MapBlock::Kind special = MapBlock::Kind::file;  // freeSpace or unknownSpace for those blocks
 };
 
 class Layouter
@@ -27,10 +29,10 @@ public:
         m_preferredShape = std::pow(2.0, (std::clamp(settings.proportion, 0.0, 1.0) - 0.5) * 4.0);
     }
 
-    void placeFolder(NodeIndex folder, const QRectF& rect, int level, int blockIndex);
+    void placeFolder(NodeIndex folder, const QRectF& rect, int level, int blockIndex, bool isFocus = false);
 
 private:
-    std::vector<Item> itemsOf(NodeIndex folder, const QRectF& rect) const;
+    std::vector<Item> itemsOf(NodeIndex folder, const QRectF& rect, bool isFocus) const;
     void squarify(const std::vector<Item>& items, QRectF rect, int level, int parentBlock);
     double shapeCost(double width, double height) const;
     void placeItem(const Item& item, const QRectF& rect, int level, int parentBlock);
@@ -41,9 +43,13 @@ private:
     double m_preferredShape = 1;
 };
 
-std::vector<Item> Layouter::itemsOf(NodeIndex folder, const QRectF& rect) const
+std::vector<Item> Layouter::itemsOf(NodeIndex folder, const QRectF& rect, bool isFocus) const
 {
-    const double total = static_cast<double>(m_tree.node(folder).diskSize);
+    // The focus of a partition may hold the free and unknown space as blocks of their own (chapter 11)
+    const double freeSpace = isFocus ? static_cast<double>(std::max<qint64>(0, m_settings.freeSpace)) : 0.0;
+    const double unknownSpace = isFocus ? static_cast<double>(std::max<qint64>(0, m_settings.unknownSpace)) : 0.0;
+    const double content = static_cast<double>(m_tree.node(folder).diskSize);
+    const double total = content + freeSpace + unknownSpace;
     const double area = rect.width() * rect.height();
     // An element whose area would stay below a quarter of the smallest block can never be drawn: such elements are
     // gathered into one rest at the end, so a folder of a hundred thousand files costs no sorting of them all
@@ -62,6 +68,11 @@ std::vector<Item> Layouter::itemsOf(NodeIndex folder, const QRectF& rect) const
         else
             items.push_back({child, weight});
     }
+    if (freeSpace > 0)
+        items.push_back({noNode, freeSpace, MapBlock::Kind::freeSpace});
+    if (unknownSpace > 0)
+        items.push_back({noNode, unknownSpace, MapBlock::Kind::unknownSpace});
+    sum += freeSpace + unknownSpace;
     if (m_settings.sortItems) {
         std::stable_sort(items.begin(), items.end(),
                          [](const Item& left, const Item& right) { return left.weight > right.weight; });
@@ -133,6 +144,18 @@ void Layouter::squarify(const std::vector<Item>& items, QRectF rect, int level, 
 
 void Layouter::placeItem(const Item& item, const QRectF& rect, int level, int parentBlock)
 {
+    if (item.special != MapBlock::Kind::file) {
+        if (rect.width() < m_settings.minimumSize || rect.height() < m_settings.minimumSize)
+            return;
+        MapBlock block;
+        block.kind = item.special;
+        block.size = static_cast<qint64>(item.weight);
+        block.rect = rect;
+        block.level = level;
+        block.parentBlock = parentBlock;
+        m_layout.blocks.push_back(block);
+        return;
+    }
     if (item.node == noNode)
         return;  // the rest: too small to draw
     if (rect.width() < m_settings.minimumSize || rect.height() < m_settings.minimumSize)
@@ -159,9 +182,9 @@ void Layouter::placeItem(const Item& item, const QRectF& rect, int level, int pa
         placeFolder(item.node, inside, level + 1, static_cast<int>(m_layout.blocks.size()) - 1);
 }
 
-void Layouter::placeFolder(NodeIndex folder, const QRectF& rect, int level, int blockIndex)
+void Layouter::placeFolder(NodeIndex folder, const QRectF& rect, int level, int blockIndex, bool isFocus)
 {
-    squarify(itemsOf(folder, rect), rect, level, blockIndex);
+    squarify(itemsOf(folder, rect, isFocus), rect, level, blockIndex);
 }
 
 }  // namespace
@@ -196,7 +219,7 @@ MapLayout layoutMap(const FileTree& tree, NodeIndex focus, const QRectF& area, c
         Layouter layouter(tree, settings, layout);
         // The focus's header is the line across the top of the map (5.1.3); its content fills the rest
         const QRectF inside = area.adjusted(0, settings.headerHeight, 0, 0);
-        layouter.placeFolder(focus, inside, 1, 0);
+        layouter.placeFolder(focus, inside, 1, 0, true);
     }
     return layout;
 }

@@ -10,9 +10,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.0.9
+// view_window.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The colour style and the free and unknown space of the view
 // v0.0.9: Navigation: zoom in, Back, Forward, Upper level, Home; the detail level
 // v0.0.8: Initial release
 
@@ -112,6 +113,24 @@ void ViewWindow::goHome()
     m_back.append(m_map->focus());
     m_forward.clear();
     showFocus(root, false, noNode);
+}
+
+void ViewWindow::setFileClassesStyle(bool on)
+{
+    m_map->setFileClassesStyle(on);
+    emit navigationChanged();
+}
+
+void ViewWindow::setShowFreeSpace(bool on)
+{
+    m_map->setShowFreeSpace(on);
+    emit navigationChanged();
+}
+
+void ViewWindow::setShowUnknownSpace(bool on)
+{
+    m_map->setShowUnknownSpace(on);
+    emit navigationChanged();
 }
 
 void ViewWindow::lessDetail()

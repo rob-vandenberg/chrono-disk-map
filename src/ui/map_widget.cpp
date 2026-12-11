@@ -1,6 +1,7 @@
 #include "ui/map_widget.h"
 
 #include "core/age_text.h"
+#include "core/partition_space.h"
 #include "core/scanner.h"
 #include "core/size_text.h"
 #include "ui/app_settings.h"
@@ -15,9 +16,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.0.9
+// map_widget.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The File Classes style; the free and unknown space blocks
 // v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
 // v0.0.8: Initial release
 
@@ -42,6 +44,15 @@ MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
     setAttribute(Qt::WA_OpaquePaintEvent);
     setMinimumSize(40, 40);
     setMouseTracking(true);
+    m_fileClassesStyle = settings.defaultViewStyle == 1;
+    m_showFreeSpace = settings.showFreeSpaceOnNewViews;
+    m_showUnknownSpace = settings.showUnknownSpaceOnNewViews;
+    for (const FileClass& fileClass : settings.fileClasses) {
+        for (const QString& extension : fileClass.extensions)
+            m_classColours.insert(extension.trimmed().toLower(), fileClass.colour);
+        if (fileClass.executables)
+            m_executableColour = fileClass.colour;
+    }
     connect(&m_frameTimer, &QTimer::timeout, this, &MapWidget::checkForChanges);
     connect(&m_zoomTimer, &QTimer::timeout, this, [this] { update(); });
 }
@@ -57,6 +68,24 @@ void MapWidget::setScan(Scanner* scanner, NodeIndex focus)
 void MapWidget::setDetailLevel(int level)
 {
     m_detailLevel = std::clamp(level, 1, 15);
+    refresh();
+}
+
+void MapWidget::setFileClassesStyle(bool on)
+{
+    m_fileClassesStyle = on;
+    refresh();
+}
+
+void MapWidget::setShowFreeSpace(bool on)
+{
+    m_showFreeSpace = on;
+    refresh();
+}
+
+void MapWidget::setShowUnknownSpace(bool on)
+{
+    m_showUnknownSpace = on;
     refresh();
 }
 
@@ -86,12 +115,30 @@ LayoutSettings MapWidget::layoutSettings() const
     return settings;
 }
 
+LayoutSettings MapWidget::layoutSettingsWithSpace() const
+{
+    LayoutSettings settings = layoutSettings();
+    // The free and unknown space only when the focus is the top folder of a partition (chapter 11); read once a layout
+    const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
+    if (tree && m_focus != noNode && (tree->node(m_focus).flags & NodeFlag::mountPoint)
+        && (m_showFreeSpace || m_showUnknownSpace)) {
+        const PartitionSpace space = partitionSpace(tree->pathBytes(m_focus));
+        if (space.known) {
+            if (m_showFreeSpace)
+                settings.freeSpace = space.free;
+            if (m_showUnknownSpace)  // the used space the scan did not reach
+                settings.unknownSpace = std::max<qint64>(0, space.used - tree->node(m_focus).diskSize);
+        }
+    }
+    return settings;
+}
+
 const MapLayout& MapWidget::layout()
 {
     if (!m_layoutValid) {
         const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
         const QRectF area(barWidth, 0, width() - barWidth, height());
-        m_layout = tree ? layoutMap(*tree, m_focus, area, layoutSettings()) : MapLayout{};
+        m_layout = tree ? layoutMap(*tree, m_focus, area, layoutSettingsWithSpace()) : MapLayout{};
         m_drawnRevision = tree ? tree->revision() : 0;
         m_layoutValid = true;
     }
@@ -106,11 +153,24 @@ void MapWidget::resizeEvent(QResizeEvent* event)
 
 QColor MapWidget::baseColour(NodeIndex node) const
 {
-    const Node& item = m_scanner->tree()->node(node);
+    const FileTree& tree = *m_scanner->tree();
+    const Node& item = tree.node(node);
     if (item.flags & NodeFlag::mountPoint)
         return m_settings.driveColour;
     if (item.isFolder())
         return m_settings.folderColour;
+    if (m_fileClassesStyle) {
+        // File Classes: the colour of the class of its extension; files of no class keep the default (10.3)
+        const QString name = tree.name(node);
+        const qsizetype dot = name.lastIndexOf(QLatin1Char('.'));
+        if (dot > 0) {
+            const auto found = m_classColours.constFind(name.mid(dot + 1).toLower());
+            if (found != m_classColours.cend())
+                return *found;
+        }
+        if ((item.flags & NodeFlag::executable) && m_executableColour.isValid())
+            return m_executableColour;
+    }
     return m_settings.fileColour;
 }
 
@@ -124,18 +184,23 @@ QString MapWidget::headerText(NodeIndex node, bool focus) const
 
 void MapWidget::drawCentredText(QPainter& painter, const QRectF& rect, NodeIndex node) const
 {
+    const FileTree& tree = *m_scanner->tree();
+    drawCentredLines(painter, rect, tree.name(node), sizeText(tree.node(node).diskSize));
+}
+
+void MapWidget::drawCentredLines(QPainter& painter, const QRectF& rect, const QString& name,
+                                 const QString& size) const
+{
     const QFontMetricsF metrics(painter.font());
     if (rect.height() < metrics.height() || rect.width() < metrics.averageCharWidth() * 2)
         return;  // too small for text (5.2.3)
-    const FileTree& tree = *m_scanner->tree();
-    const QString lines = tree.name(node) + QLatin1Char('\n') + sizeText(tree.node(node).diskSize);
     painter.save();
     painter.setClipRect(rect.adjusted(1, 1, -1, -1));
     // Cut off at the block's edge, without "..."
     if (rect.height() >= metrics.height() * 2)
-        painter.drawText(rect, Qt::AlignCenter, lines);
+        painter.drawText(rect, Qt::AlignCenter, name + QLatin1Char('\n') + size);
     else
-        painter.drawText(rect, Qt::AlignCenter, tree.name(node));
+        painter.drawText(rect, Qt::AlignCenter, name);
     painter.restore();
 }
 
@@ -173,9 +238,22 @@ void MapWidget::drawBlocks(QPainter& painter, const MapLayout& layout) const
 
 void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double lighten, bool headerOnly) const
 {
+    const QRectF rect = block.rect;
+    if (block.kind == MapBlock::Kind::freeSpace || block.kind == MapBlock::Kind::unknownSpace) {
+        // "Free space" and "Unknown space", laid out like a file (chapter 11)
+        const bool free = block.kind == MapBlock::Kind::freeSpace;
+        const BlockColours colours = fileColours(free ? m_settings.freeSpaceColour : m_settings.unknownSpaceColour,
+                                                 block.level, m_settings.levelContrast, m_settings.borderContrast);
+        painter.fillRect(rect, colours.fill);
+        painter.setPen(colours.border);
+        painter.drawRect(rect.adjusted(0, 0, -1, -1));
+        painter.setPen(free ? Qt::white : Qt::black);
+        drawCentredLines(painter, rect, free ? QStringLiteral("Free space") : QStringLiteral("Unknown space"),
+                         sizeText(block.size));
+        return;
+    }
     const LayoutSettings settings = layoutSettings();
     const QFontMetricsF metrics(painter.font());
-    const QRectF rect = block.rect;
     const QColor base = baseColour(block.node);
     const bool isFile = block.kind == MapBlock::Kind::file;
     BlockColours colours = isFile
@@ -327,6 +405,8 @@ void MapWidget::setFocusNode(NodeIndex focus, bool animate)
     }
     m_focus = focus;
     m_hovered = noNode;
+    if (m_zooming)
+        m_zoomSettings = layoutSettingsWithSpace();  // of the new focus, for DynaZoom
     refresh();
 }
 
@@ -346,7 +426,7 @@ void MapWidget::drawZoom(QPainter& painter)
         small.setPointSizeF(m_settings.fontPointSize());
         painter.setFont(small);
         painter.setClipRect(now);
-        drawBlocks(painter, layoutMap(*m_scanner->tree(), m_focus, now, layoutSettings()));
+        drawBlocks(painter, layoutMap(*m_scanner->tree(), m_focus, now, m_zoomSettings));
         painter.setClipping(false);
     } else {
         const qreal ratio = m_picture.devicePixelRatio();

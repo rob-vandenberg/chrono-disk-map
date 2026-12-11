@@ -77,3 +77,11 @@ kept open on change; a click selects (white, dark frame, drop shadow); a double-
 animation (DynaZoom re-arranges the blocks while it grows); Back, Forward, Upper level, Home with the folder left
 selected; Less and More detail from 1 to 15; the toolbar buttons follow the active view; the mouse's side buttons go
 Back and Forward. Three review rounds. Tests: `test_age_text`, `test_views`.
+
+## 0.0.10 (11 December 2026)
+
+Step 9, colour styles and free space: File Classes style (Ctrl+T) colours files by the class of their extension, and
+files with the executable permission by the executables' class; "Show free space" (Ctrl+F) and "Show unaccessible
+space" (Ctrl+U) add the blocks "Free space" and "Unknown space" when the focus is a partition's top folder (free and
+used space from `statvfs`, unknown = used minus scanned); the toggles show the active view's state; new views take
+the settings' defaults. Test: `test_map_layout`, `test_views`.

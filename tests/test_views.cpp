@@ -15,9 +15,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.0.9
+// test_views.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The colour styles and the toggles (chapters 10, 11)
 // v0.0.9: Navigation, selection, the detail level, the tooltip (chapters 6, 7, 5.3)
 // v0.0.8: Initial release: the views of SPECIFICATION.md 3.3, 5.1, 5.2 and chapter 12
 
@@ -34,6 +35,7 @@ private slots:
     void upper_level_and_home_go_up_and_are_disabled_at_the_top();
     void the_detail_level_has_its_limits();
     void the_tooltip_tells_about_a_folder();
+    void file_classes_colour_files_by_their_extension();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -217,6 +219,30 @@ void TestViews::the_tooltip_tells_about_a_folder()
                                  .split(QLatin1Char('\n'));
     QCOMPARE(file[0], QStringLiteral("notes.txt"));
     QVERIFY(file[2].startsWith(QStringLiteral("Created: ")));
+}
+
+void TestViews::file_classes_colour_files_by_their_extension()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex photos = childNamed(tree, tree.root(), QStringLiteral("photos"));
+    const NodeIndex picture = childNamed(tree, photos, QStringLiteral("a.jpg"));
+    const NodeIndex notes = childNamed(tree, tree.root(), QStringLiteral("notes.txt"));
+    QCOMPARE(view->map()->baseColour(picture), m_settings.fileColour);  // Flat Colors, the default style
+    QVERIFY(!window.fileClassesAction->isChecked());
+    window.fileClassesAction->trigger();
+    QVERIFY(window.fileClassesAction->isChecked());
+    QCOMPARE(view->map()->baseColour(picture), QColor(0x00, 0xff, 0x00));  // Pictures/Images
+    QCOMPARE(view->map()->baseColour(notes), m_settings.fileColour);       // no class
+    QCOMPARE(view->map()->baseColour(photos), m_settings.folderColour);
+    window.freeSpaceAction->trigger();
+    QVERIFY(view->map()->showFreeSpace());
+    QVERIFY(window.freeSpaceAction->isChecked());
 }
 
 QTEST_MAIN(TestViews)

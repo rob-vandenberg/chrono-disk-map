@@ -3,9 +3,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_map_layout.cpp 0.0.5
+// test_map_layout.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The free and unknown space blocks
 // v0.0.5: Initial release: the squarified map of SPECIFICATION.md 5.2 and chapter 7
 
 class TestMapLayout : public QObject
@@ -19,6 +20,7 @@ private slots:
     void folders_at_the_last_level_are_closed();
     void the_deepest_block_under_a_point_is_found();
     void the_proportion_setting_changes_the_shapes();
+    void free_and_unknown_space_are_blocks_of_their_own();
 
 private:
     static EntryData entry(const char* name, qint64 diskSize, bool folder = false);
@@ -133,6 +135,31 @@ void TestMapLayout::the_proportion_setting_changes_the_shapes()
     };
     QVERIFY(averageShape(0.0) < averageShape(0.5));
     QVERIFY(averageShape(0.5) < averageShape(1.0));
+}
+
+void TestMapLayout::free_and_unknown_space_are_blocks_of_their_own()
+{
+    FileTree tree(entry("/", 0, true));
+    tree.appendChildren(tree.root(), {entry("data", 2000)});
+    LayoutSettings settings;
+    settings.freeSpace = 6000;
+    settings.unknownSpace = 2000;
+    const MapLayout layout = layoutMap(tree, tree.root(), QRectF(0, 0, 413, 213), settings);
+    const double content = 413.0 * 200.0;
+    int found = 0;
+    for (const MapBlock& block : layout.blocks) {
+        if (block.kind == MapBlock::Kind::freeSpace) {
+            ++found;
+            QCOMPARE(block.size, qint64(6000));
+            QVERIFY(qAbs(block.rect.width() * block.rect.height() - 0.6 * content) < 1.0);
+            QCOMPARE(block.rect.topLeft(), QPointF(0, 13));  // the largest, first
+        }
+        if (block.kind == MapBlock::Kind::unknownSpace) {
+            ++found;
+            QVERIFY(qAbs(block.rect.width() * block.rect.height() - 0.2 * content) < 1.0);
+        }
+    }
+    QCOMPARE(found, 2);
 }
 
 QTEST_GUILESS_MAIN(TestMapLayout)
