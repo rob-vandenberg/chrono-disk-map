@@ -18,9 +18,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.0.12
+// main_window.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The keys of the colour tags
 // v0.0.12: The master status with the scan's progress bar
 // v0.0.7: The start dialog at New and at the start
 // v0.0.6: Initial release
@@ -116,11 +117,22 @@ void MainWindow::createActions()
                                     QStringLiteral("Show unaccessible (or not yet scanned) space (Ctrl+U)"));
     for (QAction* toggle : {fileClassesAction, freeSpaceAction, unknownSpaceAction})
         toggle->setCheckable(true);
+    // The tags have keys only, no menu item: Ctrl+1 to Ctrl+4, and 1 to 4 outside the filter field (9.1)
+    const char* colours[] = {"red", "yellow", "green", "blue"};
+    for (int tag = 0; tag < 4; ++tag) {
+        tagActions[tag] = makeAction(this, QStringLiteral("Tag %1").arg(QLatin1String(colours[tag])), QString(),
+                                     {QKeySequence(Qt::CTRL | (Qt::Key_1 + tag)), QKeySequence(Qt::Key_1 + tag)});
+        addAction(tagActions[tag]);
+    }
+    removeTagsAction = makeAction(this, QStringLiteral("Remove all tags"), QString(),
+                                  {QKeySequence(Qt::CTRL | Qt::Key_0), QKeySequence(Qt::Key_0)});
+    addAction(removeTagsAction);
     // Everything but New needs a view (2.2.2, 2.1.6); the views enable them
     for (QAction* action : {exportAction, closeViewAction, tileHorizontallyAction, tileVerticallyAction,
                             cascadeAction, minimizeAllAction, backAction, forwardAction, upperLevelAction,
                             homeAction, masterScanAction, scanViewAction, lessDetailAction, moreDetailAction,
-                            fileClassesAction, freeSpaceAction, unknownSpaceAction})
+                            fileClassesAction, freeSpaceAction, unknownSpaceAction, tagActions[0], tagActions[1],
+                            tagActions[2], tagActions[3], removeTagsAction})
         action->setEnabled(false);
 }
 

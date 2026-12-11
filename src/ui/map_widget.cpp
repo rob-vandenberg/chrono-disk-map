@@ -8,7 +8,9 @@
 #include "ui/app_settings.h"
 #include "ui/map_colours.h"
 
+#include <QContextMenuEvent>
 #include <QDateTime>
+#include <QLinearGradient>
 #include <QHelpEvent>
 #include <QLocale>
 #include <QMouseEvent>
@@ -17,9 +19,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.1.13
+// map_widget.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The right-click menu's request; the colour tags' triangles
 // v0.1.13: The sizes, faded parts and bold headers of an applied filter
 // v0.0.10: The File Classes style; the free and unknown space blocks
 // v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
@@ -254,6 +257,10 @@ void MapWidget::drawBlocks(QPainter& painter, const MapLayout& layout) const
 {
     for (const MapBlock& block : layout.blocks)
         drawBlock(painter, block, 0, false);
+    // The tags on the blocks of the tagged elements only, not on what is inside a tagged folder (9.4)
+    for (const MapBlock& block : layout.blocks)
+        if (block.node != noNode && m_scanner->tree()->node(block.node).tag())
+            drawTag(painter, block.rect, m_scanner->tree()->node(block.node).tag());
     // The parts the filter has not reached yet are drawn faded (8.3): each topmost such block, with all inside it
     if (m_filterRun && m_filterRun->isFiltering()) {
         for (const MapBlock& block : layout.blocks) {
@@ -579,6 +586,42 @@ void MapWidget::mousePressEvent(QMouseEvent* event)
         const NodeIndex node = nodeAt(event->position());
         setSelected(node == m_focus ? noNode : node);  // one block is selected at a time
     }
+}
+
+void MapWidget::contextMenuEvent(QContextMenuEvent* event)
+{
+    if (!m_scanner || !m_scanner->tree())
+        return;
+    // The element under the pointer is selected, and the view shows its menu (6.5); the free and unknown space
+    // blocks have none
+    const NodeIndex node = nodeAt(event->pos());
+    if (node == noNode)
+        return;
+    setSelected(node == m_focus ? noNode : node);
+    emit menuRequested(node, event->globalPos());
+}
+
+void MapWidget::drawTag(QPainter& painter, const QRectF& rect, int tag) const
+{
+    // A small triangle in the top-left corner, in the tag's colour fading towards the block's middle (9.3)
+    static const QColor colours[] = {QColor(230, 30, 30), QColor(245, 215, 0), QColor(30, 180, 40),
+                                     QColor(30, 90, 230)};
+    const double side = std::min({14.0, rect.width(), rect.height()});
+    if (tag < 1 || tag > 4 || side < 3)
+        return;
+    const QColor colour = colours[tag - 1];
+    QColor clear = colour;
+    clear.setAlpha(0);
+    QLinearGradient fade(rect.topLeft(), rect.topLeft() + QPointF(side / 2, side / 2));
+    fade.setColorAt(0, colour);
+    fade.setColorAt(1, clear);
+    const QPointF corner = rect.topLeft();
+    const QPointF points[] = {corner, corner + QPointF(side, 0), corner + QPointF(0, side)};
+    painter.save();
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(fade);
+    painter.drawPolygon(points, 3);
+    painter.restore();
 }
 
 void MapWidget::mouseDoubleClickEvent(QMouseEvent* event)

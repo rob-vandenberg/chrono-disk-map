@@ -3,9 +3,10 @@
 #include <QHash>
 
 // --- Version ------------------------------------------------------------
-// filter.cpp 0.1.13
+// filter.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Whether the filter looks at tags
 // v0.1.13: Initial release
 
 namespace {
@@ -270,6 +271,14 @@ bool Filter::meets(const Condition& condition, const FileTree& tree, NodeIndex f
     case Kind::folder:
         return context.folderMatches & (1u << condition.folderIndex);
     }
+    return false;
+}
+
+bool Filter::usesTags() const
+{
+    for (const Condition& condition : m_conditions)
+        if (condition.kind == Kind::tag)
+            return true;
     return false;
 }
 

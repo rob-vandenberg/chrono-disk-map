@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// file_tree.h 0.0.4
+// file_tree.h 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Taking one element out of the tree (Move to Trash)
 // v0.0.4: The flag of a node taken out of the tree
 // v0.0.2: Initial release
 
@@ -92,6 +93,8 @@ public:
     void addToTotals(NodeIndex index, qint64 sizeChange, qint64 diskSizeChange, qint64 itemCountChange);
     // Takes every child out of a folder (they stay in memory, unreachable) and subtracts their totals.
     void removeChildren(NodeIndex folder);
+    // Takes one element out of its folder (it stays in memory, unreachable) and subtracts its totals.
+    void removeNode(NodeIndex index);
     void setFlags(NodeIndex index, quint16 flags, bool on);
     void setTag(NodeIndex index, int tag);
 

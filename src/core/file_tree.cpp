@@ -4,9 +4,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// file_tree.cpp 0.0.2
+// file_tree.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Taking one element out of the tree (Move to Trash)
 // v0.0.2: Initial release
 
 FileTree::FileTree(const EntryData& root)
@@ -139,6 +140,26 @@ void FileTree::setFlags(NodeIndex index, quint16 flags, bool on)
     else
         m_nodes[index].flags &= static_cast<quint16>(~flags);
     ++m_revision;
+}
+
+void FileTree::removeNode(NodeIndex index)
+{
+    const NodeIndex parent = m_nodes[index].parent;
+    if (parent == noNode)
+        return;
+    // Unlink it from its folder's list of children
+    if (m_nodes[parent].firstChild == index) {
+        m_nodes[parent].firstChild = m_nodes[index].nextSibling;
+    } else {
+        for (NodeIndex child = m_nodes[parent].firstChild; child != noNode; child = m_nodes[child].nextSibling) {
+            if (m_nodes[child].nextSibling == index) {
+                m_nodes[child].nextSibling = m_nodes[index].nextSibling;
+                break;
+            }
+        }
+    }
+    const Node& item = m_nodes[index];
+    addToTotals(parent, -item.size, -item.diskSize, -(static_cast<qint64>(item.itemCount) + 1));
 }
 
 void FileTree::setTag(NodeIndex index, int tag)

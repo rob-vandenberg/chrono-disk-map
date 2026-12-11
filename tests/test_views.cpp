@@ -6,8 +6,12 @@
 #include "ui/view_window.h"
 
 #include <QDir>
+#include <QApplication>
 #include <QFile>
+#include <QFileInfo>
 #include <QLineEdit>
+#include <QMessageBox>
+#include <QTimer>
 #include <QPushButton>
 #include <QMdiArea>
 #include <QMdiSubWindow>
@@ -17,9 +21,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.1.13
+// test_views.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The colour tags and their keys, Move to Trash (chapter 9, 6.5)
 // v0.1.13: The filter (chapter 8)
 // v0.0.10: The colour styles and the toggles (chapters 10, 11)
 // v0.0.9: Navigation, selection, the detail level, the tooltip (chapters 6, 7, 5.3)
@@ -40,10 +45,14 @@ private slots:
     void the_tooltip_tells_about_a_folder();
     void file_classes_colour_files_by_their_extension();
     void the_filter_shows_only_what_matches_and_keeps_the_last_valid_one();
+    void tags_follow_their_keys_and_a_tag_filter_follows_the_tags();
+    void move_to_trash_asks_first_and_takes_the_element_out();
 
 private:
     static void makePlace(const QTemporaryDir& place);
     static void waitUntilReady(ViewWindow* view);
+    static void answerNextQuestion(QMessageBox::StandardButton button);
+    static NodeIndex nodeNamed(const FileTree& tree, const QString& name);
     AppSettings m_settings;
 };
 
@@ -308,6 +317,119 @@ void TestViews::the_filter_shows_only_what_matches_and_keeps_the_last_valid_one(
     window.viewArea()->closeAllSubWindows();
     QTRY_COMPARE_WITH_TIMEOUT(window.viewArea()->subWindowList().size(), qsizetype(0), 5000);
     QTRY_COMPARE_WITH_TIMEOUT(window.masterStatusText(), QStringLiteral("Master status: Ready"), 5000);
+}
+
+void TestViews::answerNextQuestion(QMessageBox::StandardButton button)
+{
+    QTimer::singleShot(0, [button] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        QVERIFY(box);
+        box->button(button)->click();
+    });
+}
+
+NodeIndex TestViews::nodeNamed(const FileTree& tree, const QString& name)
+{
+    for (NodeIndex node = 0; node < tree.nodeCount(); ++node)
+        if (tree.name(node) == name && !(tree.node(node).flags & NodeFlag::removed))
+            return node;
+    return noNode;
+}
+
+void TestViews::tags_follow_their_keys_and_a_tag_filter_follows_the_tags()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.resize(800, 600);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex notes = nodeNamed(tree, QStringLiteral("notes.txt"));
+    view->map()->setSelected(notes);
+    // Ctrl+1 tags red, again untags (9.1)
+    window.tagActions[0]->trigger();
+    QCOMPARE(tree.node(notes).tag(), 1);
+    window.tagActions[0]->trigger();
+    QCOMPARE(tree.node(notes).tag(), 0);
+    window.tagActions[3]->trigger();
+    QCOMPARE(tree.node(notes).tag(), 4);
+    // A filter on a tag shows the tagged element; a folder's tag counts for what is inside it (9.4)
+    auto* field = view->findChild<QLineEdit*>();
+    field->setText(QStringLiteral(":blue"));
+    QTest::keyClick(field, Qt::Key_Return);
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 10000);
+    QCOMPARE(view->map()->shownSize(tree.root()), tree.node(notes).diskSize);
+    const NodeIndex photos = nodeNamed(tree, QStringLiteral("photos"));
+    view->map()->setSelected(photos);
+    window.tagActions[3]->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 10000);
+    const qint64 pictures = tree.node(nodeNamed(tree, QStringLiteral("a.jpg"))).diskSize
+                            + tree.node(nodeNamed(tree, QStringLiteral("b.jpg"))).diskSize;
+    QCOMPARE(view->map()->shownSize(photos), pictures);
+    QCOMPARE(view->map()->shownSize(tree.root()), tree.node(notes).diskSize + pictures);
+    // 2 outside the filter field tags yellow, like Ctrl+2
+    view->map()->setFocus();
+    view->map()->setSelected(notes);
+    QTest::keyClick(view->map(), Qt::Key_2);
+    QCOMPARE(tree.node(notes).tag(), 2);
+    // 1 typed in the filter field is text, not a tag
+    field->setFocus();
+    field->clear();
+    QTest::keyClick(field, Qt::Key_1);
+    QCOMPARE(field->text(), QStringLiteral("1"));
+    QCOMPARE(tree.node(photos).tag(), 4);
+    // Ctrl+0 while the filter runs again after a tag change: a message, and the tags stay (9.6)
+    window.tagActions[2]->trigger();
+    QVERIFY(view->isFiltering());
+    answerNextQuestion(QMessageBox::Ok);
+    window.removeTagsAction->trigger();
+    QCOMPARE(tree.node(photos).tag(), 4);
+    // Once the filter is done, Ctrl+0 takes every tag in the view away
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 10000);
+    window.removeTagsAction->trigger();
+    QCOMPARE(tree.node(notes).tag(), 0);
+    QCOMPARE(tree.node(photos).tag(), 0);
+}
+
+void TestViews::move_to_trash_asks_first_and_takes_the_element_out()
+{
+    // In the test mode of Qt the Trash is a folder of its own, never the person's real Trash
+    const QString testData = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    QVERIFY(QDir().mkpath(testData));
+    QTemporaryDir place(testData + QStringLiteral("/trash-test-XXXXXX"));
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.resize(800, 600);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex photos = nodeNamed(tree, QStringLiteral("photos"));
+    const qint64 total = tree.node(tree.root()).diskSize;
+    const qint64 photosSize = tree.node(photos).diskSize;
+    view->zoomInto(nodeNamed(tree, QStringLiteral("2024")));
+    // Cancel changes nothing
+    answerNextQuestion(QMessageBox::Cancel);
+    view->moveToTrash(photos);
+    QVERIFY(QFileInfo::exists(place.filePath(QStringLiteral("photos"))));
+    QCOMPARE(tree.node(tree.root()).diskSize, total);
+    // Yes moves it to the Trash: it leaves the map, the totals shrink, a focus inside it moves up
+    answerNextQuestion(QMessageBox::Yes);
+    view->moveToTrash(photos);
+    QVERIFY(!QFileInfo::exists(place.filePath(QStringLiteral("photos"))));
+    QCOMPARE(tree.node(tree.root()).diskSize, total - photosSize);
+    QCOMPARE(view->map()->focus(), tree.root());
+    for (const MapBlock& block : view->map()->layout().blocks)
+        QVERIFY(block.node == noNode || !(tree.node(block.node).flags & NodeFlag::removed));
+    // What the test put in the test Trash goes
+    const QString trash = testData + QStringLiteral("/Trash");
+    QDir(trash + QStringLiteral("/files/photos")).removeRecursively();
+    QFile::remove(trash + QStringLiteral("/info/photos.trashinfo"));
 }
 
 QTEST_MAIN(TestViews)

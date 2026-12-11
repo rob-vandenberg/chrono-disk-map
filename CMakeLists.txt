@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.1.13 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.1.14 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.1.13
+# CMakeLists.txt 0.1.14
 
 # --- Version history ----------------------------------------------------
+# v0.1.14: The colour tags and the right-click menu
 # v0.1.13: The filter
 # v0.0.12: The scan's progress in the status bar
 # v0.0.11: The install rule and the switch for the tests, for the packages

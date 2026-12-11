@@ -16,9 +16,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// scanner.h 0.0.12
+// scanner.h 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Taking an element out after it went to the Trash; the colour tags
 // v0.0.12: The expected total of a partition's scan, for its progress
 // v0.0.4: Initial release
 
@@ -40,6 +41,12 @@ public:
     bool start(const QByteArray& path, QString* error = nullptr);
     // Reads one folder of the tree again, with everything below it.
     void rescan(NodeIndex folder);
+    // Takes an element out of the tree, with everything below it, after it went to the Trash; a running scan
+    // ignores what it still reads below it.
+    void removeElement(NodeIndex index);
+    // The colour tags belong to the master scan (SPECIFICATION.md 9.5): every view on it sees a change
+    void setTag(NodeIndex index, int tag);
+    void removeTagsBelow(NodeIndex folder);
     // Stops every worker; what was read so far stays in the tree.
     void stop();
 
@@ -55,6 +62,10 @@ public:
 
 signals:
     void finished();
+    // An element was taken out of the tree
+    void elementRemoved(NodeIndex index);
+    // A tag was set or removed
+    void tagsChanged();
     // A folder that could not be read, with the reason (for the log console, SPECIFICATION.md 4.7)
     void warning(const QString& text);
 

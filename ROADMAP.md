@@ -18,7 +18,7 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | 9 | 0.0.10 | Colour styles (Flat Colors, File Classes) and the free and unaccessible space blocks (chapters 10, 11) | Done |
 | Progress | 0.0.12 | The scan's progress as a bar in the status bar, "Master status: Scanning... 45%" (2.4, the owner) | Done |
 | 10 | 0.1.13 | Filter: the whole grammar, filtering in the background without freezing, a filter that cannot be read turns red, "Filtering..." (chapter 8) | Done |
-| 11 | 0.1.14 | Colour tags and our own right-click menu, with Move to Trash after a confirmation (chapter 9, 6.5) | Not started |
+| 11 | 0.1.14 | Colour tags and our own right-click menu, with Move to Trash after a confirmation (chapter 9, 6.5) | Done |
 | 12 | 0.1.15 | Several views and master scans: the Windows menu, tiling, cascading, maximized title, "Perform a new master scan", "Scan entire view using master scan" (chapter 12, 4.9) | Not started |
 | 13 | 0.1.16 | File system changes detection, the log console, the taskbar flash after a hidden scan (4.6, 4.7, 4.8, 15.1) | Not started |
 | 14 | 0.1.17 | Export: the template language, the export window with preview, the five built-in configurations, store, delete, import and export of configurations (13.1) | Not started |

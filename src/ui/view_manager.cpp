@@ -14,9 +14,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.1.13
+// view_manager.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The keys of the colour tags
 // v0.1.13: "Filtering..." while a view filters
 // v0.0.12: The scans' combined progress in the master status
 // v0.0.10: File Classes style, Show free space, Show unaccessible space act on the active view
@@ -35,6 +36,16 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
         {window->backAction, &ViewWindow::goBack},        {window->forwardAction, &ViewWindow::goForward},
         {window->upperLevelAction, &ViewWindow::goUp},    {window->homeAction, &ViewWindow::goHome},
         {window->lessDetailAction, &ViewWindow::lessDetail}, {window->moreDetailAction, &ViewWindow::moreDetail}};
+    for (int tag = 0; tag < 4; ++tag) {
+        connect(window->tagActions[tag], &QAction::triggered, this, [this, tag] {
+            if (ViewWindow* view = activeView())
+                view->toggleTag(tag + 1);
+        });
+    }
+    connect(window->removeTagsAction, &QAction::triggered, this, [this] {
+        if (ViewWindow* view = activeView())
+            view->removeAllTags();
+    });
     const std::pair<QAction*, void (ViewWindow::*)(bool)> toggles[] = {
         {window->fileClassesAction, &ViewWindow::setFileClassesStyle},
         {window->freeSpaceAction, &ViewWindow::setShowFreeSpace},
@@ -205,6 +216,9 @@ void ViewManager::updateActions()
     m_window->forwardAction->setEnabled(view && view->canGoForward());
     m_window->upperLevelAction->setEnabled(view && view->canGoUp());  // disabled at the top of the scan (2.2.2)
     m_window->homeAction->setEnabled(view && view->canGoUp());
+    for (QAction* action : {m_window->tagActions[0], m_window->tagActions[1], m_window->tagActions[2],
+                            m_window->tagActions[3], m_window->removeTagsAction})
+        action->setEnabled(view != nullptr);
     m_window->lessDetailAction->setEnabled(view && view->detailLevel() > 1);
     m_window->moreDetailAction->setEnabled(view && view->detailLevel() < 15);
     // The toggles show the active view's own state, drawn pressed in when on (2.2.3)

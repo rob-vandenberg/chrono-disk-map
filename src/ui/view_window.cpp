@@ -1,11 +1,20 @@
 #include "ui/view_window.h"
 
 #include "core/scanner.h"
+#include "core/size_text.h"
 #include "ui/app_settings.h"
 #include "ui/map_widget.h"
 #include "ui/status_progress.h"
 
+#include <QApplication>
+#include <QClipboard>
 #include <QDateTime>
+#include <QDesktopServices>
+#include <QFile>
+#include <QFileInfo>
+#include <QMenu>
+#include <QMessageBox>
+#include <QUrl>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -13,9 +22,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.1.13
+// view_window.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The right-click menu, Move to Trash, the colour tags
 // v0.1.13: The filter: applying it in portions, its progress, a filter that cannot be read in red
 // v0.0.10: The colour style and the free and unknown space of the view
 // v0.0.9: Navigation: zoom in, Back, Forward, Upper level, Home; the detail level
@@ -61,6 +71,9 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     connect(m_map, &MapWidget::zoomRequested, this, &ViewWindow::zoomInto);
     connect(m_map, &MapWidget::backRequested, this, &ViewWindow::goBack);
     connect(m_map, &MapWidget::forwardRequested, this, &ViewWindow::goForward);
+    connect(m_map, &MapWidget::menuRequested, this, &ViewWindow::showMenu);
+    connect(scanner, &Scanner::elementRemoved, this, &ViewWindow::elementRemoved);
+    connect(scanner, &Scanner::tagsChanged, this, &ViewWindow::tagsChanged);
     updateState();
 }
 
@@ -185,6 +198,123 @@ void ViewWindow::applyFilter()
     startFilterWork();
     updateState();
     emit filteringChanged();
+}
+
+void ViewWindow::refilter()
+{
+    // The same filter again, from the start, after the tree or the tags changed
+    if (!m_filterRun.isActive())
+        return;
+    const Filter filter = m_filterRun.filter();
+    m_filterRun.start(*m_scanner->tree(), filter, QDateTime::currentSecsSinceEpoch());
+    m_shownPercent = -1;
+    startFilterWork();
+    updateState();
+    emit filteringChanged();
+}
+
+void ViewWindow::toggleTag(int tag)
+{
+    NodeIndex target = m_map->selected();
+    if (target == noNode)
+        target = m_map->hovered();
+    if (target == noNode || m_scanner->tree()->node(target).flags & NodeFlag::removed)
+        return;
+    const int current = m_scanner->tree()->node(target).tag();
+    m_scanner->setTag(target, current == tag ? 0 : tag);
+}
+
+void ViewWindow::removeAllTags()
+{
+    if (m_filterRun.isFiltering()) {
+        // The tags may not change under a running filter (9.6)
+        QMessageBox::information(this, QStringLiteral("Tag Consistency Check"),
+                                 QStringLiteral("Please wait the end of filtering process"));
+        return;
+    }
+    m_scanner->removeTagsBelow(m_map->focus());
+}
+
+void ViewWindow::tagsChanged()
+{
+    if (m_filterRun.isActive() && m_filterRun.filter().usesTags())
+        refilter();
+    m_map->refresh();
+}
+
+void ViewWindow::showMenu(NodeIndex node, const QPoint& globalPosition)
+{
+    const FileTree& tree = *m_scanner->tree();
+    const QString path = tree.path(node);
+    QMenu menu(this);
+    menu.addAction(QStringLiteral("Open"), this,
+                   [path] { QDesktopServices::openUrl(QUrl::fromLocalFile(path)); });
+    menu.addAction(QStringLiteral("Open containing folder"), this, [path] {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
+    });
+    menu.addAction(QStringLiteral("Copy path"), this, [path] { QApplication::clipboard()->setText(path); });
+    if (tree.node(node).isFolder()) {
+        menu.addSeparator();
+        QAction* zoom = menu.addAction(QStringLiteral("Zoom in"), this, [this, node] { zoomInto(node); });
+        zoom->setEnabled(node != m_map->focus());
+    }
+    menu.addSeparator();
+    QAction* trash = menu.addAction(QStringLiteral("Move to Trash"), this, [this, node] { moveToTrash(node); });
+    trash->setEnabled(node != tree.root());  // the place of the scan itself stays
+    menu.addSeparator();
+    const char* colours[] = {"Red", "Yellow", "Green", "Blue"};
+    const int current = tree.node(node).tag();
+    for (int tag = 1; tag <= 4; ++tag) {
+        QAction* action = menu.addAction(QLatin1String(colours[tag - 1]), this,
+                                         [this, node, tag] { m_scanner->setTag(node, tag); });
+        action->setCheckable(true);
+        action->setChecked(current == tag);
+    }
+    QAction* untag = menu.addAction(QStringLiteral("Remove tag"), this, [this, node] { m_scanner->setTag(node, 0); });
+    untag->setEnabled(current != 0);
+    menu.exec(globalPosition);
+}
+
+void ViewWindow::moveToTrash(NodeIndex node)
+{
+    const FileTree& tree = *m_scanner->tree();
+    if (node == tree.root() || tree.node(node).flags & NodeFlag::removed)
+        return;
+    const QString path = tree.path(node);
+    const QString name = tree.name(node);
+    // The confirmation names the element and its whole size, also under a filter (6.5)
+    const QMessageBox::StandardButton answer = QMessageBox::question(
+        this, QStringLiteral("Move to Trash"),
+        QStringLiteral("Move \"%1\" (%2) to the Trash?").arg(name, sizeText(tree.node(node).diskSize)),
+        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+    if (answer != QMessageBox::Yes)
+        return;
+    if (!QFile::moveToTrash(path)) {
+        QMessageBox::warning(this, QStringLiteral("Move to Trash"),
+                             QStringLiteral("\"%1\" could not be moved to the Trash. Nothing was changed.").arg(path));
+        return;
+    }
+    m_scanner->removeElement(node);
+}
+
+void ViewWindow::elementRemoved(NodeIndex index)
+{
+    const FileTree& tree = *m_scanner->tree();
+    auto gone = [&tree](NodeIndex node) { return node != noNode && (tree.node(node).flags & NodeFlag::removed); };
+    // A focus inside what left moves up to the folder that held it; the history forgets what is gone
+    NodeIndex focus = m_map->focus();
+    while (gone(focus))
+        focus = tree.node(focus).parent;
+    m_back.removeIf(gone);
+    m_forward.removeIf(gone);
+    if (gone(m_map->selected()))
+        m_map->setSelected(noNode);
+    if (focus != m_map->focus())
+        m_map->setFocusNode(focus, false);
+    Q_UNUSED(index);
+    refilter();
+    updateState();
+    emit navigationChanged();
 }
 
 void ViewWindow::startFilterWork()

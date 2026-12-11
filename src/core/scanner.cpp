@@ -10,9 +10,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.0.12
+// scanner.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Taking an element out after it went to the Trash; the colour tags
 // v0.0.12: The expected total of a partition's scan, for its progress
 // v0.0.4: Initial release
 
@@ -99,6 +100,41 @@ void Scanner::rescan(NodeIndex folder)
     m_tree->removeChildren(folder);
     m_tree->setFlags(folder, NodeFlag::scanned | NodeFlag::unreadable, false);
     enqueue(folder, m_tree->pathBytes(folder));
+}
+
+void Scanner::removeElement(NodeIndex index)
+{
+    if (!m_tree || index == m_tree->root() || m_tree->node(index).flags & NodeFlag::removed)
+        return;
+    markRemoved(index);
+    m_tree->setFlags(index, NodeFlag::removed, true);
+    m_tree->removeNode(index);
+    emit elementRemoved(index);
+}
+
+void Scanner::setTag(NodeIndex index, int tag)
+{
+    if (!m_tree)
+        return;
+    m_tree->setTag(index, tag);
+    emit tagsChanged();
+}
+
+void Scanner::removeTagsBelow(NodeIndex folder)
+{
+    if (!m_tree)
+        return;
+    std::vector<NodeIndex> pending{folder};
+    while (!pending.empty()) {
+        const NodeIndex index = pending.back();
+        pending.pop_back();
+        if (m_tree->node(index).tag())
+            m_tree->setTag(index, 0);
+        for (NodeIndex child = m_tree->node(index).firstChild; child != noNode;
+             child = m_tree->node(child).nextSibling)
+            pending.push_back(child);
+    }
+    emit tagsChanged();
 }
 
 void Scanner::markRemoved(NodeIndex folder)

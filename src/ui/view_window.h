@@ -8,9 +8,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.1.13
+// view_window.h 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The right-click menu, Move to Trash, the colour tags
 // v0.1.13: The filter: applying it in portions, its progress, a filter that cannot be read in red
 // v0.0.10: The colour style and the free and unknown space of the view
 // v0.0.9: Navigation: zoom in, Back, Forward, Upper level, Home; the detail level
@@ -61,6 +62,15 @@ public:
     const FilterRun& filterRun() const { return m_filterRun; }
     bool isFiltering() const { return m_filterRun.isFiltering(); }
 
+    // The colour tags (SPECIFICATION.md chapter 9): tag or untag the selected element, or the one under the pointer
+    void toggleTag(int tag);
+    // Every tag in the focus and below
+    void removeAllTags();
+    // The right-click menu of an element (6.5)
+    void showMenu(NodeIndex node, const QPoint& globalPosition);
+    // Asks, then moves an element to the Trash; it leaves the map when that worked (R-21)
+    void moveToTrash(NodeIndex node);
+
 signals:
     // The focus, the history or the detail level changed
     void navigationChanged();
@@ -71,6 +81,9 @@ private:
     // Focuses a folder; the folder that was left stays selected when it is in view
     void showFocus(NodeIndex focus, bool animate, NodeIndex select);
     void filterSome();
+    void elementRemoved(NodeIndex index);
+    void tagsChanged();
+    void refilter();
     void startFilterWork();
 
 private:

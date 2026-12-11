@@ -9,9 +9,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.1.13
+// map_widget.h 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The right-click menu's request; the colour tags' triangles
 // v0.1.13: The sizes, faded parts and bold headers of an applied filter
 // v0.0.10: The File Classes style; the free and unknown space blocks
 // v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
@@ -63,6 +64,8 @@ signals:
     void zoomRequested(NodeIndex folder);
     void backRequested();
     void forwardRequested();
+    // A right-click on an element (noNode: on no element) at a place on the screen
+    void menuRequested(NodeIndex node, const QPoint& globalPosition);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -71,6 +74,7 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseDoubleClickEvent(QMouseEvent* event) override;
+    void contextMenuEvent(QContextMenuEvent* event) override;
     void leaveEvent(QEvent* event) override;
 
 private:
@@ -80,6 +84,7 @@ private:
     // Draws one block; lighten (0 to 1) mixes its colours with white; headerOnly draws only an open folder's header
     void drawBlock(QPainter& painter, const MapBlock& block, double lighten, bool headerOnly) const;
     void drawHoverAndSelection(QPainter& painter);
+    void drawTag(QPainter& painter, const QRectF& rect, int tag) const;
     void drawZoom(QPainter& painter);
     int blockIndexOf(NodeIndex node);
     NodeIndex nodeAt(const QPointF& point);

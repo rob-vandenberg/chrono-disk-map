@@ -8,9 +8,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// filter.h 0.1.13
+// filter.h 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Whether the filter looks at tags
 // v0.1.13: Initial release
 
 // A file class as the filter knows it (":class:Audio/Music", SPECIFICATION.md 8.6.6).
@@ -44,6 +45,8 @@ public:
     // Whether the filter has folder conditions that are not negated (their folders get a bold header, 8.6.7)
     bool hasFolderConditions() const { return !m_folderMasks.empty(); }
     quint32 showingFolderBits() const { return m_showingFolderBits; }
+    // The filter has a tag condition: a change of tags changes what it shows
+    bool usesTags() const;
 
 private:
     enum class Kind { name, size, age, tag, attribute, fileClass, folder };

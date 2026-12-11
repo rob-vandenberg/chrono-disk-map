@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.0.12
+// main_window.h 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: The keys of the colour tags
 // v0.0.12: The master status with the scan's progress bar
 // v0.0.7: The start dialog at New and at the start
 // v0.0.6: Initial release
@@ -67,6 +68,9 @@ public:
     QAction* fileClassesAction = nullptr;
     QAction* freeSpaceAction = nullptr;
     QAction* unknownSpaceAction = nullptr;
+    // The colour tags (SPECIFICATION.md chapter 9): red, yellow, green, blue, and removing every tag in the view
+    QAction* tagActions[4] = {};
+    QAction* removeTagsAction = nullptr;
 
 protected:
     void closeEvent(QCloseEvent* event) override;

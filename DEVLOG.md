@@ -114,3 +114,13 @@ with a bar in the view's status and title, "Master status: Filtering...", a filt
 last valid one kept, one "0b" block when nothing matches, bold headers for folder conditions. Version x.y became 0.1
 (the owner). Tests: `test_filter`, `test_views`. On /usr (367,756 elements) a filter applied during the scan matched a
 direct count exactly, with the interface never pausing more than 38 ms.
+
+## 0.1.14 (11 December 2026)
+
+Step 11, colour tags and the right-click menu (chapter 9, 6.5): Ctrl+1 to Ctrl+4 (1 to 4 outside the filter field)
+tag or untag the selected element or the one under the pointer, Ctrl+0 (0) removes every tag in the view's focus and
+below, with the "Tag Consistency Check" message while the view filters; a tag is a triangle fading from the block's
+top-left corner; a folder's tag counts for everything below it in the filter, and a tag filter runs again when tags
+change. The right-click menu: Open, Open containing folder, Copy path, Zoom in, Move to Trash (asks first with the
+element's whole size; on success the element leaves the tree and every view on the scan, a focus inside it moves up),
+the four tags and Remove tag. Tests: `test_file_tree`, `test_views` (the Trash test uses Qt's own test Trash).

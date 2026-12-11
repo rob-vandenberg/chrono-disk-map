@@ -3,9 +3,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_file_tree.cpp 0.0.2
+// test_file_tree.cpp 0.1.14
 
 // --- Version history ----------------------------------------------------
+// v0.1.14: Taking one element out of the tree
 // v0.0.2: Initial release
 
 class TestFileTree : public QObject
@@ -17,6 +18,7 @@ private slots:
     void paths_are_built_from_the_root();
     void removing_children_takes_their_totals_away();
     void tags_and_flags_are_kept_apart();
+    void removing_one_element_unlinks_it_and_takes_its_totals_away();
 
 private:
     static EntryData entry(const char* name, qint64 size, bool folder = false);
@@ -83,6 +85,28 @@ void TestFileTree::tags_and_flags_are_kept_apart()
     QCOMPARE(tree.node(tree.root()).tag(), 0);
     QVERIFY(tree.node(tree.root()).isFolder());
     QVERIFY(tree.revision() > before);
+}
+
+void TestFileTree::removing_one_element_unlinks_it_and_takes_its_totals_away()
+{
+    FileTree tree(entry("/", 0, true));
+    const NodeIndex folder = tree.appendChildren(tree.root(), {entry("folder", 0, true)});
+    const NodeIndex first = tree.appendChildren(folder, {entry("a", 10), entry("b", 20), entry("c", 30)});
+    const qint64 before = tree.node(tree.root()).size;
+    const quint32 itemsBefore = tree.node(tree.root()).itemCount;
+    tree.removeNode(first + 1);  // from the middle of the list
+    QCOMPARE(tree.children(folder), (std::vector<NodeIndex>{first, first + 2}));
+    QCOMPARE(tree.node(tree.root()).size, before - 20);
+    QCOMPARE(tree.node(tree.root()).itemCount, itemsBefore - 1);
+    tree.removeNode(first);  // the first of the list
+    QCOMPARE(tree.children(folder), (std::vector<NodeIndex>{first + 2}));
+    // A folder goes with everything below it
+    const qint64 folderDiskSize = tree.node(folder).diskSize;
+    const qint64 rootDiskSize = tree.node(tree.root()).diskSize;
+    tree.removeNode(folder);
+    QVERIFY(tree.children(tree.root()).empty());
+    QCOMPARE(tree.node(tree.root()).diskSize, rootDiskSize - folderDiskSize);
+    QCOMPARE(tree.node(tree.root()).itemCount, quint32(0));
 }
 
 QTEST_GUILESS_MAIN(TestFileTree)
