@@ -1,9 +1,11 @@
 #pragma once
 
 #include "core/file_tree.h"
+#include "core/change_watcher.h"
 #include "core/mount_table.h"
 
 #include <QHash>
+#include <QSet>
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
@@ -16,9 +18,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// scanner.h 0.1.16
+// scanner.h 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: File system changes detection: watching the scanned folders, bringing changed folders up to date
 // v0.1.16: Renaming an element on the disk and in the tree
 // v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
 // v0.1.14: Taking an element out after it went to the Trash; the colour tags
@@ -54,7 +57,19 @@ public:
     // Stops every worker; what was read so far stays in the tree.
     void stop();
 
+    // Watching the folders after the scan, and bringing the tree up to date when they change (4.6); on by default
+    void setChangesDetection(bool on);
+    bool changesDetection() const { return m_detectChanges; }
+    bool isWatched(NodeIndex folder) const { return m_watcher.isWatched(folder); }
+    // Fewer watches than the system allows (0: the system's limit)
+    void setWatchLimit(qsizetype maximum) { m_watcher.setMaximumWatches(maximum); }
+
+    // Reading folders: a scan, or the new folders a change brought
     bool isRunning() const { return m_outstanding > 0; }
+    // A scan runs (not only the reading of changes)
+    bool isScanning() const { return isRunning() && !m_changesOnly; }
+    // The last reading that ended (finished()) was brought by changes, not by a scan
+    bool readChangesOnly() const { return m_changesOnly; }
     FileTree* tree() const { return m_tree.get(); }
     QByteArray startPlace() const { return m_startPlace; }
     // The folder at a path below the start place; noNode when it is not in the tree (yet)
@@ -81,6 +96,12 @@ signals:
     void rescanStarted(NodeIndex folder);
     // A folder that could not be read, with the reason (for the log console, SPECIFICATION.md 4.7)
     void warning(const QString& text);
+    // Another line for the log console: a watched element that vanished, the limit on watches reached (15.1)
+    void notice(const QString& text);
+    // Changes on the disk reached the tree: these elements are new or changed (drawn briefly in the hover colour)
+    void changesApplied(const QList<NodeIndex>& changed);
+    // Reading changes started, while no scan ran
+    void changesStarted();
 
 private:
     struct Job
@@ -88,16 +109,24 @@ private:
         NodeIndex folder;
         QByteArray path;
         quint32 generation;
+        bool refresh;
     };
 
     void startWorkers();
     void stopWorkers();
     void workerLoop();
-    void enqueue(NodeIndex folder, const QByteArray& path);
+    void enqueue(NodeIndex folder, const QByteArray& path, bool refresh = false);
     void takeListings();
     void insertListing(FolderListing& listing);
     void markRemoved(NodeIndex folder);
     qint64 expectedSizeOf(const QByteArray& path) const;
+    void appendListing(FolderListing& listing);
+    void takeOut(NodeIndex index);
+    void startWatching();
+    void watchSome();
+    void folderChanged(NodeIndex folder);
+    void applyChanges();
+    void applyListing(FolderListing& listing);
 
     MountTable m_mounts;
     std::unique_ptr<FileTree> m_tree;
@@ -120,4 +149,14 @@ private:
     QHash<NodeIndex, quint32> m_generations;        // how often a folder was read again
     QHash<quint64, NodeIndex> m_enteredDevices;     // partitions entered, by the folder that entered them, so a
                                                     // second mount of one partition is not counted twice
+
+    // File system changes detection
+    ChangeWatcher m_watcher;
+    bool m_detectChanges = true;
+    bool m_changesOnly = false;                     // what is being read was brought by changes, not by a scan
+    QTimer m_watchTimer;                            // adds the watches a little at a time
+    std::vector<std::pair<NodeIndex, QByteArray>> m_watchWalk;  // folders still to visit, with their paths
+    QSet<NodeIndex> m_changedFolders;
+    std::vector<std::pair<NodeIndex, QByteArray>> m_newFolders;  // folders changes brought, to watch once read
+    QTimer m_changeTimer;                           // waits for a burst of changes to settle
 };

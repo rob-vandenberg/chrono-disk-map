@@ -6,9 +6,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// filter_run.h 0.1.13
+// filter_run.h 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: A file changed or removed on the disk is counted again on its own, without filtering from the start
 // v0.1.13: Initial release
 
 // A filter applied to the tree of a master scan (SPECIFICATION.md 8.2, 8.3): the size every element shows under it.
@@ -31,6 +32,8 @@ public:
     bool hasWork() const { return m_tree && m_cursor < m_tree->nodeCount(); }
     // Filters for about budgetMs milliseconds
     void work(int budgetMs);
+    // A file changed on the disk, or was taken out of the tree: what it shows is counted again (4.6)
+    void updateFile(NodeIndex file);
 
     // The size on disk an element shows under the filter
     qint64 shownSize(NodeIndex node) const;
@@ -66,6 +69,7 @@ private:
     std::vector<qint64> m_lengths;
     std::vector<qint64> m_counts;
     std::vector<FolderInfo> m_folders;
+    std::vector<bool> m_fileShown;  // a filtered file matched (it counts in its folders)
     NodeIndex m_cursor = 0;
     NodeIndex m_initialCount = 0;
     quint64 m_revision = 0;

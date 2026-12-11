@@ -4,9 +4,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// file_tree.cpp 0.1.16
+// file_tree.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: A file's sizes, times and attributes brought up to date after a change on the disk
 // v0.1.16: Renaming an element
 // v0.1.14: Taking one element out of the tree (Move to Trash)
 // v0.0.2: Initial release
@@ -169,6 +170,19 @@ void FileTree::setName(NodeIndex index, const QByteArray& name)
     item.name = m_names.store(name);
     item.nameLength = static_cast<quint16>(std::min<qsizetype>(name.size(), 0xffff));
     ++m_revision;
+}
+
+void FileTree::updateEntry(NodeIndex index, const EntryData& entry)
+{
+    constexpr quint16 fromDisk = NodeFlag::hidden | NodeFlag::readOnly | NodeFlag::executable | NodeFlag::symbolicLink;
+    Node& item = m_nodes[index];
+    const qint64 sizeChange = entry.size - item.size;
+    const qint64 diskSizeChange = entry.diskSize - item.diskSize;
+    item.flags = static_cast<quint16>((item.flags & ~fromDisk) | (entry.flags & fromDisk));
+    item.modifyTime = entry.modifyTime;
+    item.accessTime = entry.accessTime;
+    item.createTime = entry.createTime;
+    addToTotals(index, sizeChange, diskSizeChange, 0);
 }
 
 void FileTree::setTag(NodeIndex index, int tag)

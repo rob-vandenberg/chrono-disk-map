@@ -1,0 +1,52 @@
+#include "ui/log_console.h"
+
+#include <QAction>
+#include <QIcon>
+#include <QPlainTextEdit>
+#include <QTime>
+#include <QToolBar>
+#include <QVBoxLayout>
+
+// --- Version ------------------------------------------------------------
+// log_console.cpp 0.2.17
+
+// --- Version history ----------------------------------------------------
+// v0.2.17: Initial release
+
+LogConsole::LogConsole(QWidget* parent)
+    : QWidget(parent, Qt::Tool)
+{
+    setWindowTitle(QStringLiteral("Chrono Disk Map Log Console"));
+    setObjectName(QStringLiteral("logConsole"));
+    auto* bar = new QToolBar(this);
+    bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    trashAction = bar->addAction(QIcon::fromTheme(QStringLiteral("edit-clear-history")), QStringLiteral("Trash log"));
+    trashAction->setToolTip(QStringLiteral("Trash log"));
+    dismissAction = bar->addAction(QIcon::fromTheme(QStringLiteral("dialog-close")), QStringLiteral("Dismiss console"));
+    dismissAction->setToolTip(QStringLiteral("Dismiss console"));
+    m_text = new QPlainTextEdit(this);
+    m_text->setReadOnly(true);
+    m_text->setLineWrapMode(QPlainTextEdit::NoWrap);
+    m_text->setMaximumBlockCount(10000);  // the oldest lines go first, so a busy disk never fills the memory
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(bar);
+    layout->addWidget(m_text, 1);
+    resize(640, 280);
+    connect(trashAction, &QAction::triggered, m_text, &QPlainTextEdit::clear);
+    connect(dismissAction, &QAction::triggered, this, &QWidget::close);
+}
+
+void LogConsole::addLine(const QString& text, bool popUp)
+{
+    m_text->appendPlainText(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")) + QStringLiteral("  ") + text);
+    if (popUp && !isVisible())
+        show();
+}
+
+QStringList LogConsole::lines() const
+{
+    const QString all = m_text->toPlainText();
+    return all.isEmpty() ? QStringList() : all.split(QLatin1Char('\n'));
+}

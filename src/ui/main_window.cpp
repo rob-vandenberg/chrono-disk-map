@@ -1,6 +1,7 @@
 #include "ui/main_window.h"
 
 #include "core/mount_table.h"
+#include "ui/log_console.h"
 #include "ui/start_dialog.h"
 #include "ui/status_progress.h"
 
@@ -18,9 +19,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.1.15
+// main_window.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: The log console; asking for attention after a hidden scan
 // v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
 // v0.1.14: The keys of the colour tags
 // v0.0.12: The master status with the scan's progress bar
@@ -57,6 +59,11 @@ MainWindow::MainWindow(QWidget* parent)
     statusBar()->addWidget(m_status, 1);
     statusBar()->setSizeGripEnabled(true);
     setMasterStatus(QStringLiteral("Ready"));
+    m_logConsole = new LogConsole(this);
+    connect(showLogConsoleAction, &QAction::triggered, m_logConsole, [this] {
+        m_logConsole->show();
+        m_logConsole->raise();
+    });
     connect(m_viewArea, &QMdiArea::subWindowActivated, this, &MainWindow::updateTitle);
     updateTitle();
     restoreWindowState();
@@ -225,6 +232,12 @@ void MainWindow::setMasterStatus(const QString& status, double progress)
     if (progress >= 0)
         text += QStringLiteral(" %1%").arg(static_cast<int>(progress * 100));
     m_status->setStatus(text, progress);
+}
+
+void MainWindow::askAttentionIfHidden()
+{
+    if (isMinimized() || !isActiveWindow())
+        QApplication::alert(this);
 }
 
 QString MainWindow::masterStatusText() const

@@ -9,9 +9,10 @@
 #include <unistd.h>
 
 // --- Version ------------------------------------------------------------
-// test_scanner.cpp 0.0.12
+// test_scanner.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: File system changes detection
 // v0.0.12: The progress of a partition's scan; a plain folder's is unknown
 // v0.0.4: Initial release: the scan of SPECIFICATION.md chapter 4
 
@@ -31,11 +32,16 @@ private slots:
     void a_folder_that_can_be_listed_but_not_entered_is_unreadable();
     void a_start_place_that_is_a_symbolic_link_is_scanned();
     void a_partition_scan_knows_its_total_and_a_folder_scan_does_not();
+    void changes_on_the_disk_reach_the_tree();
+    void a_folder_renamed_outside_the_program_is_found_under_its_new_name();
+    void the_limit_on_watches_leaves_a_line_for_the_log();
+    void without_changes_detection_nothing_is_watched();
 
 private:
     static void writeFile(const QString& path, int bytes);
     static NodeIndex find(const FileTree& tree, NodeIndex folder, const QString& name);
     static void waitUntilFinished(Scanner& scanner);
+    static void waitUntilWatched(Scanner& scanner);
 };
 
 void TestScanner::writeFile(const QString& path, int bytes)
@@ -263,6 +269,95 @@ void TestScanner::a_partition_scan_knows_its_total_and_a_folder_scan_does_not()
     QVERIFY(partitionScan.progress() >= 0 && partitionScan.progress() <= 0.99);
     waitUntilFinished(partitionScan);
     QCOMPARE(partitionScan.progress(), 1.0);
+}
+
+void TestScanner::waitUntilWatched(Scanner& scanner)
+{
+    waitUntilFinished(scanner);
+    QTRY_VERIFY_WITH_TIMEOUT(scanner.isWatched(scanner.tree()->root()), 5000);
+}
+
+void TestScanner::changes_on_the_disk_reach_the_tree()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("a"));
+    writeFile(place.filePath(QStringLiteral("a/old.txt")), 1000);
+    writeFile(place.filePath(QStringLiteral("gone.txt")), 500);
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilWatched(scanner);
+    const FileTree& tree = *scanner.tree();
+    const NodeIndex a = find(tree, tree.root(), QStringLiteral("a"));
+    QTRY_VERIFY_WITH_TIMEOUT(scanner.isWatched(a), 5000);
+    const qint64 before = tree.node(tree.root()).size;
+    QSignalSpy applied(&scanner, &Scanner::changesApplied);
+    QSignalSpy notices(&scanner, &Scanner::notice);
+    // A file grows, one is created in a folder below, one is removed
+    writeFile(place.filePath(QStringLiteral("a/old.txt")), 4000);
+    writeFile(place.filePath(QStringLiteral("a/new.txt")), 2000);
+    QVERIFY(QFile::remove(place.filePath(QStringLiteral("gone.txt"))));
+    QTRY_COMPARE_WITH_TIMEOUT(tree.node(tree.root()).size, before + 3000 + 2000 - 500, 5000);
+    QCOMPARE(tree.node(find(tree, a, QStringLiteral("old.txt"))).size, 4000);
+    QVERIFY(find(tree, a, QStringLiteral("new.txt")) != noNode);
+    QCOMPARE(find(tree, tree.root(), QStringLiteral("gone.txt")), noNode);
+    QCOMPARE(tree.node(tree.root()).itemCount, quint32(3));
+    QVERIFY(!applied.isEmpty());
+    QVERIFY(notices.count() >= 1);
+    QVERIFY(notices.first().first().toString().contains(QStringLiteral("gone.txt")));
+    QVERIFY(!scanner.isScanning());  // reading changes is no scan
+}
+
+void TestScanner::a_folder_renamed_outside_the_program_is_found_under_its_new_name()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("old/deeper"));
+    writeFile(place.filePath(QStringLiteral("old/deeper/file.txt")), 3000);
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilWatched(scanner);
+    const FileTree& tree = *scanner.tree();
+    const qint64 before = tree.node(tree.root()).size;
+    QVERIFY(QDir(place.path()).rename(QStringLiteral("old"), QStringLiteral("new")));
+    QTRY_VERIFY_WITH_TIMEOUT(find(tree, tree.root(), QStringLiteral("new")) != noNode, 5000);
+    QCOMPARE(find(tree, tree.root(), QStringLiteral("old")), noNode);
+    // The new folder is read with everything below it, and watched in turn
+    QTRY_COMPARE_WITH_TIMEOUT(tree.node(tree.root()).size, before, 5000);
+    const NodeIndex renamed = find(tree, tree.root(), QStringLiteral("new"));
+    QVERIFY(find(tree, find(tree, renamed, QStringLiteral("deeper")), QStringLiteral("file.txt")) != noNode);
+    QTRY_VERIFY_WITH_TIMEOUT(scanner.isWatched(renamed), 5000);
+}
+
+void TestScanner::the_limit_on_watches_leaves_a_line_for_the_log()
+{
+    QTemporaryDir place;
+    for (const char* folder : {"a", "b", "c", "d"})
+        QDir(place.path()).mkpath(QLatin1String(folder));
+    Scanner scanner(MountTable{});
+    scanner.setWatchLimit(2);
+    QSignalSpy notices(&scanner, &Scanner::notice);
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    QTRY_COMPARE_WITH_TIMEOUT(notices.count(), 1, 5000);
+    QVERIFY(notices.first().first().toString().contains(QStringLiteral("limit")));
+    QVERIFY(scanner.isWatched(scanner.tree()->root()));  // what is watched keeps working
+}
+
+void TestScanner::without_changes_detection_nothing_is_watched()
+{
+    QTemporaryDir place;
+    writeFile(place.filePath(QStringLiteral("one.txt")), 100);
+    Scanner scanner(MountTable{});
+    scanner.setChangesDetection(false);
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    QTest::qWait(100);
+    QVERIFY(!scanner.isWatched(scanner.tree()->root()));
+    writeFile(place.filePath(QStringLiteral("two.txt")), 100);
+    QTest::qWait(500);
+    QCOMPARE(find(*scanner.tree(), scanner.tree()->root(), QStringLiteral("two.txt")), noNode);
+    // Turned on again, it watches what was scanned
+    scanner.setChangesDetection(true);
+    QTRY_VERIFY_WITH_TIMEOUT(scanner.isWatched(scanner.tree()->root()), 5000);
 }
 
 QTEST_GUILESS_MAIN(TestScanner)

@@ -2,6 +2,8 @@
 
 #include "core/mount_table.h"
 #include "core/scanner.h"
+#include "ui/app_settings.h"
+#include "ui/log_console.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
 #include "ui/view_window.h"
@@ -15,9 +17,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.1.15
+// view_manager.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: Change detection as set; scan warnings and notices to the log console; attention after a hidden scan
 // v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
 // v0.1.14: The keys of the colour tags
 // v0.1.13: "Filtering..." while a view filters
@@ -104,7 +107,21 @@ ViewWindow* ViewManager::openView(const QString& path)
         }
         scanner = created.get();
         focus = scanner->tree()->root();
+        scanner->setChangesDetection(m_settings.changesDetection);
         connect(scanner, &Scanner::finished, this, &ViewManager::updateMasterStatus);
+        connect(scanner, &Scanner::changesStarted, this, &ViewManager::updateMasterStatus);
+        connect(scanner, &Scanner::finished, this, [this, scanner] {
+            // Only the end of a scan asks for attention, not the reading of changes (4.8)
+            if (!scanner->readChangesOnly() && m_settings.flashWindowAfterScan)
+                m_window->askAttentionIfHidden();
+        });
+        connect(scanner, &Scanner::warning, this, [this](const QString& text) {
+            if (m_settings.logScanWarnings)
+                m_window->logConsole()->addLine(text, m_settings.popupLogConsole);
+        });
+        connect(scanner, &Scanner::notice, this, [this](const QString& text) {
+            m_window->logConsole()->addLine(text, m_settings.popupLogConsole);
+        });
         m_scans.push_back({std::move(created), 1});
     }
 

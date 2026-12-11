@@ -19,9 +19,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.1.15
+// map_widget.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
 // v0.1.15: A new scan's tree: the hover, selection and zoom start over
 // v0.1.14: The right-click menu's request; the colour tags' triangles
 // v0.1.13: The sizes, faded parts and bold headers of an applied filter
@@ -61,6 +62,15 @@ MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
     }
     connect(&m_frameTimer, &QTimer::timeout, this, &MapWidget::checkForChanges);
     connect(&m_zoomTimer, &QTimer::timeout, this, [this] { update(); });
+    m_flashClock.start();
+    m_flashTimer.setInterval(100);
+    connect(&m_flashTimer, &QTimer::timeout, this, [this] {
+        const qint64 now = m_flashClock.elapsed();
+        m_flashUntil.removeIf([now](const auto& flash) { return flash.value() <= now; });
+        if (m_flashUntil.isEmpty())
+            m_flashTimer.stop();
+        update();
+    });
 }
 
 void MapWidget::setScan(Scanner* scanner, NodeIndex focus)
@@ -71,6 +81,7 @@ void MapWidget::setScan(Scanner* scanner, NodeIndex focus)
     m_hovered = noNode;
     m_selected = noNode;
     m_zooming = false;
+    m_flashUntil.clear();
     m_zoomTimer.stop();
     m_frameTimer.start(1000 / std::max(1, m_settings.framesPerSecond()));
     refresh();
@@ -365,6 +376,17 @@ void MapWidget::paintEvent(QPaintEvent*)
     drawHoverAndSelection(painter);
 }
 
+void MapWidget::flashElements(const QList<NodeIndex>& nodes)
+{
+    constexpr qint64 flashMilliseconds = 1000;
+    const qint64 until = m_flashClock.elapsed() + flashMilliseconds;
+    for (const NodeIndex node : nodes)
+        m_flashUntil.insert(node, until);
+    if (!m_flashTimer.isActive())
+        m_flashTimer.start();
+    update();
+}
+
 QRectF MapWidget::mapArea() const
 {
     return QRectF(barWidth, 0, width() - barWidth, height());
@@ -396,6 +418,12 @@ void MapWidget::drawHoverAndSelection(QPainter& painter)
     small.setPointSizeF(m_settings.fontPointSize());
     painter.setFont(small);
     const MapLayout& current = layout();
+    // Elements just changed on the disk: in the hover colour for a moment (4.6)
+    if (!m_flashUntil.isEmpty()) {
+        for (const MapBlock& block : current.blocks)
+            if (block.node != noNode && m_flashUntil.contains(block.node) && &block != &current.blocks.front())
+                drawBlock(painter, block, hoverLightness, block.kind == MapBlock::Kind::openFolder);
+    }
     // Hover: the block under the pointer lighter, and its folders above it a little less per level (5.3.1)
     const int hoveredIndex = m_settings.mouseHover ? blockIndexOf(m_hovered) : -1;
     if (hoveredIndex > 0) {

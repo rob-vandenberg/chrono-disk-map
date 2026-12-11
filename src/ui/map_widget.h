@@ -9,9 +9,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.1.15
+// map_widget.h 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
 // v0.1.15: A new scan's tree: the hover, selection and zoom start over
 // v0.1.14: The right-click menu's request; the colour tags' triangles
 // v0.1.13: The sizes, faded parts and bold headers of an applied filter
@@ -58,6 +59,8 @@ public:
     void setFilterRun(const FilterRun* run);
     // The size on disk an element shows: under the filter, the size of what matches
     qint64 shownSize(NodeIndex node) const;
+    // Draws these elements briefly in the hover colour: they changed on the disk (SPECIFICATION.md 4.6)
+    void flashElements(const QList<NodeIndex>& nodes);
 
     static constexpr int barWidth = 6;
 
@@ -122,4 +125,7 @@ private:
     LayoutSettings m_zoomSettings;
     QElapsedTimer m_zoomClock;
     QTimer m_zoomTimer;
+    QHash<NodeIndex, qint64> m_flashUntil;  // changed elements, until when they are drawn lighter
+    QElapsedTimer m_flashClock;
+    QTimer m_flashTimer;
 };

@@ -2,6 +2,7 @@
 #include "core/scanner.h"
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
+#include "ui/log_console.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
 #include "ui/properties_dialog.h"
@@ -27,9 +28,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.1.16
+// test_views.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: The log console, changes on the disk in a view
 // v0.1.16: The full right-click menu, Rename, Copy and Cut, Properties (6.5)
 // v0.1.15: The Windows menu's list, the two tilings, a new master scan, the scan of a view (chapter 12, 4.9)
 // v0.1.14: The colour tags and their keys, Move to Trash (chapter 9, 6.5)
@@ -62,6 +64,9 @@ private slots:
     void rename_changes_the_name_on_the_disk_and_in_the_map_or_refuses();
     void copy_and_cut_put_the_element_on_the_clipboard_for_file_managers();
     void properties_show_the_element();
+    void the_log_console_keeps_lines_and_opens_on_an_event();
+    void a_change_on_the_disk_shows_in_the_view_and_the_log();
+    void a_filter_follows_changes_without_starting_over();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -680,6 +685,93 @@ void TestViews::properties_show_the_element()
     QVERIFY(properties.valueOf(QStringLiteral("Contains:")).startsWith(QStringLiteral("3 items")));
     QVERIFY(properties.valueOf(QStringLiteral("Size:")).contains(QLocale().toString(tree.node(photos).size)));
     QCOMPARE(properties.valueOf(QStringLiteral("Permissions:")).size(), 9);
+}
+
+void TestViews::the_log_console_keeps_lines_and_opens_on_an_event()
+{
+    MainWindow window;
+    window.show();
+    LogConsole* console = window.logConsole();
+    QVERIFY(!console->isVisible());
+    QCOMPARE(console->windowTitle(), QStringLiteral("Chrono Disk Map Log Console"));
+    console->addLine(QStringLiteral("quiet"), false);
+    QVERIFY(!console->isVisible());
+    console->addLine(QStringLiteral("loud"), true);
+    QVERIFY(console->isVisible());
+    QCOMPARE(console->lines().size(), 2);
+    QVERIFY(console->lines().last().endsWith(QStringLiteral("  loud")));  // newest last, after its time
+    console->trashAction->trigger();
+    QVERIFY(console->lines().isEmpty());
+    console->dismissAction->trigger();
+    QVERIFY(!console->isVisible());
+    window.showLogConsoleAction->trigger();
+    QVERIFY(console->isVisible());
+}
+
+void TestViews::a_change_on_the_disk_shows_in_the_view_and_the_log()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    Scanner* scanner = view->scanner();
+    QTRY_VERIFY_WITH_TIMEOUT(scanner->isWatched(scanner->tree()->root()), 5000);
+    const FileTree& tree = *scanner->tree();
+    QVERIFY(QFile::remove(place.filePath(QStringLiteral("notes.txt"))));
+    QTRY_COMPARE_WITH_TIMEOUT(nodeNamed(tree, QStringLiteral("notes.txt")), noNode, 5000);
+    // The vanished file is logged, and the console opens by itself; the view stays "Ready"
+    QTRY_VERIFY_WITH_TIMEOUT(window.logConsole()->isVisible(), 5000);
+    QVERIFY(window.logConsole()->lines().last().contains(QStringLiteral("notes.txt")));
+    QCOMPARE(view->statusText(), QStringLiteral("Ready"));
+}
+
+void TestViews::a_filter_follows_changes_without_starting_over()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    Scanner* scanner = view->scanner();
+    QTRY_VERIFY_WITH_TIMEOUT(scanner->isWatched(scanner->tree()->root()), 5000);
+    auto* field = view->findChild<QLineEdit*>();
+    field->setText(QStringLiteral("*.jpg"));
+    view->applyFilter();
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 5000);
+    const FileTree& tree = *scanner->tree();
+    const FilterRun& run = view->filterRun();
+    const NodeIndex photos = nodeNamed(tree, QStringLiteral("photos"));
+    QCOMPARE(run.shownItemCount(photos), 2);
+    // A matching file grows, a new one comes, a file that does not match grows: only what matches counts
+    QFile grown(place.filePath(QStringLiteral("photos/a.jpg")));
+    QVERIFY(grown.open(QIODevice::Append));
+    grown.write(QByteArray(400000, 'x'));
+    grown.close();
+    QFile added(place.filePath(QStringLiteral("photos/c.jpg")));
+    QVERIFY(added.open(QIODevice::WriteOnly));
+    added.write(QByteArray(100000, 'x'));
+    added.close();
+    QFile other(place.filePath(QStringLiteral("notes.txt")));
+    QVERIFY(other.open(QIODevice::Append));
+    other.write(QByteArray(800000, 'x'));
+    other.close();
+    QTRY_COMPARE_WITH_TIMEOUT(run.shownItemCount(photos), 3, 5000);
+    const NodeIndex a = nodeNamed(tree, QStringLiteral("a.jpg"));
+    const NodeIndex c = nodeNamed(tree, QStringLiteral("c.jpg"));
+    QTRY_COMPARE_WITH_TIMEOUT(run.shownSize(a), tree.node(a).diskSize, 5000);
+    // The top shows the matching files only: the grown notes.txt adds nothing
+    const NodeIndex b = nodeNamed(tree, QStringLiteral("b.jpg"));
+    QTRY_COMPARE_WITH_TIMEOUT(run.shownSize(tree.root()),
+                              tree.node(a).diskSize + tree.node(b).diskSize + tree.node(c).diskSize, 5000);
+    // A matching file vanishes: it leaves the counts, and the filter never started over
+    QVERIFY(QFile::remove(place.filePath(QStringLiteral("photos/2024/b.jpg"))));
+    QTRY_COMPARE_WITH_TIMEOUT(run.shownItemCount(photos), 2, 5000);
+    QVERIFY(!view->isFiltering());
 }
 
 QTEST_MAIN(TestViews)

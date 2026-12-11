@@ -3,9 +3,10 @@
 #include <QElapsedTimer>
 
 // --- Version ------------------------------------------------------------
-// filter_run.cpp 0.1.13
+// filter_run.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: A file changed or removed on the disk is counted again on its own, without filtering from the start
 // v0.1.13: Initial release
 
 void FilterRun::start(const FileTree& tree, const Filter& filter, qint64 now)
@@ -25,6 +26,7 @@ void FilterRun::start(const FileTree& tree, const Filter& filter, qint64 now)
         m_counts[node] = tree.node(node).itemCount;
     }
     m_folders.assign(m_initialCount, FolderInfo{});
+    m_fileShown.assign(m_initialCount, false);
     ++m_revision;
 }
 
@@ -39,6 +41,8 @@ void FilterRun::stop()
     m_counts.shrink_to_fit();
     m_folders.clear();
     m_folders.shrink_to_fit();
+    m_fileShown.clear();
+    m_fileShown.shrink_to_fit();
     m_cursor = m_initialCount = 0;
     ++m_revision;
 }
@@ -62,12 +66,51 @@ void FilterRun::work(int budgetMs)
         m_lengths.resize(end, 0);
         m_counts.resize(end, 0);
         m_folders.resize(end);
+        m_fileShown.resize(end, false);
     }
     while (m_cursor < end) {
         filterNode(m_cursor++);
         if ((m_cursor & 0xff) == 0 && clock.elapsed() >= budgetMs)
             break;
     }
+    ++m_revision;
+}
+
+void FilterRun::updateFile(NodeIndex file)
+{
+    // A file not reached yet is filtered when its turn comes; an element the first pass has not reached still shows
+    // its full size, so it follows the tree's change
+    if (!m_tree || file >= m_sizes.size() || m_tree->node(file).isFolder())
+        return;
+    const Node& node = m_tree->node(file);
+    const bool removed = node.flags & NodeFlag::removed;
+    if (isPending(file)) {
+        // What it adds to its folders is its full size; a removed file no longer counts at all
+        addToShown(file, (removed ? 0 : node.diskSize) - m_sizes[file], (removed ? 0 : node.size) - m_lengths[file]);
+        if (removed)
+            addToCount(node.parent, -1);
+        ++m_revision;
+        return;
+    }
+    if (file >= m_cursor)
+        return;  // added after the first pass and not filtered yet: nothing of it counts
+    // Filtered: it counts what it matches now
+    bool shown = false;
+    if (!removed) {
+        FilterContext context;
+        if (node.parent != noNode) {
+            const FolderInfo& above = folderInfo(node.parent);
+            context.folderMatches = above.folderBits;
+            context.tags = above.tags;
+        }
+        if (node.tag())
+            context.tags |= 1 << node.tag();
+        shown = m_filter.matches(*m_tree, file, context, m_now);
+    }
+    addToShown(file, (shown ? node.diskSize : 0) - m_sizes[file], (shown ? node.size : 0) - m_lengths[file]);
+    if (shown != m_fileShown[file])
+        addToCount(node.parent, shown ? 1 : -1);
+    m_fileShown[file] = shown;
     ++m_revision;
 }
 
@@ -165,6 +208,7 @@ void FilterRun::filterNode(NodeIndex index)
     if (node.tag())
         context.tags |= 1 << node.tag();
     const bool shown = m_filter.matches(*m_tree, index, context, m_now);
+    m_fileShown[index] = shown;
     if (initial && !shown) {
         addToShown(index, -node.diskSize, -node.size);
         addToCount(node.parent, -1);

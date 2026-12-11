@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.1.16 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.2.17 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.1.16
+# CMakeLists.txt 0.2.17
 
 # --- Version history ----------------------------------------------------
+# v0.2.17: Changes on the disk, the log console
 # v0.1.16: The full right-click menu
 # v0.1.15: Several views, the new master scan and the scan of a view
 # v0.1.14: The colour tags and the right-click menu
@@ -40,6 +41,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/file_tree.h
     src/core/filter.cpp
     src/core/filter.h
+    src/core/change_watcher.cpp
+    src/core/change_watcher.h
     src/core/filter_run.cpp
     src/core/filter_run.h
     src/core/folder_reader.cpp
@@ -70,6 +73,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/app_settings.h
     src/ui/file_clipboard.cpp
     src/ui/file_clipboard.h
+    src/ui/log_console.cpp
+    src/ui/log_console.h
     src/ui/main_window.cpp
     src/ui/main_window.h
     src/ui/map_colours.cpp

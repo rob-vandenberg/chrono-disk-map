@@ -142,3 +142,12 @@ Open Terminal Here, the actions installed programs add with KDE's description fi
 File Roller), Send to device (KDE Connect), Copy and Cut for any file manager, Rename (on the disk and in the map;
 a folder renamed during a scan is read again), Properties. KDE's compiled menu plugins are not offered: they cannot be
 loaded with the program's own Qt. Tests: `test_desktop_files`, `test_views`.
+
+## 0.2.17 (11 December 2026)
+
+Step 13: file system changes detection (4.6): after a scan the scanned folders are watched with inotify; a changed
+folder is read again by the worker threads and brought up to date in the tree (sizes, new and vanished elements, a
+filter counting only what changed); changed blocks light up in the hover colour for a second. The log console (15.1)
+with "Trash log" and "Dismiss console", popping up on an event; the limit on watches and vanished elements are
+logged. The taskbar flashes after a scan that ended while the window was hidden (4.8). Tests: `test_scanner`,
+`test_views`.

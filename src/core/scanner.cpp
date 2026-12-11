@@ -4,6 +4,7 @@
 #include "core/partition_space.h"
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -13,9 +14,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.1.16
+// scanner.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: File system changes detection: watching the scanned folders, bringing changed folders up to date
 // v0.1.16: Renaming an element on the disk and in the tree
 // v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
 // v0.1.14: Taking an element out after it went to the Trash; the colour tags
@@ -25,6 +27,16 @@
 namespace {
 constexpr int takeIntervalMilliseconds = 10;
 constexpr int takeBudgetMilliseconds = 4;  // the longest the user interface is kept busy at a time
+constexpr int watchBudgetMilliseconds = 8;
+constexpr int changeSettleMilliseconds = 300;  // a burst of changes (a file being written) is read once
+
+QString systemWatchLimit()
+{
+    QFile file(QStringLiteral("/proc/sys/fs/inotify/max_user_watches"));
+    if (!file.open(QIODevice::ReadOnly))
+        return QString();
+    return QString::fromLatin1(file.readAll().trimmed());
+}
 }
 
 Scanner::Scanner(MountTable mounts, QObject* parent)
@@ -32,6 +44,15 @@ Scanner::Scanner(MountTable mounts, QObject* parent)
 {
     m_takeTimer.setInterval(takeIntervalMilliseconds);
     connect(&m_takeTimer, &QTimer::timeout, this, &Scanner::takeListings);
+    m_watchTimer.setInterval(takeIntervalMilliseconds);
+    connect(&m_watchTimer, &QTimer::timeout, this, &Scanner::watchSome);
+    m_changeTimer.setSingleShot(true);
+    connect(&m_changeTimer, &QTimer::timeout, this, &Scanner::applyChanges);
+    connect(&m_watcher, &ChangeWatcher::folderChanged, this, &Scanner::folderChanged);
+    connect(&m_watcher, &ChangeWatcher::eventsLost, this, [this] {
+        emit notice(QStringLiteral("Too many changes at once: some were missed. \"Perform a new master scan\" shows "
+                                   "them."));
+    });
 }
 
 Scanner::~Scanner()
@@ -62,6 +83,12 @@ bool Scanner::start(const QByteArray& path, QString* error)
     m_hardLinks.clear();
     m_generations.clear();
     m_enteredDevices = {{device, m_tree->root()}};
+    m_watcher.forgetAll();
+    m_watchTimer.stop();
+    m_watchWalk.clear();
+    m_changeTimer.stop();
+    m_changedFolders.clear();
+    m_changesOnly = false;
     startWorkers();
     enqueue(m_tree->root(), path);
     if (replacing)
@@ -119,8 +146,8 @@ qint64 Scanner::expectedSizeOf(const QByteArray& path) const
 
 double Scanner::progress() const
 {
-    if (m_expectedSize <= 0 || !m_tree)
-        return -1;
+    if (m_expectedSize <= 0 || !m_tree || (isRunning() && m_changesOnly))
+        return -1;  // a plain folder, or the reading of changes: no total to measure against
     const double share = static_cast<double>(m_tree->node(m_tree->root()).diskSize) / m_expectedSize;
     // The used space also holds what no scan reaches (unreadable folders, the file system's own blocks), so the scan
     // shows at most 99 % while it runs and is done when it ends
@@ -134,6 +161,7 @@ void Scanner::rescan(NodeIndex folder)
         return;
     if (m_workers.empty())
         startWorkers();
+    m_changesOnly = false;
     m_generations[folder] = m_generations.value(folder, 0) + 1;
     markRemoved(folder);
     m_tree->removeChildren(folder);
@@ -146,6 +174,11 @@ void Scanner::removeElement(NodeIndex index)
 {
     if (!m_tree || index == m_tree->root() || m_tree->node(index).flags & NodeFlag::removed)
         return;
+    takeOut(index);
+}
+
+void Scanner::takeOut(NodeIndex index)
+{
     markRemoved(index);
     m_tree->setFlags(index, NodeFlag::removed, true);
     m_tree->removeNode(index);
@@ -261,12 +294,12 @@ void Scanner::stopWorkers()
     m_workers.clear();
 }
 
-void Scanner::enqueue(NodeIndex folder, const QByteArray& path)
+void Scanner::enqueue(NodeIndex folder, const QByteArray& path, bool refresh)
 {
     ++m_outstanding;
     {
         std::lock_guard guard(m_lock);
-        m_jobs.push_back({folder, path, m_generations.value(folder, 0)});
+        m_jobs.push_back({folder, path, m_generations.value(folder, 0), refresh});
     }
     m_wake.notify_one();
 }
@@ -286,6 +319,7 @@ void Scanner::workerLoop()
         }
         FolderListing listing = readFolder(job.folder, job.path, m_mounts, job.folder == 0);
         listing.generation = job.generation;
+        listing.refresh = job.refresh;
         std::lock_guard guard(m_lock);
         if (m_stopping)
             return;
@@ -315,6 +349,16 @@ void Scanner::takeListings()
         m_takeTimer.stop();
         stopWorkers();
         emit finished();
+        if (m_detectChanges && m_changesOnly) {
+            // Only the folders the changes brought are new: they are watched, the rest already is
+            for (auto& folder : m_newFolders)
+                m_watchWalk.push_back(std::move(folder));
+            m_newFolders.clear();
+            if (!m_watchWalk.empty() && m_watcher.isWorking() && !m_watcher.limitReached())
+                m_watchTimer.start();
+        } else if (m_detectChanges) {
+            startWatching();
+        }
     }
 }
 
@@ -325,6 +369,10 @@ void Scanner::insertListing(FolderListing& listing)
         return;
     if (listing.generation != m_generations.value(listing.folder, 0))  // the folder is being read again
         return;
+    if (listing.refresh) {
+        applyListing(listing);
+        return;
+    }
     const NodeIndex folder = listing.folder;
     m_tree->setFlags(folder, NodeFlag::scanned, true);
     if (listing.unreadable) {
@@ -334,6 +382,12 @@ void Scanner::insertListing(FolderListing& listing)
         m_warnings << text;
         emit warning(text);
     }
+    appendListing(listing);
+}
+
+void Scanner::appendListing(FolderListing& listing)
+{
+    const NodeIndex folder = listing.folder;
     // Hard links: the first path found counts the file; every other path to it counts nothing
     std::vector<bool> enter(listing.entries.size(), false);
     const NodeIndex first = static_cast<NodeIndex>(m_tree->nodeCount());  // where appendChildren puts them
@@ -382,4 +436,163 @@ void Scanner::insertListing(FolderListing& listing)
         if (enter[position])
             enqueue(first + static_cast<NodeIndex>(position), prefix + listing.entries[position].name);
     }
+}
+
+void Scanner::setChangesDetection(bool on)
+{
+    if (on == m_detectChanges)
+        return;
+    m_detectChanges = on;
+    if (!on) {
+        m_watcher.forgetAll();
+        m_watchTimer.stop();
+        m_watchWalk.clear();
+        m_changeTimer.stop();
+        m_changedFolders.clear();
+    } else if (m_tree && !isRunning()) {
+        startWatching();
+    }
+}
+
+void Scanner::startWatching()
+{
+    // Every folder read is visited again, a little at a time; the ones already watched are passed by
+    if (!m_tree || !m_watcher.isWorking() || m_watcher.limitReached())
+        return;
+    m_watchWalk.clear();
+    m_newFolders.clear();
+    m_watchWalk.emplace_back(m_tree->root(), m_startPlace);
+    m_watchTimer.start();
+}
+
+void Scanner::watchSome()
+{
+    QElapsedTimer clock;
+    clock.start();
+    while (!m_watchWalk.empty() && clock.elapsed() < watchBudgetMilliseconds) {
+        auto [folder, path] = std::move(m_watchWalk.back());
+        m_watchWalk.pop_back();
+        const Node& node = m_tree->node(folder);
+        constexpr quint16 skipped = NodeFlag::removed | NodeFlag::notEntered | NodeFlag::unreadable;
+        if (!(node.flags & NodeFlag::scanned) || node.flags & skipped)
+            continue;
+        if (!m_watcher.watch(folder, path)) {
+            m_watchWalk.clear();
+            const QString limit = systemWatchLimit();
+            emit notice(QStringLiteral("The system's limit of %1 watched folders is reached: changes in \"%2\" and the "
+                                       "folders not yet watched are not detected.")
+                            .arg(limit.isEmpty() ? QStringLiteral("?") : limit, QFile::decodeName(path)));
+            break;
+        }
+        const QByteArray prefix = path.endsWith('/') ? path : path + '/';
+        for (NodeIndex child = node.firstChild; child != noNode; child = m_tree->node(child).nextSibling)
+            if (m_tree->node(child).isFolder())
+                m_watchWalk.emplace_back(child, prefix + m_tree->nameBytes(child));
+    }
+    if (m_watchWalk.empty())
+        m_watchTimer.stop();
+}
+
+void Scanner::folderChanged(NodeIndex folder)
+{
+    if (!m_tree || folder >= m_tree->nodeCount())
+        return;
+    if (m_tree->node(folder).flags & NodeFlag::removed) {
+        m_watcher.forget(folder);  // a folder moved away keeps its watch: it is no longer ours
+        return;
+    }
+    m_changedFolders.insert(folder);
+    if (!m_changeTimer.isActive())
+        m_changeTimer.start(changeSettleMilliseconds);
+}
+
+void Scanner::applyChanges()
+{
+    // The workers read the changed folders again, so a big folder never keeps the window waiting
+    constexpr quint16 skipped = NodeFlag::removed | NodeFlag::notEntered;
+    for (const NodeIndex folder : std::as_const(m_changedFolders)) {
+        const quint16 flags = m_tree->node(folder).flags;
+        if (flags & skipped || !(flags & NodeFlag::scanned))
+            continue;  // taken out, or still waiting to be read
+        if (!isRunning()) {
+            m_changesOnly = true;
+            if (m_workers.empty())
+                startWorkers();
+            emit changesStarted();
+        }
+        enqueue(folder, m_tree->pathBytes(folder), true);
+    }
+    m_changedFolders.clear();
+}
+
+void Scanner::applyListing(FolderListing& listing)
+{
+    const NodeIndex folder = listing.folder;
+    constexpr quint16 skipped = NodeFlag::removed | NodeFlag::notEntered;
+    if (m_tree->node(folder).flags & skipped || listing.unreadable)
+        return;  // gone: the folder above it reports that
+    const QByteArray& path = listing.path;
+    QList<NodeIndex> changed;
+    QHash<QByteArray, NodeIndex> existing;
+    for (NodeIndex child = m_tree->node(folder).firstChild; child != noNode; child = m_tree->node(child).nextSibling)
+        existing.insert(m_tree->nameBytes(child), child);
+    FolderListing added;
+    added.folder = folder;
+    added.path = path;
+    for (std::size_t position = 0; position < listing.entries.size(); ++position) {
+        EntryData& entry = listing.entries[position];
+        const auto found = existing.constFind(entry.name);
+        const NodeIndex child = found == existing.cend() ? noNode : *found;
+        if (child != noNode) {
+            existing.erase(found);
+            const Node& node = m_tree->node(child);
+            const bool isFolder = entry.flags & NodeFlag::folder;
+            if (node.isFolder() == isFolder) {
+                if (isFolder)
+                    continue;  // a folder's own changes come from its own watch
+                if (const quint64 inode = listing.hardLinkKeys[position]) {
+                    // A file with several links counts at one path only
+                    const QPair<quint64, quint64> key(listing.devices[position], inode);
+                    const NodeIndex owner = m_hardLinks.value(key, noNode);
+                    if (owner != noNode && owner != child && !(m_tree->node(owner).flags & NodeFlag::removed)) {
+                        entry.size = 0;
+                        entry.diskSize = 0;
+                    } else {
+                        m_hardLinks.insert(key, child);
+                    }
+                }
+                if (entry.size != node.size || entry.diskSize != node.diskSize || entry.modifyTime != node.modifyTime) {
+                    m_tree->updateEntry(child, entry);
+                    changed << child;
+                }
+                continue;
+            }
+            takeOut(child);  // a file became a folder, or the other way round: the new one comes in below
+        }
+        added.entries.push_back(std::move(entry));
+        added.devices.push_back(listing.devices[position]);
+        added.hardLinkKeys.push_back(listing.hardLinkKeys[position]);
+        added.isMountPoint.push_back(listing.isMountPoint[position]);
+    }
+    // What is no longer there vanished
+    for (auto gone = existing.cbegin(); gone != existing.cend(); ++gone) {
+        const QString vanished = m_tree->path(gone.value());
+        m_watcher.forget(gone.value());
+        takeOut(gone.value());
+        emit notice(QStringLiteral("\"%1\" vanished.").arg(vanished));
+    }
+    if (!added.entries.empty()) {
+        const NodeIndex first = static_cast<NodeIndex>(m_tree->nodeCount());
+        const std::size_t count = added.entries.size();
+        appendListing(added);  // new folders are read by the workers too
+        const QByteArray prefix = path.endsWith('/') ? path : path + '/';
+        for (std::size_t position = 0; position < count; ++position) {
+            const NodeIndex index = first + static_cast<NodeIndex>(position);
+            changed << index;
+            if (m_tree->node(index).isFolder() && !(m_tree->node(index).flags & NodeFlag::notEntered))
+                m_newFolders.emplace_back(index, prefix + m_tree->nameBytes(index));
+        }
+    }
+    if (!changed.isEmpty())
+        emit changesApplied(changed);
 }

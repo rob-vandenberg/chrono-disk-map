@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.1.16
+// view_window.cpp 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: Changes on the disk: the filter follows, the changed elements flash; "full scan..." only for a scan
 // v0.1.16: The full right-click menu: Open with, terminal, the actions of installed programs, Compress, Extract,
 //          Send to device, Copy, Cut, Rename, Properties
 // v0.1.15: Keeping the place by its path through a new master scan or a scan of the view
@@ -91,6 +92,17 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
         // A name filter may now show it or not; the title shows the new path
         if (m_filterRun.isActive())
             refilter();
+        updateState();
+    });
+    connect(scanner, &Scanner::changesApplied, this, [this](const QList<NodeIndex>& changed) {
+        // Sizes changed and elements came: a filter counts the changed files again, and filters the new ones as they
+        // come, without starting over (a busy disk would otherwise keep it filtering); the changed blocks light up
+        if (m_filterRun.isActive()) {
+            for (const NodeIndex node : changed)
+                m_filterRun.updateFile(node);
+            startFilterWork();
+        }
+        m_map->flashElements(changed);
         updateState();
     });
     connect(scanner, &Scanner::aboutToReplaceTree, this, &ViewWindow::aboutToReplaceTree);
@@ -491,8 +503,12 @@ void ViewWindow::moveToTrash(NodeIndex node)
 
 void ViewWindow::elementRemoved(NodeIndex index)
 {
-    Q_UNUSED(index);
-    leaveRemovedElements(false);  // it went to the Trash: its place does not come back
+    // It went to the Trash or vanished from the disk: its place does not come back. A file is taken out of the
+    // filter's counts on its own; a folder makes the filter count again
+    const bool file = !m_scanner->tree()->node(index).isFolder();
+    if (file && m_filterRun.isActive())
+        m_filterRun.updateFile(index);
+    leaveRemovedElements(false, !file);
 }
 
 void ViewWindow::aboutToReplaceTree()
@@ -544,7 +560,7 @@ void ViewWindow::findWantedFocus()
     }
 }
 
-void ViewWindow::leaveRemovedElements(bool keepPlace)
+void ViewWindow::leaveRemovedElements(bool keepPlace, bool refilterAll)
 {
     const FileTree& tree = *m_scanner->tree();
     auto gone = [&tree](NodeIndex node) { return node != noNode && (tree.node(node).flags & NodeFlag::removed); };
@@ -562,7 +578,8 @@ void ViewWindow::leaveRemovedElements(bool keepPlace)
         m_map->setSelected(noNode);
     if (focus != m_map->focus())
         m_map->setFocusNode(focus, false);
-    refilter();
+    if (refilterAll)
+        refilter();
     updateState();
     emit navigationChanged();
 }
@@ -592,7 +609,7 @@ QString ViewWindow::statusText() const
 {
     if (m_filterRun.isFiltering())
         return QStringLiteral("filtering %1%").arg(static_cast<int>(m_filterRun.progress() * 100));
-    return m_scanner->isRunning() ? QStringLiteral("full scan...") : QStringLiteral("Ready");
+    return m_scanner->isScanning() ? QStringLiteral("full scan...") : QStringLiteral("Ready");
 }
 
 void ViewWindow::updateState()

@@ -7,9 +7,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// folder_reader.h 0.0.4
+// folder_reader.h 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: A listing read again because the folder changed on the disk
 // v0.0.4: Initial release
 
 class MountTable;
@@ -20,6 +21,7 @@ struct FolderListing
     NodeIndex folder = noNode;
     quint32 generation = 0;              // which reading of the folder this is (a folder can be read again)
     QByteArray path;
+    bool refresh = false;                // read again because the folder changed on the disk
     bool unreadable = false;
     QString error;                       // why the folder could not be read
     std::vector<EntryData> entries;

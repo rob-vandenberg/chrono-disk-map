@@ -91,7 +91,8 @@ private:
     void elementRemoved(NodeIndex index);
     // After elements left the tree: a focus inside them moves up (and with keepPlace is found again by its path as
     // the scan reads it back), the history and selection forget them, the filter starts again
-    void leaveRemovedElements(bool keepPlace);
+    // With refilter, a filter counts from the start again; a single removed file is counted on its own instead
+    void leaveRemovedElements(bool keepPlace, bool refilterAll = true);
     void aboutToReplaceTree();
     void treeReplaced();
     void findWantedFocus();

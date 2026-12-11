@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// file_tree.h 0.1.16
+// file_tree.h 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: A file's sizes, times and attributes brought up to date after a change on the disk
 // v0.1.16: Renaming an element
 // v0.1.14: Taking one element out of the tree (Move to Trash)
 // v0.0.4: The flag of a node taken out of the tree
@@ -98,6 +99,8 @@ public:
     void removeNode(NodeIndex index);
     // Gives an element a new name (after it was renamed on the disk)
     void setName(NodeIndex index, const QByteArray& name);
+    // Brings a file's sizes, times and attributes up to date (the folders above it follow); keeps its tag
+    void updateEntry(NodeIndex index, const EntryData& entry);
     void setFlags(NodeIndex index, quint16 flags, bool on);
     void setTag(NodeIndex index, int tag);
 

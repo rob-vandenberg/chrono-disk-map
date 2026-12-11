@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.1.15
+// main_window.h 0.2.17
 
 // --- Version history ----------------------------------------------------
+// v0.2.17: The log console; asking for attention after a hidden scan
 // v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
 // v0.1.14: The keys of the colour tags
 // v0.0.12: The master status with the scan's progress bar
@@ -14,6 +15,7 @@
 
 class QAction;
 class QLabel;
+class LogConsole;
 class StatusProgress;
 class QMdiArea;
 class QMenu;
@@ -75,6 +77,9 @@ public:
     // Tile Horizontally: the views one above the other, each the full width; Tile Vertically: side by side (12.3)
     void tileViews(bool horizontally);
     QAction* removeTagsAction = nullptr;
+    LogConsole* logConsole() const { return m_logConsole; }
+    // After a scan: the taskbar flashes when the window is minimized or behind other windows (4.8)
+    void askAttentionIfHidden();
 
 protected:
     void closeEvent(QCloseEvent* event) override;
@@ -91,6 +96,7 @@ private:
 
     QMdiArea* m_viewArea = nullptr;
     StatusProgress* m_status = nullptr;
+    LogConsole* m_logConsole = nullptr;
     QMenu* m_windowsMenu = nullptr;
     StartDialog* m_startDialog = nullptr;
     bool m_startDialogPending = false;
