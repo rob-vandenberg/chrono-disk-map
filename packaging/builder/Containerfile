@@ -1,0 +1,18 @@
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Chrono Disk Map, a program that shows where the space on a disk goes.
+# Copyright (C) 2026 Rob Vandenberg
+#
+# --- Version ------------------------------------------------------------
+# Containerfile 0.0.10
+#
+# --- Version history ----------------------------------------------------
+# v0.0.10: Initial release
+#
+# The builder image of the Linux packages: a deliberately old system, Ubuntu 22.04, so the packages run on systems of
+# many ages, with what a build needs that the system does not have. Made once by build.sh, and again only when this
+# file or builder_setup.sh changes.
+FROM docker.io/library/ubuntu:22.04
+COPY builder_setup.sh /setup/builder_setup.sh
+RUN bash /setup/builder_setup.sh

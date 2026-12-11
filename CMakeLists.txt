@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.10 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.11 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.10
+# CMakeLists.txt 0.0.11
 
 # --- Version history ----------------------------------------------------
+# v0.0.11: The install rule and the switch for the tests, for the packages
 # v0.0.10: The space of a partition; the colour styles
 # v0.0.9: Ages as text for the tooltips
 # v0.0.8: The views and the map drawing
@@ -99,5 +100,10 @@ target_compile_definitions(chrono-disk-map PRIVATE CHRONO_DISK_MAP_VERSION="${PR
 # The application icon is taken from art/ only (G-51)
 qt_add_resources(chrono-disk-map "art" PREFIX "/" BASE art FILES art/chrono-disk-map.svg)
 
-enable_testing()
-add_subdirectory(tests)
+install(TARGETS chrono-disk-map RUNTIME DESTINATION .)
+
+option(CHRONO_DISK_MAP_BUILD_TESTS "Build the tests (a release build leaves them out)" ON)
+if(CHRONO_DISK_MAP_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

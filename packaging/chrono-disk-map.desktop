@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Chrono Disk Map
+GenericName=Disk Space Map
+Comment=See where the space on a disk goes
+Exec=chrono-disk-map
+Icon=chrono-disk-map
+Terminal=false
+Categories=Utility;System;Filesystem;
+Keywords=disk;space;usage;treemap;size;folder;

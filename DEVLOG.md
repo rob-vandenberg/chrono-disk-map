@@ -85,3 +85,9 @@ files with the executable permission by the executables' class; "Show free space
 space" (Ctrl+U) add the blocks "Free space" and "Unknown space" when the focus is a partition's top folder (free and
 used space from `statvfs`, unknown = used minus scanned); the toggles show the active view's state; new views take
 the settings' defaults. Test: `test_map_layout`, `test_views`.
+
+## 0.0.11 (11 December 2026)
+
+Step 18, brought forward: `packaging/` (the builder image on Ubuntu 22.04 with Qt 6.10.2, the program folder with
+Qt's libraries and plugins beside the program, `nfpm.yaml` for the `.deb` and `.rpm`, the desktop entry, `qt.conf`,
+Qt's licence texts); the top `CMakeLists.txt` gained the install rule and `CHRONO_DISK_MAP_BUILD_TESTS`.

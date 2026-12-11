@@ -24,4 +24,4 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | 15 | 0.0.16 | Snapshots: writing and reading `.cdmsnap`, opening one from the start dialog, by dropping it, as a view without change detection (13.2) | Not started |
 | 16 | 0.0.17 | Settings window Edit > Configure: the five pages with every setting working (look reworked later, the owner) (chapter 14) | Not started |
 | 17 | 0.0.18 | Command line (scan, load, filter, export, autoclose), the Help menu items, a last check of every key of chapter 17 and of the main window and map against the key captures (15.2, 15.4, chapter 17) | Not started |
-| 18 | 0.0.19 | Packages: `packaging/`, `.deb` and `.rpm` (R-22). Postponed until the owner asks for building | Postponed |
+| 18 | 0.0.11 | Packages: `packaging/`, `.deb` and `.rpm` (R-22); brought forward after step 9 (the owner); a version of its own, as its install rule changes `CMakeLists.txt` (code) | Done |
