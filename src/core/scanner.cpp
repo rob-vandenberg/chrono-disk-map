@@ -1,0 +1,240 @@
+#include "core/scanner.h"
+
+#include "core/folder_reader.h"
+
+#include <QElapsedTimer>
+#include <QFile>
+#include <QThread>
+#include <algorithm>
+
+// --- Version ------------------------------------------------------------
+// scanner.cpp 0.0.4
+
+// --- Version history ----------------------------------------------------
+// v0.0.4: Initial release
+
+namespace {
+constexpr int takeIntervalMilliseconds = 10;
+constexpr int takeBudgetMilliseconds = 4;  // the longest the user interface is kept busy at a time
+}
+
+Scanner::Scanner(MountTable mounts, QObject* parent)
+    : QObject(parent), m_mounts(std::move(mounts))
+{
+    m_takeTimer.setInterval(takeIntervalMilliseconds);
+    connect(&m_takeTimer, &QTimer::timeout, this, &Scanner::takeListings);
+}
+
+Scanner::~Scanner()
+{
+    stopWorkers();
+}
+
+bool Scanner::start(const QByteArray& path, QString* error)
+{
+    EntryData root;
+    quint64 device = 0;
+    QString reason;
+    if (!readStartPlace(path, root, device, reason)) {
+        if (error)
+            *error = reason;
+        return false;
+    }
+    if (const Mount* mount = m_mounts.mountAt(path); mount && isRealDiskPartition(*mount))
+        root.flags |= NodeFlag::mountPoint;
+    stop();  // only now: a place that cannot be scanned leaves a running scan alone
+    m_startPlace = path;
+    m_tree = std::make_unique<FileTree>(root);
+    m_warnings.clear();
+    m_hardLinks.clear();
+    m_generations.clear();
+    m_enteredDevices = {{device, m_tree->root()}};
+    startWorkers();
+    enqueue(m_tree->root(), path);
+    return true;
+}
+
+void Scanner::rescan(NodeIndex folder)
+{
+    // A folder the scan never enters (a virtual or network file system, a partition counted elsewhere) stays empty
+    if (!m_tree || !m_tree->node(folder).isFolder() || m_tree->node(folder).flags & NodeFlag::notEntered)
+        return;
+    if (m_workers.empty())
+        startWorkers();
+    m_generations[folder] = m_generations.value(folder, 0) + 1;
+    markRemoved(folder);
+    m_tree->removeChildren(folder);
+    m_tree->setFlags(folder, NodeFlag::scanned | NodeFlag::unreadable, false);
+    enqueue(folder, m_tree->pathBytes(folder));
+}
+
+void Scanner::markRemoved(NodeIndex folder)
+{
+    std::vector<NodeIndex> pending = m_tree->children(folder);
+    while (!pending.empty()) {
+        const NodeIndex index = pending.back();
+        pending.pop_back();
+        m_tree->setFlags(index, NodeFlag::removed, true);
+        const std::vector<NodeIndex> below = m_tree->children(index);
+        pending.insert(pending.end(), below.begin(), below.end());
+    }
+}
+
+void Scanner::stop()
+{
+    const bool wasRunning = isRunning();
+    stopWorkers();
+    m_takeTimer.stop();
+    m_outstanding = 0;
+    if (wasRunning)
+        emit finished();
+}
+
+void Scanner::startWorkers()
+{
+    {
+        std::lock_guard guard(m_lock);
+        m_stopping = false;
+    }
+    const int count = std::clamp(QThread::idealThreadCount(), 2, 8);
+    for (int number = 0; number < count; ++number)
+        m_workers.emplace_back([this] { workerLoop(); });
+    m_takeTimer.start();
+}
+
+void Scanner::stopWorkers()
+{
+    {
+        std::lock_guard guard(m_lock);
+        m_stopping = true;
+        m_jobs.clear();
+        m_listings.clear();
+    }
+    m_wake.notify_all();
+    for (std::thread& worker : m_workers)
+        worker.join();
+    m_workers.clear();
+}
+
+void Scanner::enqueue(NodeIndex folder, const QByteArray& path)
+{
+    ++m_outstanding;
+    {
+        std::lock_guard guard(m_lock);
+        m_jobs.push_back({folder, path, m_generations.value(folder, 0)});
+    }
+    m_wake.notify_one();
+}
+
+void Scanner::workerLoop()
+{
+    for (;;) {
+        Job job;
+        {
+            std::unique_lock guard(m_lock);
+            m_wake.wait(guard, [this] { return m_stopping || !m_jobs.empty(); });
+            if (m_stopping)
+                return;
+            // The newest folder first: the scan goes deep before wide and keeps few folders waiting
+            job = std::move(m_jobs.back());
+            m_jobs.pop_back();
+        }
+        FolderListing listing = readFolder(job.folder, job.path, m_mounts, job.folder == 0);
+        listing.generation = job.generation;
+        std::lock_guard guard(m_lock);
+        if (m_stopping)
+            return;
+        m_listings.push_back(std::move(listing));
+    }
+}
+
+void Scanner::takeListings()
+{
+    QElapsedTimer clock;
+    clock.start();
+    while (clock.elapsed() < takeBudgetMilliseconds) {
+        std::vector<FolderListing> taken;
+        {
+            std::lock_guard guard(m_lock);
+            if (m_listings.empty())
+                break;
+            const std::size_t count = std::min<std::size_t>(m_listings.size(), 64);
+            std::move(m_listings.end() - static_cast<std::ptrdiff_t>(count), m_listings.end(),
+                      std::back_inserter(taken));
+            m_listings.resize(m_listings.size() - count);
+        }
+        for (FolderListing& listing : taken)
+            insertListing(listing);
+    }
+    if (m_outstanding == 0 && m_takeTimer.isActive()) {
+        m_takeTimer.stop();
+        stopWorkers();
+        emit finished();
+    }
+}
+
+void Scanner::insertListing(FolderListing& listing)
+{
+    --m_outstanding;
+    if (!m_tree || m_tree->node(listing.folder).flags & NodeFlag::removed)
+        return;
+    if (listing.generation != m_generations.value(listing.folder, 0))  // the folder is being read again
+        return;
+    const NodeIndex folder = listing.folder;
+    m_tree->setFlags(folder, NodeFlag::scanned, true);
+    if (listing.unreadable) {
+        m_tree->setFlags(folder, NodeFlag::unreadable, true);
+        const QString text = QStringLiteral("Cannot read folder \"%1\": %2")
+                                 .arg(QFile::decodeName(listing.path), listing.error);
+        m_warnings << text;
+        emit warning(text);
+    }
+    // Hard links: the first path found counts the file; every other path to it counts nothing
+    std::vector<bool> enter(listing.entries.size(), false);
+    const NodeIndex first = static_cast<NodeIndex>(m_tree->nodeCount());  // where appendChildren puts them
+    for (std::size_t position = 0; position < listing.entries.size(); ++position) {
+        EntryData& entry = listing.entries[position];
+        if (const quint64 inode = listing.hardLinkKeys[position]) {
+            const QPair<quint64, quint64> key(listing.devices[position], inode);
+            const auto owner = m_hardLinks.constFind(key);
+            // An owner at or past `first` is an entry of this same folder, not yet in the tree
+            const bool counted = owner != m_hardLinks.cend()
+                                 && (*owner >= first || !(m_tree->node(*owner).flags & NodeFlag::removed));
+            if (counted) {
+                entry.size = 0;
+                entry.diskSize = 0;
+            } else {
+                m_hardLinks.insert(key, first + static_cast<NodeIndex>(position));
+            }
+        }
+        if (!(entry.flags & NodeFlag::folder))
+            continue;
+        if (listing.isMountPoint[position]) {
+            const QByteArray path = (listing.path.endsWith('/') ? listing.path : listing.path + '/') + entry.name;
+            const Mount* mount = m_mounts.mountAt(path);
+            const bool real = mount && isRealDiskPartition(*mount);
+            // A partition counts as entered while the folder that entered it is still in the tree
+            const auto entered = m_enteredDevices.constFind(listing.devices[position]);
+            const bool counted = entered != m_enteredDevices.cend()
+                                 && !(m_tree->node(*entered).flags & NodeFlag::removed);
+            if (real && !counted) {
+                m_enteredDevices.insert(listing.devices[position], first + static_cast<NodeIndex>(position));
+                entry.flags |= NodeFlag::mountPoint;
+                enter[position] = true;
+            } else {
+                // A virtual or network file system, or a partition already counted elsewhere: an empty folder
+                entry.flags |= NodeFlag::notEntered;
+                entry.size = 0;
+                entry.diskSize = 0;
+            }
+        } else {
+            enter[position] = true;
+        }
+    }
+    m_tree->appendChildren(folder, listing.entries);
+    const QByteArray prefix = listing.path.endsWith('/') ? listing.path : listing.path + '/';
+    for (std::size_t position = 0; position < listing.entries.size(); ++position) {
+        if (enter[position])
+            enqueue(first + static_cast<NodeIndex>(position), prefix + listing.entries[position].name);
+    }
+}

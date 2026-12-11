@@ -1,4 +1,4 @@
 # Status of Chrono Disk Map
 
-Version 0.0.3: steps 1 and 2 of `ROADMAP.md` are done (the tree in memory, sizes as text, the real disk partitions). Steps 2 to 9 and
+Version 0.0.4: steps 1 to 3 of `ROADMAP.md` are done (the tree in memory, sizes as text, the real disk partitions, the scan). Steps 2 to 9 and
 18 run in autonomous mode (the owner, 11 December 2026). The window is still empty.

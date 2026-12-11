@@ -1,0 +1,91 @@
+#pragma once
+
+#include "core/file_tree.h"
+#include "core/mount_table.h"
+
+#include <QHash>
+#include <QObject>
+#include <QStringList>
+#include <QTimer>
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <memory>
+#include <mutex>
+#include <thread>
+#include <vector>
+
+// --- Version ------------------------------------------------------------
+// scanner.h 0.0.4
+
+// --- Version history ----------------------------------------------------
+// v0.0.4: Initial release
+
+struct FolderListing;
+
+// One master scan (SPECIFICATION.md chapter 4): reads the start place and everything below it in worker threads and
+// puts what they read into its FileTree on the thread that made the scanner, a little at a time, so that the user
+// interface never waits. Hard links are counted once, symbolic links never followed, real disk partitions mounted
+// below the start place entered, virtual and network file systems never entered.
+class Scanner : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit Scanner(MountTable mounts, QObject* parent = nullptr);
+    ~Scanner() override;
+
+    // Starts a scan of a folder. Returns false, with the reason, when the place cannot be scanned.
+    bool start(const QByteArray& path, QString* error = nullptr);
+    // Reads one folder of the tree again, with everything below it.
+    void rescan(NodeIndex folder);
+    // Stops every worker; what was read so far stays in the tree.
+    void stop();
+
+    bool isRunning() const { return m_outstanding > 0; }
+    FileTree* tree() const { return m_tree.get(); }
+    QByteArray startPlace() const { return m_startPlace; }
+    const QStringList& warnings() const { return m_warnings; }
+
+signals:
+    void finished();
+    // A folder that could not be read, with the reason (for the log console, SPECIFICATION.md 4.7)
+    void warning(const QString& text);
+
+private:
+    struct Job
+    {
+        NodeIndex folder;
+        QByteArray path;
+        quint32 generation;
+    };
+
+    void startWorkers();
+    void stopWorkers();
+    void workerLoop();
+    void enqueue(NodeIndex folder, const QByteArray& path);
+    void takeListings();
+    void insertListing(FolderListing& listing);
+    void markRemoved(NodeIndex folder);
+
+    MountTable m_mounts;
+    std::unique_ptr<FileTree> m_tree;
+    QByteArray m_startPlace;
+    QStringList m_warnings;
+
+    // Shared with the workers
+    std::mutex m_lock;
+    std::condition_variable m_wake;
+    std::deque<Job> m_jobs;
+    std::vector<FolderListing> m_listings;
+    bool m_stopping = false;
+    std::vector<std::thread> m_workers;
+
+    // On the scanner's own thread only
+    QTimer m_takeTimer;
+    qint64 m_outstanding = 0;                       // folders enqueued whose listing is not yet in the tree
+    QHash<QPair<quint64, quint64>, NodeIndex> m_hardLinks;  // (device, inode) to the node that counts it
+    QHash<NodeIndex, quint32> m_generations;        // how often a folder was read again
+    QHash<quint64, NodeIndex> m_enteredDevices;     // partitions entered, by the folder that entered them, so a
+                                                    // second mount of one partition is not counted twice
+};

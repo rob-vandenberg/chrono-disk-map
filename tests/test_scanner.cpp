@@ -1,0 +1,241 @@
+#include "core/scanner.h"
+
+#include <QDir>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+#include <unistd.h>
+
+// --- Version ------------------------------------------------------------
+// test_scanner.cpp 0.0.4
+
+// --- Version history ----------------------------------------------------
+// v0.0.4: Initial release: the scan of SPECIFICATION.md chapter 4
+
+class TestScanner : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void the_scan_adds_up_every_file_below_the_start_place();
+    void a_hard_link_is_counted_once();
+    void a_symbolic_link_is_not_followed();
+    void an_unreadable_folder_is_marked_and_logged();
+    void a_virtual_file_system_below_is_never_entered();
+    void a_folder_scanned_again_is_counted_once();
+    void a_place_that_is_no_folder_cannot_be_scanned();
+    void a_failed_start_leaves_the_running_scan_alone();
+    void a_folder_that_can_be_listed_but_not_entered_is_unreadable();
+    void a_start_place_that_is_a_symbolic_link_is_scanned();
+
+private:
+    static void writeFile(const QString& path, int bytes);
+    static NodeIndex find(const FileTree& tree, NodeIndex folder, const QString& name);
+    static void waitUntilFinished(Scanner& scanner);
+};
+
+void TestScanner::writeFile(const QString& path, int bytes)
+{
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QByteArray(bytes, 'x'));
+}
+
+NodeIndex TestScanner::find(const FileTree& tree, NodeIndex folder, const QString& name)
+{
+    for (NodeIndex child : tree.children(folder)) {
+        if (tree.name(child) == name)
+            return child;
+    }
+    return noNode;
+}
+
+void TestScanner::waitUntilFinished(Scanner& scanner)
+{
+    QSignalSpy finished(&scanner, &Scanner::finished);
+    if (scanner.isRunning())
+        QVERIFY(finished.wait(20000));
+}
+
+void TestScanner::the_scan_adds_up_every_file_below_the_start_place()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("a/b/c"));
+    writeFile(place.filePath(QStringLiteral("one.txt")), 1000);
+    writeFile(place.filePath(QStringLiteral("a/two.txt")), 2000);
+    writeFile(place.filePath(QStringLiteral("a/b/c/three.txt")), 3000);
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    const FileTree& tree = *scanner.tree();
+    QCOMPARE(tree.node(tree.root()).itemCount, quint32(6));
+    const NodeIndex a = find(tree, tree.root(), QStringLiteral("a"));
+    QVERIFY(a != noNode);
+    QVERIFY(tree.node(a).isFolder());
+    QVERIFY(tree.node(a).flags & NodeFlag::scanned);
+    // The size counts the files' lengths and the folders' own entries
+    qint64 folders = 0;
+    for (const char* folder : {"", "/a", "/a/b", "/a/b/c"})
+        folders += QFileInfo(place.path() + QLatin1String(folder)).size();
+    QCOMPARE(tree.node(tree.root()).size, 6000 + folders);
+    QVERIFY(tree.node(tree.root()).diskSize >= 6000);
+    QCOMPARE(tree.path(find(tree, a, QStringLiteral("two.txt"))), place.filePath(QStringLiteral("a/two.txt")));
+}
+
+void TestScanner::a_hard_link_is_counted_once()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("other"));
+    writeFile(place.filePath(QStringLiteral("original")), 50000);
+    QCOMPARE(::link(QFile::encodeName(place.filePath(QStringLiteral("original"))).constData(),
+                    QFile::encodeName(place.filePath(QStringLiteral("other/link"))).constData()), 0);
+    QCOMPARE(::link(QFile::encodeName(place.filePath(QStringLiteral("original"))).constData(),
+                    QFile::encodeName(place.filePath(QStringLiteral("second"))).constData()), 0);
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    const FileTree& tree = *scanner.tree();
+    const NodeIndex other = find(tree, tree.root(), QStringLiteral("other"));
+    qint64 counted = tree.node(find(tree, tree.root(), QStringLiteral("original"))).size
+                     + tree.node(find(tree, tree.root(), QStringLiteral("second"))).size
+                     + tree.node(find(tree, other, QStringLiteral("link"))).size;
+    QCOMPARE(counted, qint64(50000));
+}
+
+void TestScanner::a_symbolic_link_is_not_followed()
+{
+    QTemporaryDir place;
+    QTemporaryDir elsewhere;
+    writeFile(elsewhere.filePath(QStringLiteral("big")), 100000);
+    QVERIFY(QFile::link(elsewhere.path(), place.filePath(QStringLiteral("shortcut"))));
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    const FileTree& tree = *scanner.tree();
+    const NodeIndex shortcut = find(tree, tree.root(), QStringLiteral("shortcut"));
+    QVERIFY(shortcut != noNode);
+    QVERIFY(tree.node(shortcut).flags & NodeFlag::symbolicLink);
+    QVERIFY(!tree.node(shortcut).isFolder());
+    QVERIFY(tree.node(tree.root()).size < 100000);
+}
+
+void TestScanner::an_unreadable_folder_is_marked_and_logged()
+{
+    if (geteuid() == 0)
+        QSKIP("the administrator can read every folder");
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("locked"));
+    writeFile(place.filePath(QStringLiteral("locked/secret")), 10);
+    QFile::setPermissions(place.filePath(QStringLiteral("locked")), QFileDevice::Permissions());
+    Scanner scanner(MountTable{});
+    QSignalSpy warnings(&scanner, &Scanner::warning);
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    QFile::setPermissions(place.filePath(QStringLiteral("locked")), QFileDevice::ReadOwner | QFileDevice::WriteOwner
+                                                                         | QFileDevice::ExeOwner);
+    const FileTree& tree = *scanner.tree();
+    const NodeIndex locked = find(tree, tree.root(), QStringLiteral("locked"));
+    QVERIFY(tree.node(locked).flags & NodeFlag::unreadable);
+    QCOMPARE(warnings.count(), 1);
+    QVERIFY(warnings.first().first().toString().contains(QStringLiteral("locked")));
+}
+
+void TestScanner::a_virtual_file_system_below_is_never_entered()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("virtual"));
+    writeFile(place.filePath(QStringLiteral("virtual/inside")), 70000);
+    // The scan's mount table says a memory file system is mounted on "virtual"
+    const QByteArray table = "30 1 0:30 / " + QFile::encodeName(place.filePath(QStringLiteral("virtual")))
+                             + " rw - tmpfs tmpfs rw\n";
+    Scanner scanner(MountTable::fromMountInfo(table));
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    const FileTree& tree = *scanner.tree();
+    const NodeIndex folder = find(tree, tree.root(), QStringLiteral("virtual"));
+    QVERIFY(tree.node(folder).flags & NodeFlag::notEntered);
+    QCOMPARE(tree.node(folder).size, qint64(0));
+    QVERIFY(tree.children(folder).empty());
+}
+
+void TestScanner::a_folder_scanned_again_is_counted_once()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("a"));
+    writeFile(place.filePath(QStringLiteral("a/one")), 1000);
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    FileTree& tree = *scanner.tree();
+    const qint64 before = tree.node(tree.root()).size;
+    const NodeIndex a = find(tree, tree.root(), QStringLiteral("a"));
+    writeFile(place.filePath(QStringLiteral("a/two")), 500);
+    scanner.rescan(a);
+    scanner.rescan(a);  // twice at once: the first reading is ignored
+    waitUntilFinished(scanner);
+    QCOMPARE(tree.children(a).size(), std::size_t(2));
+    QCOMPARE(tree.node(tree.root()).size, before + 500);
+}
+
+void TestScanner::a_place_that_is_no_folder_cannot_be_scanned()
+{
+    QTemporaryDir place;
+    writeFile(place.filePath(QStringLiteral("file")), 10);
+    Scanner scanner(MountTable{});
+    QString error;
+    QVERIFY(!scanner.start(QFile::encodeName(place.filePath(QStringLiteral("file"))), &error));
+    QVERIFY(!error.isEmpty());
+    QVERIFY(!scanner.start(QFile::encodeName(place.filePath(QStringLiteral("missing"))), &error));
+    QVERIFY(!error.isEmpty());
+}
+
+void TestScanner::a_folder_that_can_be_listed_but_not_entered_is_unreadable()
+{
+    if (geteuid() == 0)
+        QSKIP("the administrator can enter every folder");
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("listonly"));
+    writeFile(place.filePath(QStringLiteral("listonly/inside")), 10);
+    QFile::setPermissions(place.filePath(QStringLiteral("listonly")), QFileDevice::ReadOwner);
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    waitUntilFinished(scanner);
+    QFile::setPermissions(place.filePath(QStringLiteral("listonly")), QFileDevice::ReadOwner | QFileDevice::WriteOwner
+                                                                           | QFileDevice::ExeOwner);
+    const FileTree& tree = *scanner.tree();
+    QVERIFY(tree.node(find(tree, tree.root(), QStringLiteral("listonly"))).flags & NodeFlag::unreadable);
+    QCOMPARE(scanner.warnings().size(), qsizetype(1));
+}
+
+void TestScanner::a_failed_start_leaves_the_running_scan_alone()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("a/b"));
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(place.path())));
+    FileTree* tree = scanner.tree();
+    QVERIFY(!scanner.start(QFile::encodeName(place.filePath(QStringLiteral("missing")))));
+    QCOMPARE(scanner.tree(), tree);
+    waitUntilFinished(scanner);
+    QCOMPARE(tree->node(tree->root()).itemCount, quint32(2));
+}
+
+void TestScanner::a_start_place_that_is_a_symbolic_link_is_scanned()
+{
+    QTemporaryDir real;
+    QTemporaryDir place;
+    writeFile(real.filePath(QStringLiteral("file")), 3000);
+    const QString link = place.filePath(QStringLiteral("link"));
+    QVERIFY(QFile::link(real.path(), link));
+    Scanner scanner(MountTable{});
+    QVERIFY(scanner.start(QFile::encodeName(link)));
+    waitUntilFinished(scanner);
+    const FileTree& tree = *scanner.tree();
+    QVERIFY(!(tree.node(tree.root()).flags & NodeFlag::unreadable));
+    QCOMPARE(tree.node(tree.root()).itemCount, quint32(1));
+    QVERIFY(scanner.warnings().isEmpty());
+}
+
+QTEST_GUILESS_MAIN(TestScanner)
+#include "test_scanner.moc"

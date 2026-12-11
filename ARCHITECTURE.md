@@ -9,3 +9,5 @@
 4. `art/chrono-disk-map.svg`: the application icon, the source of every form of it.
 6. `src/core/mount_table.*`: the system's mount table, which mounts are real disk partitions (start choices, and
    which mount points a scan enters).
+7. `src/core/scanner.*`, `src/core/folder_reader.*`: the master scan. Worker threads read folders and hand the
+   listings over; the user-interface thread puts them into the `FileTree` a little at a time.

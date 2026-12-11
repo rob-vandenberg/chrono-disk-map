@@ -26,3 +26,12 @@ Step 2, partitions: `MountTable` reads `/proc/self/mountinfo`; `isRealDiskPartit
 `SPECIFICATION.md` 3.1.2 on a block device (and ZFS); `realDiskPartitions` gives each partition once, at its first
 mount point, sorted, with its label from `/dev/disk/by-label` and its kind from `/sys/class/block`. Test:
 `test_mount_table`.
+
+## 0.0.4 (11 December 2026)
+
+Step 3, the scan: `Scanner` reads in 2 to 8 worker threads (`readFolder`, with `statx`, never following a symbolic
+link below the start place, never triggering an automount) and puts the listings into the tree on the user-interface
+thread, at most 4 ms in every 10 ms. Hard links count once; real disk partitions below are entered once; virtual and
+network file systems stay empty; unreadable folders are flagged and logged; a folder can be read again, stale
+listings ignored; a start place may be a symbolic link. Five review rounds. `/usr` (367,703 entries): the same total
+as `du`, 0.43 s with a warm cache. Test: `test_scanner`.

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.3 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.4 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.3
+# CMakeLists.txt 0.0.4
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The scan
 # v0.0.3: The mount table and the real disk partitions
 # v0.0.2: The core library (the tree in memory, sizes as text)
 # v0.0.1: Initial release
@@ -19,10 +20,14 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 add_library(chrono_disk_map_core STATIC
     src/core/file_tree.cpp
     src/core/file_tree.h
+    src/core/folder_reader.cpp
+    src/core/folder_reader.h
     src/core/mount_table.cpp
     src/core/mount_table.h
     src/core/name_store.cpp
     src/core/name_store.h
+    src/core/scanner.cpp
+    src/core/scanner.h
     src/core/size_text.cpp
     src/core/size_text.h
 )

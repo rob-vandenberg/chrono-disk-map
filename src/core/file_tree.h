@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// file_tree.h 0.0.2
+// file_tree.h 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: The flag of a node taken out of the tree
 // v0.0.2: Initial release
 
 using NodeIndex = quint32;
@@ -28,6 +29,7 @@ constexpr quint16 symbolicLink = 1 << 5;
 constexpr quint16 unreadable = 1 << 6;      // a folder whose content could not be read
 constexpr quint16 notEntered = 1 << 7;      // a virtual or network file system, never entered (SPECIFICATION.md 4.5)
 constexpr quint16 scanned = 1 << 8;         // a folder whose own content has been read
+constexpr quint16 removed = 1 << 9;         // taken out of the tree (a folder scanned again), no longer reachable
 constexpr int tagShift = 12;                // bits 12 to 14: the colour tag (0 = none), chapter 9
 constexpr quint16 tagMask = 0x7 << tagShift;
 }
