@@ -16,12 +16,13 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | 7 | 0.0.8 | View window and map drawing: filter row, blocks with colours, borders, headers, level contrast, drop shadow and sizes; redrawn live during the scan; "full scan..." and "Ready"; a view reuses a master scan that covers its place (3.3, 5.1, 5.2) | Done |
 | 8 | 0.0.9 | Mouse and navigation: hover and halo, tooltips, selection, double-click zoom with its animation, Back, Forward, Upper level, Home, Less and More detail, their keys (5.3, chapters 6, 7, 17) | Done |
 | 9 | 0.0.10 | Colour styles (Flat Colors, File Classes) and the free and unaccessible space blocks (chapters 10, 11) | Done |
-| 10 | 0.0.11 | Filter: the whole grammar, filtering in the background without freezing, a filter that cannot be read turns red, "Filtering..." (chapter 8) | Not started |
-| 11 | 0.0.12 | Colour tags and our own right-click menu, with Move to Trash after a confirmation (chapter 9, 6.5) | Not started |
-| 12 | 0.0.13 | Several views and master scans: the Windows menu, tiling, cascading, maximized title, "Perform a new master scan", "Scan entire view using master scan" (chapter 12, 4.9) | Not started |
-| 13 | 0.0.14 | File system changes detection, the log console, the taskbar flash after a hidden scan (4.6, 4.7, 4.8, 15.1) | Not started |
-| 14 | 0.0.15 | Export: the template language, the export window with preview, the five built-in configurations, store, delete, import and export of configurations (13.1) | Not started |
-| 15 | 0.0.16 | Snapshots: writing and reading `.cdmsnap`, opening one from the start dialog, by dropping it, as a view without change detection (13.2) | Not started |
-| 16 | 0.0.17 | Settings window Edit > Configure: the five pages with every setting working (look reworked later, the owner) (chapter 14) | Not started |
-| 17 | 0.0.18 | Command line (scan, load, filter, export, autoclose), the Help menu items, a last check of every key of chapter 17 and of the main window and map against the key captures (15.2, 15.4, chapter 17) | Not started |
+| Progress | 0.0.12 | The scan's progress as a bar in the status bar, "Master status: Scanning... 45%" (2.4, the owner) | Done |
+| 10 | 0.0.13 | Filter: the whole grammar, filtering in the background without freezing, a filter that cannot be read turns red, "Filtering..." (chapter 8) | Not started |
+| 11 | 0.0.14 | Colour tags and our own right-click menu, with Move to Trash after a confirmation (chapter 9, 6.5) | Not started |
+| 12 | 0.0.15 | Several views and master scans: the Windows menu, tiling, cascading, maximized title, "Perform a new master scan", "Scan entire view using master scan" (chapter 12, 4.9) | Not started |
+| 13 | 0.0.16 | File system changes detection, the log console, the taskbar flash after a hidden scan (4.6, 4.7, 4.8, 15.1) | Not started |
+| 14 | 0.0.17 | Export: the template language, the export window with preview, the five built-in configurations, store, delete, import and export of configurations (13.1) | Not started |
+| 15 | 0.0.18 | Snapshots: writing and reading `.cdmsnap`, opening one from the start dialog, by dropping it, as a view without change detection (13.2) | Not started |
+| 16 | 0.0.19 | Settings window Edit > Configure: the five pages with every setting working (look reworked later, the owner) (chapter 14) | Not started |
+| 17 | 0.0.20 | Command line (scan, load, filter, export, autoclose), the Help menu items, a last check of every key of chapter 17 and of the main window and map against the key captures (15.2, 15.4, chapter 17) | Not started |
 | 18 | 0.0.11 | Packages: `packaging/`, `.deb` and `.rpm` (R-22); brought forward after step 9 (the owner); a version of its own, as its install rule changes `CMakeLists.txt` (code) | Done |

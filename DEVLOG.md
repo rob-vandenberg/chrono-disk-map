@@ -91,3 +91,16 @@ the settings' defaults. Test: `test_map_layout`, `test_views`.
 Step 18, brought forward: `packaging/` (the builder image on Ubuntu 22.04 with Qt 6.10.2, the program folder with
 Qt's libraries and plugins beside the program, `nfpm.yaml` for the `.deb` and `.rpm`, the desktop entry, `qt.conf`,
 Qt's licence texts); the top `CMakeLists.txt` gained the install rule and `CHRONO_DISK_MAP_BUILD_TESTS`.
+
+## 0.0.12 (11 December 2026)
+
+The scan's progress (the owner): a scan of a partition's top folder knows its expected total (the used space of that
+partition and of the real partitions mounted below it); the status bar fills from left to right in the theme's
+selection colour and reads "Master status: Scanning... 45%", the text in the selected-text colour over the bar; several
+scans combine; a plain folder's scan shows text only. `SPECIFICATION.md` 2.4 and 16.12. Tests: `test_scanner`,
+`test_main_window`.
+
+## 0.0.12, the application icon (11 December 2026)
+
+`art/chrono-disk-map.svg` follows the Chrono standard (the owner): the blue rounded square, the orange clock at the
+bottom right, and a simplified map of three white blocks that reads at 24 x 24 pixels.

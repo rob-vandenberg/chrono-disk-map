@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.11 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.12 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.11
+# CMakeLists.txt 0.0.12
 
 # --- Version history ----------------------------------------------------
+# v0.0.12: The scan's progress in the status bar
 # v0.0.11: The install rule and the switch for the tests, for the packages
 # v0.0.10: The space of a partition; the colour styles
 # v0.0.9: Ages as text for the tooltips
@@ -59,6 +60,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/map_widget.h
     src/ui/start_dialog.cpp
     src/ui/start_dialog.h
+    src/ui/status_progress.cpp
+    src/ui/status_progress.h
     src/ui/view_manager.cpp
     src/ui/view_manager.h
     src/ui/view_window.cpp

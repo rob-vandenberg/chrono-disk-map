@@ -3,14 +3,16 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.0.7
+// main_window.h 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The master status with the scan's progress bar
 // v0.0.7: The start dialog at New and at the start
 // v0.0.6: Initial release
 
 class QAction;
 class QLabel;
+class StatusProgress;
 class QMdiArea;
 class QMenu;
 class StartDialog;
@@ -25,7 +27,10 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
 
     QMdiArea* viewArea() const { return m_viewArea; }
-    void setMasterStatus(const QString& status);   // "Ready", "Scanning...", "Filtering..."
+    // "Ready", "Scanning...", "Filtering..."; progress 0 to 1 adds the percentage and fills the bar, below 0 none
+    void setMasterStatus(const QString& status, double progress = -1);
+    QString masterStatusText() const;
+    double masterStatusProgress() const;
     void updateTitle();
     // The start dialog "Choose your Space", floating in the middle of the view area (SPECIFICATION.md chapter 3)
     void showStartDialog();
@@ -77,7 +82,7 @@ private:
     void centreStartDialog();
 
     QMdiArea* m_viewArea = nullptr;
-    QLabel* m_statusLabel = nullptr;
+    StatusProgress* m_status = nullptr;
     QMenu* m_windowsMenu = nullptr;
     StartDialog* m_startDialog = nullptr;
     bool m_startDialogPending = false;

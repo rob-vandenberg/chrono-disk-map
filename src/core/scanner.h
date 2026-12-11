@@ -16,9 +16,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// scanner.h 0.0.4
+// scanner.h 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The expected total of a partition's scan, for its progress
 // v0.0.4: Initial release
 
 struct FolderListing;
@@ -46,6 +47,11 @@ public:
     FileTree* tree() const { return m_tree.get(); }
     QByteArray startPlace() const { return m_startPlace; }
     const QStringList& warnings() const { return m_warnings; }
+    // The space a scan of a partition's top folder will find: the used space of that partition and of every real
+    // partition mounted below it; 0 for a plain folder, whose total is unknown until the scan ends
+    qint64 expectedSize() const { return m_expectedSize; }
+    // How far the scan is, 0 to 1, below 1 while it runs; -1 when its total is unknown
+    double progress() const;
 
 signals:
     void finished();
@@ -67,10 +73,12 @@ private:
     void takeListings();
     void insertListing(FolderListing& listing);
     void markRemoved(NodeIndex folder);
+    qint64 expectedSizeOf(const QByteArray& path) const;
 
     MountTable m_mounts;
     std::unique_ptr<FileTree> m_tree;
     QByteArray m_startPlace;
+    qint64 m_expectedSize = 0;
     QStringList m_warnings;
 
     // Shared with the workers

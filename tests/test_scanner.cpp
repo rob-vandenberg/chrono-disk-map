@@ -1,3 +1,4 @@
+#include "core/partition_space.h"
 #include "core/scanner.h"
 
 #include <QDir>
@@ -8,9 +9,10 @@
 #include <unistd.h>
 
 // --- Version ------------------------------------------------------------
-// test_scanner.cpp 0.0.4
+// test_scanner.cpp 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The progress of a partition's scan; a plain folder's is unknown
 // v0.0.4: Initial release: the scan of SPECIFICATION.md chapter 4
 
 class TestScanner : public QObject
@@ -28,6 +30,7 @@ private slots:
     void a_failed_start_leaves_the_running_scan_alone();
     void a_folder_that_can_be_listed_but_not_entered_is_unreadable();
     void a_start_place_that_is_a_symbolic_link_is_scanned();
+    void a_partition_scan_knows_its_total_and_a_folder_scan_does_not();
 
 private:
     static void writeFile(const QString& path, int bytes);
@@ -235,6 +238,31 @@ void TestScanner::a_start_place_that_is_a_symbolic_link_is_scanned()
     QVERIFY(!(tree.node(tree.root()).flags & NodeFlag::unreadable));
     QCOMPARE(tree.node(tree.root()).itemCount, quint32(1));
     QVERIFY(scanner.warnings().isEmpty());
+}
+
+void TestScanner::a_partition_scan_knows_its_total_and_a_folder_scan_does_not()
+{
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("inner"));
+    writeFile(place.filePath(QStringLiteral("inner/data")), 5000);
+    // A plain folder: no total, no share
+    Scanner folderScan(MountTable{});
+    QVERIFY(folderScan.start(QFile::encodeName(place.path())));
+    QCOMPARE(folderScan.expectedSize(), qint64(0));
+    QCOMPARE(folderScan.progress(), -1.0);
+    waitUntilFinished(folderScan);
+    // The scan's mount table says the place is a real partition, and so is "inner" below it, from another device:
+    // the total is the used space of both, as the system reports it for their places
+    const QByteArray table = "30 1 8:1 / " + QFile::encodeName(place.path()) + " rw - ext4 /dev/sdy1 rw\n"
+                             + "31 30 8:2 / " + QFile::encodeName(place.filePath(QStringLiteral("inner")))
+                             + " rw - ext4 /dev/sdy2 rw\n";
+    Scanner partitionScan(MountTable::fromMountInfo(table));
+    QVERIFY(partitionScan.start(QFile::encodeName(place.path())));
+    const qint64 used = partitionSpace(QFile::encodeName(place.path())).used;
+    QCOMPARE(partitionScan.expectedSize(), 2 * used);
+    QVERIFY(partitionScan.progress() >= 0 && partitionScan.progress() <= 0.99);
+    waitUntilFinished(partitionScan);
+    QCOMPARE(partitionScan.progress(), 1.0);
 }
 
 QTEST_GUILESS_MAIN(TestScanner)

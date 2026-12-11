@@ -10,9 +10,10 @@
 #include <QToolBar>
 
 // --- Version ------------------------------------------------------------
-// test_main_window.cpp 0.0.6
+// test_main_window.cpp 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The master status with the scan's progress
 // v0.0.6: Initial release: the main window of SPECIFICATION.md chapter 2, the settings of chapter 14
 
 class TestMainWindow : public QObject
@@ -64,10 +65,16 @@ void TestMainWindow::the_title_and_status_bar_show_name_version_and_status()
 {
     MainWindow window;
     QCOMPARE(window.windowTitle(), QStringLiteral("Chrono Disk Map 9.9.9"));
-    QLabel* status = window.statusBar()->findChild<QLabel*>();
-    QCOMPARE(status->text(), QStringLiteral("Master status: Ready"));
+    QCOMPARE(window.masterStatusText(), QStringLiteral("Master status: Ready"));
+    QVERIFY(window.masterStatusProgress() < 0);
     window.setMasterStatus(QStringLiteral("Scanning..."));
-    QCOMPARE(status->text(), QStringLiteral("Master status: Scanning..."));
+    QCOMPARE(window.masterStatusText(), QStringLiteral("Master status: Scanning..."));
+    // A scan of known size: the percentage, and the bar filled that far (SPECIFICATION.md 2.4)
+    window.setMasterStatus(QStringLiteral("Scanning..."), 0.456);
+    QCOMPARE(window.masterStatusText(), QStringLiteral("Master status: Scanning... 45%"));
+    QCOMPARE(window.masterStatusProgress(), 0.456);
+    window.setMasterStatus(QStringLiteral("Ready"));
+    QVERIFY(window.masterStatusProgress() < 0);
 }
 
 void TestMainWindow::the_settings_start_at_their_defaults_and_are_kept()

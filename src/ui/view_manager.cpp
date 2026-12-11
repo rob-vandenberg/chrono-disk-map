@@ -14,9 +14,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.0.10
+// view_manager.cpp 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The scans' combined progress in the master status
 // v0.0.10: File Classes style, Show free space, Show unaccessible space act on the active view
 // v0.0.9: Back, Forward, Upper level, Home, Less and More detail act on the active view
 // v0.0.8: Initial release
@@ -26,6 +27,8 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
 {
     connect(window, &MainWindow::scanRequested, this, [this](const QString& path) { openView(path); });
     connect(window->viewArea(), &QMdiArea::subWindowActivated, this, &ViewManager::updateActions);
+    m_statusTimer.setInterval(250);
+    connect(&m_statusTimer, &QTimer::timeout, this, &ViewManager::updateMasterStatus);
     // The toolbar and the keys act on the active view (SPECIFICATION.md chapter 17)
     const std::pair<QAction*, void (ViewWindow::*)()> commands[] = {
         {window->backAction, &ViewWindow::goBack},        {window->forwardAction, &ViewWindow::goForward},
@@ -154,10 +157,30 @@ void ViewManager::viewClosed(Scanner* scanner)
 
 void ViewManager::updateMasterStatus()
 {
+    // The running scans together: their found space against their expected space; scans of a plain folder, whose
+    // total is unknown, add nothing, and with only those the status is text only
     bool scanning = false;
-    for (const MasterScan& scan : m_scans)
-        scanning = scanning || scan.scanner->isRunning();
-    m_window->setMasterStatus(scanning ? QStringLiteral("Scanning...") : QStringLiteral("Ready"));
+    qint64 found = 0;
+    qint64 expected = 0;
+    for (const MasterScan& scan : m_scans) {
+        if (!scan.scanner->isRunning())
+            continue;
+        scanning = true;
+        if (scan.scanner->progress() >= 0) {
+            expected += scan.scanner->expectedSize();
+            found += std::min(scan.scanner->tree()->node(scan.scanner->tree()->root()).diskSize,
+                              scan.scanner->expectedSize());
+        }
+    }
+    if (!scanning) {
+        m_statusTimer.stop();
+        m_window->setMasterStatus(QStringLiteral("Ready"));
+        return;
+    }
+    if (!m_statusTimer.isActive())
+        m_statusTimer.start();
+    const double progress = expected > 0 ? std::min(0.99, static_cast<double>(found) / expected) : -1;
+    m_window->setMasterStatus(QStringLiteral("Scanning..."), progress);
 }
 
 void ViewManager::updateActions()

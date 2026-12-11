@@ -28,7 +28,14 @@ Conventions:
    the status bar.
 3. With no view open, the view area is plain window grey and the start dialog floats in its middle (chapter 3).
 4. Status bar, left: "Master status: Ready", or "Master status: Scanning..." while any master scan runs, or
-   "Master status: Filtering..." while any view re-filters. A size grip at the right.
+   "Master status: Filtering..." while any view re-filters. A size grip at the right. **[Linux]** While a scan of a
+   partition's top folder runs (for example "/"), the status bar fills from left to right with a bar in the desktop
+   theme's selection colour, by the space scanned against the used space of that partition and of the real
+   partitions mounted below it, and the text gives the share: "Master status: Scanning... 45%". The text is drawn in
+   the selected-text colour over the bar and in the normal colour beyond it. Several running scans show their
+   combined share. A scan of a plain folder, whose total is unknown until it ends, shows the text only. The share
+   stays below 100 % while the scan runs, as the used space also holds what no scan reaches (the owner, 11 December
+   2026).
 5. The window remembers its size, position and maximized state between runs.
 
 ### 2.1 The menu bar
@@ -471,6 +478,8 @@ Example: `chrono-disk-map scan "/home" filter ">1gb" export "Simple file list" "
 10. Our own artwork, names and links (the owner; rule G-28).
 11. No Donate button and no help windows; the Help menu holds "Support website", "Check for updates" and "About"
     (the owner, 11 December 2026).
+12. The scan's progress as a bar in the status bar (2.4): the reference program shows only "Scanning..." (the owner,
+    11 December 2026).
 
 ## 17. Keys
 

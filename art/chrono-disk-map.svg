@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Placeholder application icon of Chrono Disk Map: nested blocks of disk space -->
-  <rect x="2" y="2" width="60" height="60" rx="6" fill="#1f3a5f"/>
-  <rect x="7" y="7" width="30" height="50" rx="2" fill="#4a90d9"/>
-  <rect x="40" y="7" width="17" height="24" rx="2" fill="#7fc97f"/>
-  <rect x="40" y="34" width="17" height="10" rx="2" fill="#f0c05a"/>
-  <rect x="40" y="47" width="17" height="10" rx="2" fill="#e07a5f"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>chrono-disk-map.svg</title><path d="M26 0 L102 0 C116.359 0 128 11.641 128 26 L128 102 C128 116.359 116.359 128 102 128 L26 128 C11.641 128 0 116.359 0 102 L0 26 C0 11.641 11.641 0 26 0 Z" fill="#2873c2"/><g fill="#ffffff"><rect x="16" y="16" width="40" height="96" rx="4"/><rect x="62" y="16" width="50" height="42" rx="4"/><rect x="62" y="64" width="20" height="48" rx="4"/></g><g><circle cx="97" cy="93" r="23" fill="#ed8936" stroke="#ffffff" stroke-width="6"/><polyline points="97,79 97,93 106,99" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

@@ -2,6 +2,7 @@
 
 #include "core/mount_table.h"
 #include "ui/start_dialog.h"
+#include "ui/status_progress.h"
 
 #include <QAction>
 #include <QApplication>
@@ -17,9 +18,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.0.7
+// main_window.cpp 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The master status with the scan's progress bar
 // v0.0.7: The start dialog at New and at the start
 // v0.0.6: Initial release
 
@@ -49,8 +51,8 @@ MainWindow::MainWindow(QWidget* parent)
     createActions();
     createMenus();
     createToolBar();
-    m_statusLabel = new QLabel(this);
-    statusBar()->addWidget(m_statusLabel, 1);
+    m_status = new StatusProgress(this);
+    statusBar()->addWidget(m_status, 1);
     statusBar()->setSizeGripEnabled(true);
     setMasterStatus(QStringLiteral("Ready"));
     connect(m_viewArea, &QMdiArea::subWindowActivated, this, &MainWindow::updateTitle);
@@ -175,9 +177,22 @@ void MainWindow::showStartDialog()
     m_startDialog->activateWindow();
 }
 
-void MainWindow::setMasterStatus(const QString& status)
+void MainWindow::setMasterStatus(const QString& status, double progress)
 {
-    m_statusLabel->setText(QStringLiteral("Master status: ") + status);
+    QString text = QStringLiteral("Master status: ") + status;
+    if (progress >= 0)
+        text += QStringLiteral(" %1%").arg(static_cast<int>(progress * 100));
+    m_status->setStatus(text, progress);
+}
+
+QString MainWindow::masterStatusText() const
+{
+    return m_status->text();
+}
+
+double MainWindow::masterStatusProgress() const
+{
+    return m_status->progress();
 }
 
 void MainWindow::updateTitle()

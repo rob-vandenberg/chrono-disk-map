@@ -1,16 +1,19 @@
 #include "core/scanner.h"
 
 #include "core/folder_reader.h"
+#include "core/partition_space.h"
 
 #include <QElapsedTimer>
 #include <QFile>
+#include <QSet>
 #include <QThread>
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.0.4
+// scanner.cpp 0.0.12
 
 // --- Version history ----------------------------------------------------
+// v0.0.12: The expected total of a partition's scan, for its progress
 // v0.0.4: Initial release
 
 namespace {
@@ -44,6 +47,7 @@ bool Scanner::start(const QByteArray& path, QString* error)
         root.flags |= NodeFlag::mountPoint;
     stop();  // only now: a place that cannot be scanned leaves a running scan alone
     m_startPlace = path;
+    m_expectedSize = (root.flags & NodeFlag::mountPoint) ? expectedSizeOf(path) : 0;
     m_tree = std::make_unique<FileTree>(root);
     m_warnings.clear();
     m_hardLinks.clear();
@@ -52,6 +56,35 @@ bool Scanner::start(const QByteArray& path, QString* error)
     startWorkers();
     enqueue(m_tree->root(), path);
     return true;
+}
+
+qint64 Scanner::expectedSizeOf(const QByteArray& path) const
+{
+    // The start partition and every real partition mounted below it, each once, as the scan enters them (4.5)
+    const QByteArray prefix = path.endsWith('/') ? path : path + '/';
+    QSet<QByteArray> sources;
+    qint64 total = 0;
+    for (const Mount& mount : m_mounts.mounts()) {
+        const bool inside = mount.mountPoint == path || mount.mountPoint.startsWith(prefix);
+        if (!inside || !isRealDiskPartition(mount) || m_mounts.mountAt(mount.mountPoint) != &mount
+            || sources.contains(mount.source))
+            continue;
+        sources.insert(mount.source);
+        const PartitionSpace space = partitionSpace(mount.mountPoint);
+        if (space.known)
+            total += space.used;
+    }
+    return total;
+}
+
+double Scanner::progress() const
+{
+    if (m_expectedSize <= 0 || !m_tree)
+        return -1;
+    const double share = static_cast<double>(m_tree->node(m_tree->root()).diskSize) / m_expectedSize;
+    // The used space also holds what no scan reaches (unreadable folders, the file system's own blocks), so the scan
+    // shows at most 99 % while it runs and is done when it ends
+    return isRunning() ? std::min(share, 0.99) : 1.0;
 }
 
 void Scanner::rescan(NodeIndex folder)
