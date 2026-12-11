@@ -22,9 +22,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.1.14
+// view_window.cpp 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: Keeping the place by its path through a new master scan or a scan of the view
 // v0.1.14: The right-click menu, Move to Trash, the colour tags
 // v0.1.13: The filter: applying it in portions, its progress, a filter that cannot be read in red
 // v0.0.10: The colour style and the free and unknown space of the view
@@ -74,6 +75,11 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     connect(m_map, &MapWidget::menuRequested, this, &ViewWindow::showMenu);
     connect(scanner, &Scanner::elementRemoved, this, &ViewWindow::elementRemoved);
     connect(scanner, &Scanner::tagsChanged, this, &ViewWindow::tagsChanged);
+    connect(scanner, &Scanner::aboutToReplaceTree, this, &ViewWindow::aboutToReplaceTree);
+    connect(scanner, &Scanner::treeReplaced, this, &ViewWindow::treeReplaced);
+    connect(scanner, &Scanner::rescanStarted, this, [this] { leaveRemovedElements(true); });
+    m_findTimer.setInterval(100);
+    connect(&m_findTimer, &QTimer::timeout, this, &ViewWindow::findWantedFocus);
     updateState();
 }
 
@@ -89,6 +95,9 @@ int ViewWindow::detailLevel() const
 
 void ViewWindow::showFocus(NodeIndex focus, bool animate, NodeIndex select)
 {
+    // A place the person goes to wins over the place the view was waiting to find again
+    m_findTimer.stop();
+    m_wantedFocus.clear();
     m_map->setFocusNode(focus, animate);
     m_map->setSelected(select);
     updateState();
@@ -299,10 +308,69 @@ void ViewWindow::moveToTrash(NodeIndex node)
 
 void ViewWindow::elementRemoved(NodeIndex index)
 {
+    Q_UNUSED(index);
+    leaveRemovedElements(false);  // it went to the Trash: its place does not come back
+}
+
+void ViewWindow::aboutToReplaceTree()
+{
+    // The old tree can still be read: remember the place by its path, and let go of everything in that tree
+    const NodeIndex focus = m_map->focus();
+    m_wantedFocus = focus != m_scanner->tree()->root() ? m_scanner->tree()->pathBytes(focus) : QByteArray();
+    m_filterRun.stop();
+}
+
+void ViewWindow::treeReplaced()
+{
+    // A new master scan (4.9): the map starts at the top of the new tree; the history and the selection belonged to
+    // the old one; the filter runs again on the new tree; the place is found again as the scan reads it
+    m_back.clear();
+    m_forward.clear();
+    m_map->setScan(m_scanner, m_scanner->tree()->root());
+    if (!m_appliedFilter.isEmpty()) {
+        std::vector<FilterClass> classes;
+        for (const FileClass& fileClass : m_settings.fileClasses)
+            classes.push_back({fileClass.description, fileClass.extensions, fileClass.executables});
+        Filter filter;
+        if (filter.parse(m_appliedFilter, classes))
+            m_filterRun.start(*m_scanner->tree(), filter, QDateTime::currentSecsSinceEpoch());
+    }
+    if (!m_wantedFocus.isEmpty())
+        m_findTimer.start();
+    m_shownPercent = -1;
+    startFilterWork();
+    updateState();
+    emit filteringChanged();
+    emit navigationChanged();
+}
+
+void ViewWindow::findWantedFocus()
+{
+    const NodeIndex found = m_scanner->findFolder(m_wantedFocus);
+    if (found != noNode) {
+        m_findTimer.stop();
+        m_wantedFocus.clear();
+        if (found != m_map->focus()) {
+            m_back.append(m_map->focus());
+            showFocus(found, false, noNode);
+        }
+    } else if (!m_scanner->isRunning()) {
+        // The scan is done and the place is not there any more: the view stays where it is
+        m_findTimer.stop();
+        m_wantedFocus.clear();
+    }
+}
+
+void ViewWindow::leaveRemovedElements(bool keepPlace)
+{
     const FileTree& tree = *m_scanner->tree();
     auto gone = [&tree](NodeIndex node) { return node != noNode && (tree.node(node).flags & NodeFlag::removed); };
     // A focus inside what left moves up to the folder that held it; the history forgets what is gone
     NodeIndex focus = m_map->focus();
+    if (keepPlace && gone(focus)) {
+        m_wantedFocus = tree.pathBytes(focus);
+        m_findTimer.start();
+    }
     while (gone(focus))
         focus = tree.node(focus).parent;
     m_back.removeIf(gone);
@@ -311,7 +379,6 @@ void ViewWindow::elementRemoved(NodeIndex index)
         m_map->setSelected(noNode);
     if (focus != m_map->focus())
         m_map->setFocusNode(focus, false);
-    Q_UNUSED(index);
     refilter();
     updateState();
     emit navigationChanged();

@@ -16,9 +16,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// scanner.h 0.1.14
+// scanner.h 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
 // v0.1.14: Taking an element out after it went to the Trash; the colour tags
 // v0.0.12: The expected total of a partition's scan, for its progress
 // v0.0.4: Initial release
@@ -53,6 +54,8 @@ public:
     bool isRunning() const { return m_outstanding > 0; }
     FileTree* tree() const { return m_tree.get(); }
     QByteArray startPlace() const { return m_startPlace; }
+    // The folder at a path below the start place; noNode when it is not in the tree (yet)
+    NodeIndex findFolder(const QByteArray& path) const;
     const QStringList& warnings() const { return m_warnings; }
     // The space a scan of a partition's top folder will find: the used space of that partition and of every real
     // partition mounted below it; 0 for a plain folder, whose total is unknown until the scan ends
@@ -66,6 +69,11 @@ signals:
     void elementRemoved(NodeIndex index);
     // A tag was set or removed
     void tagsChanged();
+    // A new start throws the tree away: before (the old tree can still be read) and after (the new one is there)
+    void aboutToReplaceTree();
+    void treeReplaced();
+    // A folder is being read again: what was below it left the tree
+    void rescanStarted(NodeIndex folder);
     // A folder that could not be read, with the reason (for the log console, SPECIFICATION.md 4.7)
     void warning(const QString& text);
 

@@ -10,13 +10,15 @@
 #include <QDir>
 #include <QFile>
 #include <QMdiArea>
+#include <QMenu>
 #include <QMdiSubWindow>
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.1.14
+// view_manager.cpp 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
 // v0.1.14: The keys of the colour tags
 // v0.1.13: "Filtering..." while a view filters
 // v0.0.12: The scans' combined progress in the master status
@@ -42,6 +44,9 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
                 view->toggleTag(tag + 1);
         });
     }
+    connect(window->masterScanAction, &QAction::triggered, this, &ViewManager::newMasterScan);
+    connect(window->scanViewAction, &QAction::triggered, this, &ViewManager::scanActiveView);
+    connect(window->windowsMenu(), &QMenu::aboutToShow, this, &ViewManager::listViewsInMenu);
     connect(window->removeTagsAction, &QAction::triggered, this, [this] {
         if (ViewWindow* view = activeView())
             view->removeAllTags();
@@ -73,30 +78,7 @@ ViewManager::~ViewManager()
 
 NodeIndex ViewManager::findFocus(const Scanner& scanner, const QByteArray& path) const
 {
-    const QByteArray start = scanner.startPlace();
-    if (path == start)
-        return scanner.tree()->root();
-    const QByteArray prefix = start.endsWith('/') ? start : start + '/';
-    if (!path.startsWith(prefix))
-        return noNode;
-    // Walk down the tree, one name at a time; a folder not yet read is not found
-    const FileTree& tree = *scanner.tree();
-    NodeIndex node = tree.root();
-    for (const QByteArray& name : path.mid(prefix.size()).split('/')) {
-        if (name.isEmpty())
-            continue;
-        NodeIndex found = noNode;
-        for (NodeIndex child = tree.node(node).firstChild; child != noNode; child = tree.node(child).nextSibling) {
-            if (tree.node(child).isFolder() && tree.nameBytes(child) == name) {
-                found = child;
-                break;
-            }
-        }
-        if (found == noNode)
-            return noNode;
-        node = found;
-    }
-    return node;
+    return scanner.findFolder(path);
 }
 
 ViewWindow* ViewManager::openView(const QString& path)
@@ -160,6 +142,66 @@ ViewWindow* ViewManager::activeView() const
     return frame ? qobject_cast<ViewWindow*>(frame->widget()) : nullptr;
 }
 
+void ViewManager::newMasterScan()
+{
+    ViewWindow* view = activeView();
+    if (!view)
+        return;
+    // The scan is thrown away and its start place scanned again; every view on it follows (4.9)
+    Scanner* scanner = view->scanner();
+    QString error;
+    if (!scanner->start(scanner->startPlace(), &error)) {
+        QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
+                             QStringLiteral("Cannot scan \"%1\" again.\n%2")
+                                 .arg(QFile::decodeName(scanner->startPlace()), error));
+        return;
+    }
+    updateMasterStatus();
+    updateActions();
+}
+
+void ViewManager::scanActiveView()
+{
+    ViewWindow* view = activeView();
+    if (!view)
+        return;
+    // Only the focus folder of the active view is read again, into the master scan (4.9)
+    view->scanner()->rescan(view->map()->focus());
+    view->updateState();
+    updateMasterStatus();
+    updateActions();
+}
+
+void ViewManager::listViewsInMenu()
+{
+    // One item per open view, named by its path, the active one checked (3.3)
+    QMenu* menu = m_window->windowsMenu();
+    for (QAction* action : m_viewListActions)
+        menu->removeAction(action);
+    qDeleteAll(m_viewListActions);
+    m_viewListActions.clear();
+    QMdiArea* area = m_window->viewArea();
+    const QList<QMdiSubWindow*> frames = area->subWindowList();
+    if (frames.isEmpty())
+        return;
+    m_viewListActions.append(menu->addSeparator());
+    for (QMdiSubWindow* frame : frames) {
+        auto* view = qobject_cast<ViewWindow*>(frame->widget());
+        if (!view)
+            continue;
+        // "&" would mark a shortcut letter in a menu: doubled, it shows as itself
+        QString text = view->scanner()->tree()->path(view->map()->focus());
+        QAction* item = menu->addAction(text.replace(QLatin1Char('&'), QStringLiteral("&&")));
+        item->setCheckable(true);
+        item->setChecked(frame == area->activeSubWindow());
+        connect(item, &QAction::triggered, this, [area, frame = QPointer<QMdiSubWindow>(frame)] {
+            if (frame)
+                area->setActiveSubWindow(frame);
+        });
+        m_viewListActions.append(item);
+    }
+}
+
 void ViewManager::viewClosed(Scanner* scanner)
 {
     for (auto scan = m_scans.begin(); scan != m_scans.end(); ++scan) {
@@ -209,7 +251,8 @@ void ViewManager::updateActions()
 {
     const bool anyView = !m_window->viewArea()->subWindowList().isEmpty();
     for (QAction* action : {m_window->closeViewAction, m_window->tileHorizontallyAction,
-                            m_window->tileVerticallyAction, m_window->cascadeAction, m_window->minimizeAllAction})
+                            m_window->tileVerticallyAction, m_window->cascadeAction, m_window->minimizeAllAction,
+                            m_window->masterScanAction, m_window->scanViewAction})
         action->setEnabled(anyView);
     const ViewWindow* view = activeView();
     m_window->backAction->setEnabled(view && view->canGoBack());

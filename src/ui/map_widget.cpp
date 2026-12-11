@@ -19,9 +19,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.1.14
+// map_widget.cpp 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: A new scan's tree: the hover, selection and zoom start over
 // v0.1.14: The right-click menu's request; the colour tags' triangles
 // v0.1.13: The sizes, faded parts and bold headers of an applied filter
 // v0.0.10: The File Classes style; the free and unknown space blocks
@@ -66,6 +67,11 @@ void MapWidget::setScan(Scanner* scanner, NodeIndex focus)
 {
     m_scanner = scanner;
     m_focus = focus;
+    // Also for a new tree of the same scan: nothing of the old one is kept
+    m_hovered = noNode;
+    m_selected = noNode;
+    m_zooming = false;
+    m_zoomTimer.stop();
     m_frameTimer.start(1000 / std::max(1, m_settings.framesPerSecond()));
     refresh();
 }

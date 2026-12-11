@@ -18,9 +18,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.1.14
+// main_window.cpp 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
 // v0.1.14: The keys of the colour tags
 // v0.0.12: The master status with the scan's progress bar
 // v0.0.7: The start dialog at New and at the start
@@ -77,6 +78,8 @@ void MainWindow::createActions()
     minimizeAllAction = makeAction(this, QStringLiteral("Minimize All"));
     closeViewAction = makeAction(this, QStringLiteral("Close"));
     connect(cascadeAction, &QAction::triggered, m_viewArea, &QMdiArea::cascadeSubWindows);
+    connect(tileHorizontallyAction, &QAction::triggered, this, [this] { tileViews(true); });
+    connect(tileVerticallyAction, &QAction::triggered, this, [this] { tileViews(false); });
     connect(closeViewAction, &QAction::triggered, m_viewArea, &QMdiArea::closeActiveSubWindow);
     connect(minimizeAllAction, &QAction::triggered, this, [this] {
         for (QMdiSubWindow* view : m_viewArea->subWindowList())
@@ -134,6 +137,33 @@ void MainWindow::createActions()
                             fileClassesAction, freeSpaceAction, unknownSpaceAction, tagActions[0], tagActions[1],
                             tagActions[2], tagActions[3], removeTagsAction})
         action->setEnabled(false);
+}
+
+void MainWindow::tileViews(bool horizontally)
+{
+    QList<QMdiSubWindow*> views;
+    for (QMdiSubWindow* view : m_viewArea->subWindowList())
+        if (!view->isMinimized())
+            views.append(view);
+    if (views.isEmpty())
+        return;
+    const QRect area = m_viewArea->viewport()->rect();
+    const int count = static_cast<int>(views.size());
+    for (int index = 0; index < count; ++index) {
+        QMdiSubWindow* view = views[index];
+        if (view->isMaximized())
+            view->showNormal();
+        // Each view a strip of the area, the last one taking what rounding leaves
+        QRect strip;
+        if (horizontally) {
+            const int top = area.height() * index / count;
+            strip = QRect(0, top, area.width(), area.height() * (index + 1) / count - top);
+        } else {
+            const int left = area.width() * index / count;
+            strip = QRect(left, 0, area.width() * (index + 1) / count - left, area.height());
+        }
+        view->setGeometry(strip);
+    }
 }
 
 void MainWindow::createMenus()

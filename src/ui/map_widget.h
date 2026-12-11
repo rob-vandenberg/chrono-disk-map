@@ -9,9 +9,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.1.14
+// map_widget.h 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: A new scan's tree: the hover, selection and zoom start over
 // v0.1.14: The right-click menu's request; the colour tags' triangles
 // v0.1.13: The sizes, faded parts and bold headers of an applied filter
 // v0.0.10: The File Classes style; the free and unknown space blocks

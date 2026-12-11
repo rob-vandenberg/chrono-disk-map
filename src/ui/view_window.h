@@ -8,9 +8,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.1.14
+// view_window.h 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: Keeping the place by its path through a new master scan or a scan of the view
 // v0.1.14: The right-click menu, Move to Trash, the colour tags
 // v0.1.13: The filter: applying it in portions, its progress, a filter that cannot be read in red
 // v0.0.10: The colour style and the free and unknown space of the view
@@ -82,6 +83,12 @@ private:
     void showFocus(NodeIndex focus, bool animate, NodeIndex select);
     void filterSome();
     void elementRemoved(NodeIndex index);
+    // After elements left the tree: a focus inside them moves up (and with keepPlace is found again by its path as
+    // the scan reads it back), the history and selection forget them, the filter starts again
+    void leaveRemovedElements(bool keepPlace);
+    void aboutToReplaceTree();
+    void treeReplaced();
+    void findWantedFocus();
     void tagsChanged();
     void refilter();
     void startFilterWork();
@@ -97,6 +104,8 @@ private:
     QString m_appliedFilter;
     QTimer m_filterTimer;
     int m_shownPercent = -1;
+    QByteArray m_wantedFocus;   // the path of the focus to return to once the scan has read it again
+    QTimer m_findTimer;
     QList<NodeIndex> m_back;
     QList<NodeIndex> m_forward;
 };

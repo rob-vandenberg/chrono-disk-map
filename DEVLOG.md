@@ -124,3 +124,12 @@ top-left corner; a folder's tag counts for everything below it in the filter, an
 change. The right-click menu: Open, Open containing folder, Copy path, Zoom in, Move to Trash (asks first with the
 element's whole size; on success the element leaves the tree and every view on the scan, a focus inside it moves up),
 the four tags and Remove tag. Tests: `test_file_tree`, `test_views` (the Trash test uses Qt's own test Trash).
+
+## 0.1.15 (11 December 2026)
+
+Step 12, several views and the master scans (chapter 12, 4.9): the Windows menu lists every open view by its path,
+the active one checked; Tile Horizontally (one above the other) and Tile Vertically (side by side); "Perform a new
+master scan" throws the tree away and scans the start place again, every view on it starting at the top and returning
+to its folder once the scan has read it; "Scan entire view using master scan" reads the active view's focus folder
+again, and a view inside it moves up and comes back the same way. A place the person goes to meanwhile always wins.
+The owner's coloured application icon is part of this version. Tests: `test_views`.

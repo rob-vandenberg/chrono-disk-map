@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.1.14
+// main_window.h 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
 // v0.1.14: The keys of the colour tags
 // v0.0.12: The master status with the scan's progress bar
 // v0.0.7: The start dialog at New and at the start
@@ -70,6 +71,9 @@ public:
     QAction* unknownSpaceAction = nullptr;
     // The colour tags (SPECIFICATION.md chapter 9): red, yellow, green, blue, and removing every tag in the view
     QAction* tagActions[4] = {};
+    QMenu* windowsMenu() const { return m_windowsMenu; }
+    // Tile Horizontally: the views one above the other, each the full width; Tile Vertically: side by side (12.3)
+    void tileViews(bool horizontally);
     QAction* removeTagsAction = nullptr;
 
 protected:

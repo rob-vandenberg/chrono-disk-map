@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QTimer>
 #include <QPushButton>
@@ -21,9 +22,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.1.14
+// test_views.cpp 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: The Windows menu's list, the two tilings, a new master scan, the scan of a view (chapter 12, 4.9)
 // v0.1.14: The colour tags and their keys, Move to Trash (chapter 9, 6.5)
 // v0.1.13: The filter (chapter 8)
 // v0.0.10: The colour styles and the toggles (chapters 10, 11)
@@ -47,6 +49,9 @@ private slots:
     void the_filter_shows_only_what_matches_and_keeps_the_last_valid_one();
     void tags_follow_their_keys_and_a_tag_filter_follows_the_tags();
     void move_to_trash_asks_first_and_takes_the_element_out();
+    void the_windows_menu_lists_the_views_and_the_tilings_differ();
+    void a_new_master_scan_reads_everything_again_and_keeps_the_place();
+    void scanning_a_view_again_brings_in_what_changed();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -430,6 +435,119 @@ void TestViews::move_to_trash_asks_first_and_takes_the_element_out()
     const QString trash = testData + QStringLiteral("/Trash");
     QDir(trash + QStringLiteral("/files/photos")).removeRecursively();
     QFile::remove(trash + QStringLiteral("/info/photos.trashinfo"));
+}
+
+void TestViews::the_windows_menu_lists_the_views_and_the_tilings_differ()
+{
+    QTemporaryDir first;
+    QTemporaryDir second;
+    makePlace(first);
+    makePlace(second);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.resize(800, 600);
+    window.show();
+    ViewWindow* one = views.openView(first.path());
+    ViewWindow* two = views.openView(second.path());
+    waitUntilReady(one);
+    waitUntilReady(two);
+    // One item per view, by its path, the active one checked; choosing one activates it (3.3)
+    emit window.windowsMenu()->aboutToShow();
+    QStringList listed;
+    QAction* firstItem = nullptr;
+    for (QAction* action : window.windowsMenu()->actions()) {
+        if (action->text() == first.path() || action->text() == second.path()) {
+            listed << action->text();
+            if (action->text() == first.path())
+                firstItem = action;
+            QCOMPARE(action->isChecked(), action->text() == second.path());
+        }
+    }
+    QCOMPARE(listed, (QStringList{first.path(), second.path()}));
+    firstItem->trigger();
+    QCOMPARE(window.viewArea()->activeSubWindow()->widget(), one);
+    // Listing again does not add the views twice
+    emit window.windowsMenu()->aboutToShow();
+    int items = 0;
+    for (QAction* action : window.windowsMenu()->actions())
+        items += action->text() == first.path() ? 1 : 0;
+    QCOMPARE(items, 1);
+    // Tile Horizontally: one above the other, full width; Tile Vertically: side by side, full height
+    const QRect area = window.viewArea()->viewport()->rect();
+    window.tileHorizontallyAction->trigger();
+    for (QMdiSubWindow* frame : window.viewArea()->subWindowList())
+        QCOMPARE(frame->width(), area.width());
+    window.tileVerticallyAction->trigger();
+    for (QMdiSubWindow* frame : window.viewArea()->subWindowList())
+        QCOMPARE(frame->height(), area.height());
+}
+
+void TestViews::a_new_master_scan_reads_everything_again_and_keeps_the_place()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.resize(800, 600);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    view->zoomInto(view->scanner()->findFolder(QFile::encodeName(place.filePath(QStringLiteral("photos/2024")))));
+    QFile added(place.filePath(QStringLiteral("photos/2024/new.jpg")));
+    QVERIFY(added.open(QIODevice::WriteOnly));
+    added.write(QByteArray(300000, 'y'));
+    added.close();
+    QVERIFY(window.masterScanAction->isEnabled());
+    window.masterScanAction->trigger();
+    waitUntilReady(view);
+    // The view is back in its folder, the new file is in the new tree, the old history is gone
+    const FileTree& tree = *view->scanner()->tree();
+    QTRY_COMPARE_WITH_TIMEOUT(tree.path(view->map()->focus()), place.filePath(QStringLiteral("photos/2024")), 5000);
+    QVERIFY(nodeNamed(tree, QStringLiteral("new.jpg")) != noNode);
+    QVERIFY(view->canGoBack());  // only the step from the top back into the folder
+    view->goBack();
+    QVERIFY(!view->canGoBack());
+}
+
+void TestViews::scanning_a_view_again_brings_in_what_changed()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.resize(800, 600);
+    window.show();
+    ViewWindow* top = views.openView(place.path());
+    waitUntilReady(top);
+    // A second view inside the folder that is scanned again shares the master scan
+    ViewWindow* inner = views.openView(place.filePath(QStringLiteral("photos/2024")));
+    QCOMPARE(inner->scanner(), top->scanner());
+    const FileTree& tree = *top->scanner()->tree();
+    const qint64 before = tree.node(tree.root()).diskSize;
+    QFile added(place.filePath(QStringLiteral("photos/2024/new.jpg")));
+    QVERIFY(added.open(QIODevice::WriteOnly));
+    added.write(QByteArray(300000, 'y'));
+    added.close();
+    window.viewArea()->setActiveSubWindow(window.viewArea()->subWindowList().first());
+    top->zoomInto(top->scanner()->findFolder(QFile::encodeName(place.filePath(QStringLiteral("photos")))));
+    QVERIFY(window.scanViewAction->isEnabled());
+    window.scanViewAction->trigger();
+    QVERIFY(top->scanner()->isRunning());
+    waitUntilReady(top);
+    QTRY_COMPARE_WITH_TIMEOUT(tree.path(inner->map()->focus()), place.filePath(QStringLiteral("photos/2024")), 5000);
+    // The new file is in, counted once, and the totals grew by it
+    QVERIFY(nodeNamed(tree, QStringLiteral("new.jpg")) != noNode);
+    QVERIFY(tree.node(tree.root()).diskSize > before);
+    QCOMPARE(tree.path(top->map()->focus()), place.filePath(QStringLiteral("photos")));
+    QCOMPARE(window.masterStatusText(), QStringLiteral("Master status: Ready"));
+    // A place the person chose while the view waited for its old one stays
+    window.viewArea()->setActiveSubWindow(window.viewArea()->subWindowList().last());
+    window.scanViewAction->trigger();  // inner's own folder, photos/2024, is read again
+    inner->goUp();
+    const NodeIndex chosen = inner->map()->focus();
+    waitUntilReady(inner);
+    QTest::qWait(300);
+    QCOMPARE(inner->map()->focus(), chosen);
 }
 
 QTEST_MAIN(TestViews)

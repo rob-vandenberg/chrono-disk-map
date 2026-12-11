@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.1.13
+// view_manager.h 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
 // v0.1.13: The views, for "Filtering..."
 // v0.0.12: The scans' combined progress in the master status
 // v0.0.9: The navigation actions
@@ -21,6 +22,7 @@ struct AppSettings;
 class MainWindow;
 class QMdiSubWindow;
 class Scanner;
+class QAction;
 class ViewWindow;
 
 // Opens the views in the main window's view area and keeps their master scans: a view on a place that a master scan
@@ -47,6 +49,9 @@ private:
 
     NodeIndex findFocus(const Scanner& scanner, const QByteArray& path) const;
     void viewClosed(Scanner* scanner);
+    void newMasterScan();
+    void scanActiveView();
+    void listViewsInMenu();
     void updateMasterStatus();
     void updateActions();
 
@@ -55,4 +60,5 @@ private:
     std::vector<MasterScan> m_scans;
     QList<QPointer<ViewWindow>> m_views;  // every open view; a closed one turns null
     QTimer m_statusTimer;  // updates the master status while a scan runs
+    QList<QAction*> m_viewListActions;  // the views at the end of the Windows menu
 };

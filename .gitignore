@@ -44,3 +44,4 @@ build.sh
 release.sh
 build.bat
 release.bat
+plasma-reset.sh

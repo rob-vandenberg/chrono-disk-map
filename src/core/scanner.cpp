@@ -10,9 +10,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.1.14
+// scanner.cpp 0.1.15
 
 // --- Version history ----------------------------------------------------
+// v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
 // v0.1.14: Taking an element out after it went to the Trash; the colour tags
 // v0.0.12: The expected total of a partition's scan, for its progress
 // v0.0.4: Initial release
@@ -47,6 +48,9 @@ bool Scanner::start(const QByteArray& path, QString* error)
     if (const Mount* mount = m_mounts.mountAt(path); mount && isRealDiskPartition(*mount))
         root.flags |= NodeFlag::mountPoint;
     stop();  // only now: a place that cannot be scanned leaves a running scan alone
+    const bool replacing = m_tree != nullptr;
+    if (replacing)
+        emit aboutToReplaceTree();
     m_startPlace = path;
     m_expectedSize = (root.flags & NodeFlag::mountPoint) ? expectedSizeOf(path) : 0;
     m_tree = std::make_unique<FileTree>(root);
@@ -56,7 +60,38 @@ bool Scanner::start(const QByteArray& path, QString* error)
     m_enteredDevices = {{device, m_tree->root()}};
     startWorkers();
     enqueue(m_tree->root(), path);
+    if (replacing)
+        emit treeReplaced();
     return true;
+}
+
+NodeIndex Scanner::findFolder(const QByteArray& path) const
+{
+    if (!m_tree)
+        return noNode;
+    if (path == m_startPlace)
+        return m_tree->root();
+    const QByteArray prefix = m_startPlace.endsWith('/') ? m_startPlace : m_startPlace + '/';
+    if (!path.startsWith(prefix))
+        return noNode;
+    // Walk down the tree, one name at a time; a folder not yet read is not found
+    NodeIndex node = m_tree->root();
+    for (const QByteArray& name : path.mid(prefix.size()).split('/')) {
+        if (name.isEmpty())
+            continue;
+        NodeIndex found = noNode;
+        for (NodeIndex child = m_tree->node(node).firstChild; child != noNode;
+             child = m_tree->node(child).nextSibling) {
+            if (m_tree->node(child).isFolder() && m_tree->nameBytes(child) == name) {
+                found = child;
+                break;
+            }
+        }
+        if (found == noNode)
+            return noNode;
+        node = found;
+    }
+    return node;
 }
 
 qint64 Scanner::expectedSizeOf(const QByteArray& path) const
@@ -100,6 +135,7 @@ void Scanner::rescan(NodeIndex folder)
     m_tree->removeChildren(folder);
     m_tree->setFlags(folder, NodeFlag::scanned | NodeFlag::unreadable, false);
     enqueue(folder, m_tree->pathBytes(folder));
+    emit rescanStarted(folder);
 }
 
 void Scanner::removeElement(NodeIndex index)
