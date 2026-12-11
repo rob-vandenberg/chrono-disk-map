@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.0.5
+# tests/CMakeLists.txt 0.0.6
 
 # --- Version history ----------------------------------------------------
+# v0.0.6: The test of the main window, run without a screen
 # v0.0.5: The test of the map layout
 # v0.0.4: The test of the scan
 # v0.0.3: The test of the mount table
@@ -28,3 +29,13 @@ add_core_test(test_file_tree)
 add_core_test(test_mount_table)
 add_core_test(test_scanner)
 add_core_test(test_map_layout)
+
+# A test of the user interface, run without a screen
+function(add_ui_test name)
+    qt_add_executable(${name} ${name}.cpp)
+    target_link_libraries(${name} PRIVATE chrono_disk_map_ui Qt6::Test)
+    add_test(NAME ${name} COMMAND ${name})
+    set_tests_properties(${name} PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endfunction()
+
+add_ui_test(test_main_window)

@@ -1,13 +1,14 @@
 #include "app/qt_arguments.h"
+#include "ui/main_window.h"
 
 #include <QApplication>
 #include <QIcon>
-#include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 0.0.1
+// main.cpp 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: The main window with its menus, toolbar, view area and status bar; settings kept per user
 // v0.0.1: Initial release: an empty main window; Qt is given -nograb (L-9)
 
 int main(int argc, char* argv[])
@@ -18,9 +19,9 @@ int main(int argc, char* argv[])
     QApplication::setApplicationVersion(QStringLiteral(CHRONO_DISK_MAP_VERSION));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/chrono-disk-map.svg")));
 
-    QMainWindow window;
-    window.setWindowTitle(QStringLiteral("Chrono Disk Map"));
-    window.resize(1000, 700);
+    QApplication::setOrganizationName(QStringLiteral("chrono-disk-map"));  // settings in ~/.config/chrono-disk-map/
+
+    MainWindow window;
     window.show();
     return application.exec();
 }

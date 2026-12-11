@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.5 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.6 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.5
+# CMakeLists.txt 0.0.6
 
 # --- Version history ----------------------------------------------------
+# v0.0.6: The user-interface library: the main window, the settings, our own icons
 # v0.0.5: The map layout
 # v0.0.4: The scan
 # v0.0.3: The mount table and the real disk partitions
@@ -37,6 +38,35 @@ add_library(chrono_disk_map_core STATIC
 target_include_directories(chrono_disk_map_core PUBLIC src)
 target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
 
+# The user interface: the windows, the map, the settings; the icons from art/ (G-51)
+add_library(chrono_disk_map_ui STATIC
+    src/ui/app_settings.cpp
+    src/ui/app_settings.h
+    src/ui/main_window.cpp
+    src/ui/main_window.h
+)
+target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::Widgets)
+qt_add_resources(chrono_disk_map_ui "icons" PREFIX "/" BASE art FILES
+    art/partition-hard-disk.svg
+    art/partition-optical.svg
+    art/partition-removable.svg
+    art/partition-solid-state.svg
+    art/place-folder.svg
+    art/place-home.svg
+    art/toolbar-back.svg
+    art/toolbar-file-classes.svg
+    art/toolbar-forward.svg
+    art/toolbar-free-space.svg
+    art/toolbar-home.svg
+    art/toolbar-less-detail.svg
+    art/toolbar-master-scan.svg
+    art/toolbar-more-detail.svg
+    art/toolbar-new-view.svg
+    art/toolbar-scan-view.svg
+    art/toolbar-unknown-space.svg
+    art/toolbar-upper-level.svg
+)
+
 # The start of the program, shared by the program and its tests
 add_library(chrono_disk_map_app STATIC
     src/app/qt_arguments.cpp
@@ -46,7 +76,7 @@ target_include_directories(chrono_disk_map_app PUBLIC src)
 target_link_libraries(chrono_disk_map_app PUBLIC Qt6::Core)
 
 qt_add_executable(chrono-disk-map src/app/main.cpp)
-target_link_libraries(chrono-disk-map PRIVATE chrono_disk_map_app Qt6::Widgets)
+target_link_libraries(chrono-disk-map PRIVATE chrono_disk_map_app chrono_disk_map_ui Qt6::Widgets)
 target_compile_definitions(chrono-disk-map PRIVATE CHRONO_DISK_MAP_VERSION="${PROJECT_VERSION}")
 # The application icon is taken from art/ only (G-51)
 qt_add_resources(chrono-disk-map "art" PREFIX "/" BASE art FILES art/chrono-disk-map.svg)

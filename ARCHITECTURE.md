@@ -12,3 +12,5 @@
 7. `src/core/scanner.*`, `src/core/folder_reader.*`: the master scan. Worker threads read folders and hand the
    listings over; the user-interface thread puts them into the `FileTree` a little at a time.
 8. `src/core/map_layout.*`: where every block of a map goes (`layoutMap`, `MapLayout::blockAt`).
+9. `src/ui/` (library `chrono_disk_map_ui`, Qt Widgets): `MainWindow`, `AppSettings` (every setting, kept with
+   `QSettings`), and the icons from `art/` as Qt resources.

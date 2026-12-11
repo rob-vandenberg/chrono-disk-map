@@ -8,6 +8,24 @@ scratchpad/
 # The owner's workshop: only the images the software uses are in git, each named on a line of its own.
 art/*
 !art/chrono-disk-map.svg
+!art/partition-hard-disk.svg
+!art/partition-optical.svg
+!art/partition-removable.svg
+!art/partition-solid-state.svg
+!art/place-folder.svg
+!art/place-home.svg
+!art/toolbar-back.svg
+!art/toolbar-file-classes.svg
+!art/toolbar-forward.svg
+!art/toolbar-free-space.svg
+!art/toolbar-home.svg
+!art/toolbar-less-detail.svg
+!art/toolbar-master-scan.svg
+!art/toolbar-more-detail.svg
+!art/toolbar-new-view.svg
+!art/toolbar-scan-view.svg
+!art/toolbar-unknown-space.svg
+!art/toolbar-upper-level.svg
 
 # Built things: made from what is committed, so never committed themselves
 build/

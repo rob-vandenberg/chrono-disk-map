@@ -43,3 +43,11 @@ the top left, with "Element proportions" leaning the shapes from 1:4 to 4:1; ope
 padding; folders at the last detail level, or without room, are closed; blocks below the minimum size are not drawn,
 and elements too small to ever be drawn are gathered into one rest, so a folder of many files stays cheap.
 Test: `test_map_layout`.
+
+## 0.0.6 (11 December 2026)
+
+Step 5, the main window: the user-interface library `chrono_disk_map_ui`; `MainWindow` with the File, Edit, Windows
+and Help menus, the twelve toolbar buttons in five groups with their tooltips and keys (everything but New disabled
+without a view), the view area, "Master status: Ready", the size and place remembered; `AppSettings` with every
+setting of chapter 14 and its default, kept in `~/.config/chrono-disk-map/`; our own 17 SVG icons in `art/`
+(toolbar, partition kinds, "/home", "A folder"). Test: `test_main_window`.
