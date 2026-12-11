@@ -11,3 +11,4 @@
    which mount points a scan enters).
 7. `src/core/scanner.*`, `src/core/folder_reader.*`: the master scan. Worker threads read folders and hand the
    listings over; the user-interface thread puts them into the `FileTree` a little at a time.
+8. `src/core/map_layout.*`: where every block of a map goes (`layoutMap`, `MapLayout::blockAt`).

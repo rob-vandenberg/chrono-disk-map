@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.0.4
+# tests/CMakeLists.txt 0.0.5
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: The test of the map layout
 # v0.0.4: The test of the scan
 # v0.0.3: The test of the mount table
 # v0.0.2: The tests of the core: sizes as text, the tree in memory
@@ -26,3 +27,4 @@ add_core_test(test_size_text)
 add_core_test(test_file_tree)
 add_core_test(test_mount_table)
 add_core_test(test_scanner)
+add_core_test(test_map_layout)

@@ -35,3 +35,11 @@ thread, at most 4 ms in every 10 ms. Hard links count once; real disk partitions
 network file systems stay empty; unreadable folders are flagged and logged; a folder can be read again, stale
 listings ignored; a start place may be a symbolic link. Five review rounds. `/usr` (367,703 entries): the same total
 as `du`, 0.43 s with a warm cache. Test: `test_scanner`.
+
+## 0.0.5 (11 December 2026)
+
+Step 4, the map layout: `layoutMap` lays a focus out as a squarified treemap by size on disk, the largest first at
+the top left, with "Element proportions" leaning the shapes from 1:4 to 4:1; open folders get a 13 px header and 2 px
+padding; folders at the last detail level, or without room, are closed; blocks below the minimum size are not drawn,
+and elements too small to ever be drawn are gathered into one rest, so a folder of many files stays cheap.
+Test: `test_map_layout`.

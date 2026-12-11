@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.4 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.5 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.4
+# CMakeLists.txt 0.0.5
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: The map layout
 # v0.0.4: The scan
 # v0.0.3: The mount table and the real disk partitions
 # v0.0.2: The core library (the tree in memory, sizes as text)
@@ -22,6 +23,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/file_tree.h
     src/core/folder_reader.cpp
     src/core/folder_reader.h
+    src/core/map_layout.cpp
+    src/core/map_layout.h
     src/core/mount_table.cpp
     src/core/mount_table.h
     src/core/name_store.cpp
