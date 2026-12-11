@@ -59,3 +59,12 @@ partitions with their kind icons and labels, "/home", "A folder"; one click fill
 scans at once; the Path row with a message box naming the path and the reason, the dialog staying open; the last path
 remembered) and "Snapshots" (laid out; it works from step 15). It opens at the start, once the window is on screen,
 and at New, in the middle of the view area. Three review rounds. Test: `test_start_dialog`.
+
+## 0.0.8 (11 December 2026)
+
+Step 7, the views and the map: `ViewManager` opens a view on the chosen place (the first maximized, later ones tiled),
+reuses a master scan that covers the place, and frees a scan with its last view; `ViewWindow` holds the filter row
+(the filter itself comes in step 10) and the map, with "<path> - full scan..." and "Ready"; `MapWidget` draws the
+green bar, the focus header, the folders with their header strips, edges and darker background, closed folders and
+files with name and size, in the colours of `map_colours` (level contrast, border contrast), again at the frame rate
+while the scan runs. "Master status: Scanning..." while any scan runs. Test: `test_views`.

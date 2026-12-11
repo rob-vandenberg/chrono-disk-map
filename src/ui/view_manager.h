@@ -1,0 +1,51 @@
+#pragma once
+
+#include "core/file_tree.h"
+
+#include <QObject>
+#include <memory>
+#include <vector>
+
+// --- Version ------------------------------------------------------------
+// view_manager.h 0.0.8
+
+// --- Version history ----------------------------------------------------
+// v0.0.8: Initial release
+
+struct AppSettings;
+class MainWindow;
+class QMdiSubWindow;
+class Scanner;
+class ViewWindow;
+
+// Opens the views in the main window's view area and keeps their master scans: a view on a place that a master scan
+// already covers uses that scan (SPECIFICATION.md 3.3); a master scan lives as long as a view shows it (12.4).
+class ViewManager : public QObject
+{
+    Q_OBJECT
+
+public:
+    ViewManager(MainWindow* window, const AppSettings& settings);
+    ~ViewManager() override;
+
+    // Opens a view on a folder; returns nullptr (after telling the user why) when it cannot be scanned
+    ViewWindow* openView(const QString& path);
+    ViewWindow* activeView() const;
+    std::size_t masterScanCount() const { return m_scans.size(); }
+
+private:
+    struct MasterScan
+    {
+        std::unique_ptr<Scanner> scanner;
+        int views = 0;
+    };
+
+    NodeIndex findFocus(const Scanner& scanner, const QByteArray& path) const;
+    void viewClosed(Scanner* scanner);
+    void updateMasterStatus();
+    void updateActions();
+
+    MainWindow* m_window;
+    const AppSettings& m_settings;
+    std::vector<MasterScan> m_scans;
+};

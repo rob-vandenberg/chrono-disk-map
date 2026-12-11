@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.0.7
+# tests/CMakeLists.txt 0.0.8
 
 # --- Version history ----------------------------------------------------
+# v0.0.8: The test of the views and the map
 # v0.0.7: The test of the start dialog
 # v0.0.6: The test of the main window, run without a screen
 # v0.0.5: The test of the map layout
@@ -41,3 +42,4 @@ endfunction()
 
 add_ui_test(test_main_window)
 add_ui_test(test_start_dialog)
+add_ui_test(test_views)

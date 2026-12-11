@@ -15,3 +15,5 @@
 9. `src/ui/` (library `chrono_disk_map_ui`, Qt Widgets): `MainWindow`, `AppSettings` (every setting, kept with
    `QSettings`), and the icons from `art/` as Qt resources.
 10. `src/ui/start_dialog.*`: the start dialog; it asks the main window for a scan (`scanRequested`).
+11. `src/ui/view_manager.*`, `src/ui/view_window.*`, `src/ui/map_widget.*`, `src/ui/map_colours.*`: the views,
+    their master scans, and the drawing of the map.
