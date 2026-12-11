@@ -1,5 +1,8 @@
 #include "ui/main_window.h"
 
+#include "core/mount_table.h"
+#include "ui/start_dialog.h"
+
 #include <QAction>
 #include <QApplication>
 #include <QCloseEvent>
@@ -11,11 +14,13 @@
 #include <QSettings>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.0.6
+// main_window.cpp 0.0.7
 
 // --- Version history ----------------------------------------------------
+// v0.0.7: The start dialog at New and at the start
 // v0.0.6: Initial release
 
 namespace {
@@ -57,6 +62,7 @@ void MainWindow::createActions()
 {
     newViewAction = makeAction(this, QStringLiteral("New"), QStringLiteral("toolbar-new-view"),
                                {QKeySequence(Qt::CTRL | Qt::Key_N)}, QStringLiteral("New view (Ctrl+N)"));
+    connect(newViewAction, &QAction::triggered, this, &MainWindow::showStartDialog);
     exportAction = makeAction(this, QStringLiteral("Export to file"));
     exitAction = makeAction(this, QStringLiteral("Exit"));
     connect(exitAction, &QAction::triggered, this, &QWidget::close);
@@ -154,6 +160,21 @@ void MainWindow::createToolBar()
     bar->addActions({fileClassesAction, freeSpaceAction, unknownSpaceAction});
 }
 
+void MainWindow::showStartDialog()
+{
+    if (!m_startDialog) {
+        // The partitions are read each time it opens, so a disk plugged in meanwhile is offered
+        m_startDialog = new StartDialog(MountTable::readSystem(), this);
+        m_startDialog->setAttribute(Qt::WA_DeleteOnClose);
+        connect(m_startDialog, &StartDialog::scanRequested, this, &MainWindow::scanRequested);
+        connect(m_startDialog, &QObject::destroyed, this, [this] { m_startDialog = nullptr; });
+    }
+    centreStartDialog();
+    m_startDialog->show();
+    m_startDialog->raise();
+    m_startDialog->activateWindow();
+}
+
 void MainWindow::setMasterStatus(const QString& status)
 {
     m_statusLabel->setText(QStringLiteral("Master status: ") + status);
@@ -173,6 +194,48 @@ void MainWindow::restoreWindowState()
     QSettings store;
     if (!restoreGeometry(store.value(QStringLiteral("MainWindow/geometry")).toByteArray()))
         resize(1280, 646);
+}
+
+void MainWindow::centreStartDialog()
+{
+    if (!m_startDialog)
+        return;
+    const QPoint middle = m_viewArea->mapToGlobal(m_viewArea->rect().center());
+    m_startDialog->move(middle - QPoint(m_startDialog->width() / 2, m_startDialog->height() / 2));
+}
+
+void MainWindow::moveEvent(QMoveEvent* event)
+{
+    QMainWindow::moveEvent(event);
+    // The dialog floats in the middle of the view area (chapter 3), also once the window manager placed the window
+    centreStartDialog();
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event)
+{
+    QMainWindow::resizeEvent(event);
+    centreStartDialog();
+}
+
+bool MainWindow::eventFilter(QObject* watched, QEvent* event)
+{
+    // The window is first exposed once the window manager placed it on screen (whether or not it activates it), so
+    // its middle is known
+    if (m_startDialogPending && watched == windowHandle() && event->type() == QEvent::Expose
+        && windowHandle()->isExposed()) {
+        m_startDialogPending = false;
+        QMetaObject::invokeMethod(this, &MainWindow::showStartDialog, Qt::QueuedConnection);
+    }
+    return QMainWindow::eventFilter(watched, event);
+}
+
+void MainWindow::showStartDialogWhenPlaced()
+{
+    m_startDialogPending = true;
+    if (QWindow* handle = windowHandle())
+        handle->installEventFilter(this);
+    else
+        showStartDialog();
 }
 
 void MainWindow::closeEvent(QCloseEvent* event)

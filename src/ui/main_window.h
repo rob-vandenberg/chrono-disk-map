@@ -3,15 +3,17 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.0.6
+// main_window.h 0.0.7
 
 // --- Version history ----------------------------------------------------
+// v0.0.7: The start dialog at New and at the start
 // v0.0.6: Initial release
 
 class QAction;
 class QLabel;
 class QMdiArea;
 class QMenu;
+class StartDialog;
 
 // The main window (SPECIFICATION.md chapter 2): the menu bar, the toolbar of twelve buttons, the view area where the
 // views are child windows, and the status bar. It remembers its size, place and maximized state between runs.
@@ -25,6 +27,15 @@ public:
     QMdiArea* viewArea() const { return m_viewArea; }
     void setMasterStatus(const QString& status);   // "Ready", "Scanning...", "Filtering..."
     void updateTitle();
+    // The start dialog "Choose your Space", floating in the middle of the view area (SPECIFICATION.md chapter 3)
+    void showStartDialog();
+    // Opens the start dialog once the window is on screen, where the window manager placed it
+    void showStartDialogWhenPlaced();  // call after show()
+
+signals:
+    void scanRequested(const QString& path);
+
+public:
 
     // The actions, for the views to connect to and enable
     QAction* newViewAction = nullptr;
@@ -54,14 +65,20 @@ public:
 
 protected:
     void closeEvent(QCloseEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void moveEvent(QMoveEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
     void createActions();
     void createMenus();
     void createToolBar();
     void restoreWindowState();
+    void centreStartDialog();
 
     QMdiArea* m_viewArea = nullptr;
     QLabel* m_statusLabel = nullptr;
     QMenu* m_windowsMenu = nullptr;
+    StartDialog* m_startDialog = nullptr;
+    bool m_startDialogPending = false;
 };

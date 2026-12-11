@@ -5,9 +5,10 @@
 #include <QIcon>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 0.0.6
+// main.cpp 0.0.7
 
 // --- Version history ----------------------------------------------------
+// v0.0.7: The start dialog opens at the start
 // v0.0.6: The main window with its menus, toolbar, view area and status bar; settings kept per user
 // v0.0.1: Initial release: an empty main window; Qt is given -nograb (L-9)
 
@@ -23,5 +24,6 @@ int main(int argc, char* argv[])
 
     MainWindow window;
     window.show();
+    window.showStartDialogWhenPlaced();
     return application.exec();
 }

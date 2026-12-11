@@ -14,3 +14,4 @@
 8. `src/core/map_layout.*`: where every block of a map goes (`layoutMap`, `MapLayout::blockAt`).
 9. `src/ui/` (library `chrono_disk_map_ui`, Qt Widgets): `MainWindow`, `AppSettings` (every setting, kept with
    `QSettings`), and the icons from `art/` as Qt resources.
+10. `src/ui/start_dialog.*`: the start dialog; it asks the main window for a scan (`scanRequested`).

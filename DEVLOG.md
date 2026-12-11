@@ -51,3 +51,11 @@ and Help menus, the twelve toolbar buttons in five groups with their tooltips an
 without a view), the view area, "Master status: Ready", the size and place remembered; `AppSettings` with every
 setting of chapter 14 and its default, kept in `~/.config/chrono-disk-map/`; our own 17 SVG icons in `art/`
 (toolbar, partition kinds, "/home", "A folder"). Test: `test_main_window`.
+
+## 0.0.7 (11 December 2026)
+
+Step 6, the start dialog: `StartDialog` "Choose your Space" with the tabs "Drives or Paths" (the real disk
+partitions with their kind icons and labels, "/home", "A folder"; one click fills the Path field, a double-click
+scans at once; the Path row with a message box naming the path and the reason, the dialog staying open; the last path
+remembered) and "Snapshots" (laid out; it works from step 15). It opens at the start, once the window is on screen,
+and at New, in the middle of the view area. Three review rounds. Test: `test_start_dialog`.

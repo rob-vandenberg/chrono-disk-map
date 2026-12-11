@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.6 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.7 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.6
+# CMakeLists.txt 0.0.7
 
 # --- Version history ----------------------------------------------------
+# v0.0.7: The start dialog
 # v0.0.6: The user-interface library: the main window, the settings, our own icons
 # v0.0.5: The map layout
 # v0.0.4: The scan
@@ -44,6 +45,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/app_settings.h
     src/ui/main_window.cpp
     src/ui/main_window.h
+    src/ui/start_dialog.cpp
+    src/ui/start_dialog.h
 )
 target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::Widgets)
 qt_add_resources(chrono_disk_map_ui "icons" PREFIX "/" BASE art FILES
