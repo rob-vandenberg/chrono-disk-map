@@ -1,0 +1,28 @@
+# Private, never in git (G-30). The assistant's own files are kept out by .git/info/exclude, which is never
+# pushed, so that no pushed file names them (G-28).
+PROJECT-RULES.md
+TODO.md
+HANDOVER.md
+scratchpad/
+
+# The owner's workshop: only the images the software uses are in git, each named on a line of its own.
+art/*
+!art/chrono-disk-map.svg
+
+# Built things: made from what is committed, so never committed themselves
+build/
+build-*/
+cmake-build-*/
+dist/
+
+# Editors
+*.user
+*.autosave
+
+# The workflow scripts (private) and build.sh's work folder
+commit.sh
+push.sh
+build.sh
+release.sh
+build.bat
+release.bat

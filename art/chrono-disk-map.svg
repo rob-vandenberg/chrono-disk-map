@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Placeholder application icon of Chrono Disk Map: nested blocks of disk space -->
+  <rect x="2" y="2" width="60" height="60" rx="6" fill="#1f3a5f"/>
+  <rect x="7" y="7" width="30" height="50" rx="2" fill="#4a90d9"/>
+  <rect x="40" y="7" width="17" height="24" rx="2" fill="#7fc97f"/>
+  <rect x="40" y="34" width="17" height="10" rx="2" fill="#f0c05a"/>
+  <rect x="40" y="47" width="17" height="10" rx="2" fill="#e07a5f"/>
+</svg>
