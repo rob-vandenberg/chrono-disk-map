@@ -1,22 +1,39 @@
 #include "ui/map_widget.h"
 
+#include "core/age_text.h"
 #include "core/scanner.h"
 #include "core/size_text.h"
 #include "ui/app_settings.h"
 #include "ui/map_colours.h"
 
+#include <QDateTime>
+#include <QHelpEvent>
+#include <QLocale>
+#include <QMouseEvent>
 #include <QPainter>
+#include <QToolTip>
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.0.8
+// map_widget.cpp 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
 // v0.0.8: Initial release
 
 namespace {
 const QColor barColour(0x10, 0xb0, 0x10);
 const QColor barBackground(0xc0, 0xc0, 0xc0);
+const QColor selectionFrame(0x40, 0x40, 0x40);
+constexpr double hoverLightness = 0.7;  // a file #80aad8 becomes about #dbe9f8 (5.3.1)
+
+QColor lightened(const QColor& colour, double amount)
+{
+    if (amount <= 0)
+        return colour;
+    auto channel = [amount](int value) { return static_cast<int>(value + (255 - value) * amount + 0.5); };
+    return QColor(channel(colour.red()), channel(colour.green()), channel(colour.blue()));
+}
 }
 
 MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
@@ -24,7 +41,9 @@ MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
 {
     setAttribute(Qt::WA_OpaquePaintEvent);
     setMinimumSize(40, 40);
+    setMouseTracking(true);
     connect(&m_frameTimer, &QTimer::timeout, this, &MapWidget::checkForChanges);
+    connect(&m_zoomTimer, &QTimer::timeout, this, [this] { update(); });
 }
 
 void MapWidget::setScan(Scanner* scanner, NodeIndex focus)
@@ -143,20 +162,30 @@ void MapWidget::renderMap()
     if (!tree)
         return;
 
+    drawBlocks(painter, layout());
+}
+
+void MapWidget::drawBlocks(QPainter& painter, const MapLayout& layout) const
+{
+    for (const MapBlock& block : layout.blocks)
+        drawBlock(painter, block, 0, false);
+}
+
+void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double lighten, bool headerOnly) const
+{
     const LayoutSettings settings = layoutSettings();
-    const QFontMetricsF metrics(small);
-    for (const MapBlock& block : layout().blocks) {
-        const QRectF rect = block.rect;
-        const QColor base = baseColour(block.node);
-        const bool isFile = block.kind == MapBlock::Kind::file;
-        const BlockColours colours = isFile
-            ? fileColours(base, block.level, m_settings.levelContrast, m_settings.borderContrast)
-            : folderColours(base, block.level, m_settings.levelContrast, m_settings.borderContrast);
-        if (block.kind == MapBlock::Kind::openFolder) {
-            const QRectF header(rect.left(), rect.top(), rect.width(), settings.headerHeight);
+    const QFontMetricsF metrics(painter.font());
+    const QRectF rect = block.rect;
+    const QColor base = baseColour(block.node);
+    const bool isFile = block.kind == MapBlock::Kind::file;
+    BlockColours colours = isFile
+        ? fileColours(base, block.level, m_settings.levelContrast, m_settings.borderContrast)
+        : folderColours(base, block.level, m_settings.levelContrast, m_settings.borderContrast);
+    colours.fill = lightened(colours.fill, lighten);
+    if (block.kind == MapBlock::Kind::openFolder) {
+        const QRectF header(rect.left(), rect.top(), rect.width(), settings.headerHeight);
+        if (!headerOnly) {
             painter.fillRect(rect, colours.background);
-            painter.fillRect(block.level == 0 ? header : rect.adjusted(0, 0, 0, settings.headerHeight - rect.height()),
-                             colours.fill);
             if (block.level > 0) {
                 // The folder's edges are in its colour too, around its content (5.2.2)
                 const QRectF inside = contentRect(rect, settings);
@@ -167,23 +196,25 @@ void MapWidget::renderMap()
                 painter.fillRect(QRectF(rect.left(), inside.bottom(), rect.width(), rect.bottom() - inside.bottom()),
                                  colours.fill);
                 painter.setPen(colours.border);
-                painter.drawRect(rect.adjusted(0, 0, -1, -1));
-                const QRectF inner = inside.adjusted(-1, -1, 0, 0);
-                painter.setPen(colours.border);
-                painter.drawRect(inner);
+                painter.drawRect(inside.adjusted(-1, -1, 0, 0));
             }
-            painter.setPen(Qt::black);
-            const QRectF textRect = header.adjusted(3, 0, -3, 0);
-            painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
-                             metrics.elidedText(headerText(block.node, block.level == 0), Qt::ElideRight,
-                                                textRect.width()));
-        } else {
-            painter.fillRect(rect, colours.fill);
+        }
+        painter.fillRect(header, colours.fill);
+        if (block.level > 0) {
             painter.setPen(colours.border);
             painter.drawRect(rect.adjusted(0, 0, -1, -1));
-            painter.setPen(Qt::black);
-            drawCentredText(painter, rect, block.node);
         }
+        painter.setPen(Qt::black);
+        const QRectF textRect = header.adjusted(3, 0, -3, 0);
+        painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
+                         metrics.elidedText(headerText(block.node, block.level == 0), Qt::ElideRight,
+                                            textRect.width()));
+    } else {
+        painter.fillRect(rect, colours.fill);
+        painter.setPen(colours.border);
+        painter.drawRect(rect.adjusted(0, 0, -1, -1));
+        painter.setPen(Qt::black);
+        drawCentredText(painter, rect, block.node);
     }
 }
 
@@ -194,5 +225,243 @@ void MapWidget::paintEvent(QPaintEvent*)
         m_pictureValid = true;
     }
     QPainter painter(this);
+    if (m_zooming) {
+        drawZoom(painter);
+        return;
+    }
     painter.drawPixmap(0, 0, m_picture);
+    drawHoverAndSelection(painter);
+}
+
+QRectF MapWidget::mapArea() const
+{
+    return QRectF(barWidth, 0, width() - barWidth, height());
+}
+
+int MapWidget::blockIndexOf(NodeIndex node)
+{
+    if (node == noNode)
+        return -1;
+    const MapLayout& current = layout();
+    for (std::size_t index = 0; index < current.blocks.size(); ++index) {
+        if (current.blocks[index].node == node)
+            return static_cast<int>(index);
+    }
+    return -1;
+}
+
+NodeIndex MapWidget::nodeAt(const QPointF& point)
+{
+    const int index = layout().blockAt(point);
+    return index < 0 ? noNode : layout().blocks[static_cast<std::size_t>(index)].node;
+}
+
+void MapWidget::drawHoverAndSelection(QPainter& painter)
+{
+    if (!m_scanner || !m_scanner->tree())
+        return;
+    QFont small = font();
+    small.setPointSizeF(m_settings.fontPointSize());
+    painter.setFont(small);
+    const MapLayout& current = layout();
+    // Hover: the block under the pointer lighter, and its folders above it a little less per level (5.3.1)
+    const int hoveredIndex = m_settings.mouseHover ? blockIndexOf(m_hovered) : -1;
+    if (hoveredIndex > 0) {
+        const MapBlock& block = current.blocks[static_cast<std::size_t>(hoveredIndex)];
+        drawBlock(painter, block, hoverLightness, block.kind == MapBlock::Kind::openFolder);
+        const int levels = m_settings.haloLevelCount();
+        int parent = block.parentBlock;
+        for (int step = 1; step <= levels && parent > 0; ++step) {
+            const MapBlock& folder = current.blocks[static_cast<std::size_t>(parent)];
+            drawBlock(painter, folder, hoverLightness * (1.0 - static_cast<double>(step) / (levels + 1)), true);
+            parent = folder.parentBlock;
+        }
+    }
+    // Selection: white, a dark frame and, with "Drop shadow", a shadow to the right and below (5.3.3)
+    const int selectedIndex = blockIndexOf(m_selected);
+    if (selectedIndex > 0) {
+        const MapBlock& block = current.blocks[static_cast<std::size_t>(selectedIndex)];
+        QRectF rect = block.rect;
+        if (block.kind == MapBlock::Kind::openFolder) {
+            rect.setHeight(layoutSettings().headerHeight);  // a folder: a white header and frame, its content unchanged
+            painter.setPen(selectionFrame);
+            painter.drawRect(block.rect.adjusted(0, 0, -1, -1));
+        } else if (m_settings.dropShadow) {
+            painter.fillRect(rect.translated(3, 3), QColor(0, 0, 0, 80));
+        }
+        painter.fillRect(rect, Qt::white);
+        painter.setPen(selectionFrame);
+        painter.drawRect(rect.adjusted(0, 0, -1, -1));
+        painter.setPen(Qt::black);
+        if (block.kind == MapBlock::Kind::openFolder) {
+            const QRectF textRect = rect.adjusted(3, 0, -3, 0);
+            painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
+                             QFontMetricsF(small).elidedText(headerText(block.node, false), Qt::ElideRight,
+                                                             textRect.width()));
+        } else {
+            drawCentredText(painter, rect, block.node);
+        }
+    }
+}
+
+void MapWidget::setSelected(NodeIndex node)
+{
+    m_selected = node;
+    update();
+}
+
+void MapWidget::setFocusNode(NodeIndex focus, bool animate)
+{
+    // A new focus ends an animation that is still running; a new zoom starts from what the map shows now
+    m_zooming = false;
+    m_zoomTimer.stop();
+    const int duration = m_settings.zoomMilliseconds();
+    const int index = blockIndexOf(focus);
+    if (animate && duration > 0 && index > 0) {
+        // The block of the new focus grows from where it is to the whole map
+        m_zoomStart = layout().blocks[static_cast<std::size_t>(index)].rect;
+        m_zoomFrom = m_picture;
+        m_zooming = true;
+        m_zoomClock.start();
+        m_zoomTimer.start(1000 / std::max(1, m_settings.framesPerSecond()));
+    }
+    m_focus = focus;
+    m_hovered = noNode;
+    refresh();
+}
+
+void MapWidget::drawZoom(QPainter& painter)
+{
+    const double duration = std::max(1, m_settings.zoomMilliseconds());
+    const double progress = std::min(1.0, m_zoomClock.elapsed() / duration);
+    const QRectF end = mapArea();
+    const QRectF now(m_zoomStart.left() + (end.left() - m_zoomStart.left()) * progress,
+                     m_zoomStart.top() + (end.top() - m_zoomStart.top()) * progress,
+                     m_zoomStart.width() + (end.width() - m_zoomStart.width()) * progress,
+                     m_zoomStart.height() + (end.height() - m_zoomStart.height()) * progress);
+    painter.drawPixmap(0, 0, m_zoomFrom);
+    if (m_settings.dynaZoom && m_scanner && m_scanner->tree()) {
+        // DynaZoom: the blocks are laid out again in the growing rectangle, so they re-arrange as it grows
+        QFont small = font();
+        small.setPointSizeF(m_settings.fontPointSize());
+        painter.setFont(small);
+        painter.setClipRect(now);
+        drawBlocks(painter, layoutMap(*m_scanner->tree(), m_focus, now, layoutSettings()));
+        painter.setClipping(false);
+    } else {
+        const qreal ratio = m_picture.devicePixelRatio();
+        const QRectF source(end.left() * ratio, end.top() * ratio, end.width() * ratio, end.height() * ratio);
+        painter.drawPixmap(now, m_picture, source);
+    }
+    if (progress >= 1.0) {
+        m_zooming = false;
+        m_zoomTimer.stop();
+        update();
+    }
+}
+
+QString MapWidget::toolTipText(NodeIndex node) const
+{
+    const FileTree& tree = *m_scanner->tree();
+    const Node& item = tree.node(node);
+    QStringList lines;
+    lines << tree.name(node);
+    if (item.isFolder()) {
+        lines << sizeText(item.size) + QStringLiteral(" [") + sizeText(item.diskSize) + QStringLiteral("]");
+        lines << QStringLiteral("Containing: %1 items").arg(item.itemCount);
+        lines << QStringLiteral("(Double click to zoom)");
+        return lines.join(QLatin1Char('\n'));
+    }
+    lines << sizeText(item.size);
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    const struct
+    {
+        const char* word;
+        quint32 time;
+    } moments[] = {{"Created", item.createTime}, {"Modified", item.modifyTime}, {"Accessed", item.accessTime}};
+    for (const auto& moment : moments) {
+        QString line = QLatin1String(moment.word) + QStringLiteral(": ");
+        if (m_settings.tooltipAge)
+            line += ageText(now - moment.time);
+        if (m_settings.tooltipDateAndTime) {
+            if (m_settings.tooltipAge)
+                line += QStringLiteral(" - ");
+            line += QLocale().toString(QDateTime::fromSecsSinceEpoch(moment.time), QLocale::ShortFormat);
+        }
+        if (m_settings.tooltipAge || m_settings.tooltipDateAndTime)
+            lines << line;
+    }
+    return lines.join(QLatin1Char('\n'));
+}
+
+bool MapWidget::event(QEvent* event)
+{
+    if (event->type() == QEvent::ToolTip) {
+        auto* help = static_cast<QHelpEvent*>(event);
+        const NodeIndex node = m_scanner && m_scanner->tree() ? nodeAt(help->pos()) : noNode;
+        if (node == noNode || node == m_focus) {
+            QToolTip::hideText();
+        } else {
+            // Without "Keep open on change" the tooltip closes when the pointer leaves the block; with it, the map
+            // changes the tooltip's text itself as the pointer moves (mouseMoveEvent)
+            const int index = blockIndexOf(node);
+            const QRect area = m_settings.tooltipKeepOpen || index < 0
+                                   ? QRect()
+                                   : layout().blocks[static_cast<std::size_t>(index)].rect.toRect();
+            QToolTip::showText(help->globalPos(), toolTipText(node), this, area);
+        }
+        return true;
+    }
+    return QWidget::event(event);
+}
+
+void MapWidget::mouseMoveEvent(QMouseEvent* event)
+{
+    if (!m_scanner || !m_scanner->tree() || m_zooming)
+        return;
+    const NodeIndex node = nodeAt(event->position());
+    if (node == m_hovered)
+        return;
+    m_hovered = node;
+    update();
+    // "Keep open on change": an open tooltip follows the pointer from block to block (5.3.2)
+    if (m_settings.tooltipKeepOpen && QToolTip::isVisible()) {
+        if (node == noNode || node == m_focus)
+            QToolTip::hideText();
+        else
+            QToolTip::showText(event->globalPosition().toPoint(), toolTipText(node), this);
+    }
+}
+
+void MapWidget::leaveEvent(QEvent* event)
+{
+    QWidget::leaveEvent(event);
+    m_hovered = noNode;
+    update();
+}
+
+void MapWidget::mousePressEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::BackButton) {
+        emit backRequested();
+        return;
+    }
+    if (event->button() == Qt::ForwardButton) {
+        emit forwardRequested();
+        return;
+    }
+    if (event->button() == Qt::LeftButton && m_scanner && m_scanner->tree()) {
+        const NodeIndex node = nodeAt(event->position());
+        setSelected(node == m_focus ? noNode : node);  // one block is selected at a time
+    }
+}
+
+void MapWidget::mouseDoubleClickEvent(QMouseEvent* event)
+{
+    if (event->button() != Qt::LeftButton || !m_scanner || !m_scanner->tree())
+        return;
+    const NodeIndex node = nodeAt(event->position());
+    // A folder zooms in; a file does nothing (5.3.4, 5.3.5)
+    if (node != noNode && node != m_focus && m_scanner->tree()->node(node).isFolder())
+        emit zoomRequested(node);
 }

@@ -15,9 +15,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.0.8
+// test_views.cpp 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: Navigation, selection, the detail level, the tooltip (chapters 6, 7, 5.3)
 // v0.0.8: Initial release: the views of SPECIFICATION.md 3.3, 5.1, 5.2 and chapter 12
 
 class TestViews : public QObject
@@ -29,6 +30,10 @@ private slots:
     void a_view_shows_its_scan_and_says_when_it_is_ready();
     void a_view_below_a_scanned_place_shares_its_master_scan();
     void closing_the_last_view_frees_the_master_scan();
+    void double_click_zooms_in_and_back_selects_the_folder_left();
+    void upper_level_and_home_go_up_and_are_disabled_at_the_top();
+    void the_detail_level_has_its_limits();
+    void the_tooltip_tells_about_a_folder();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -108,6 +113,110 @@ void TestViews::closing_the_last_view_frees_the_master_scan()
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QCOMPARE(views.masterScanCount(), std::size_t(0));
     QVERIFY(!window.closeViewAction->isEnabled());
+}
+
+namespace {
+NodeIndex childNamed(const FileTree& tree, NodeIndex folder, const QString& name)
+{
+    for (NodeIndex child : tree.children(folder)) {
+        if (tree.name(child) == name)
+            return child;
+    }
+    return noNode;
+}
+}
+
+void TestViews::double_click_zooms_in_and_back_selects_the_folder_left()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    AppSettings settings;
+    settings.zoomAnimationDuration = 0;
+    MainWindow window;
+    ViewManager views(&window, settings);
+    window.resize(800, 600);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex photos = childNamed(tree, tree.root(), QStringLiteral("photos"));
+    const MapLayout& layout = view->map()->layout();
+    QPointF header;
+    for (const MapBlock& block : layout.blocks) {
+        if (block.node == photos)
+            header = block.rect.topLeft() + QPointF(4, 4);
+    }
+    QTest::mouseDClick(view->map(), Qt::LeftButton, {}, header.toPoint());
+    QCOMPARE(view->map()->focus(), photos);
+    QCOMPARE(view->windowTitle(), place.filePath(QStringLiteral("photos")) + QStringLiteral(" - Ready"));
+    QVERIFY(window.backAction->isEnabled());
+    window.backAction->trigger();
+    QCOMPARE(view->map()->focus(), tree.root());
+    QCOMPARE(view->map()->selected(), photos);
+    QVERIFY(window.forwardAction->isEnabled());
+    window.forwardAction->trigger();
+    QCOMPARE(view->map()->focus(), photos);
+}
+
+void TestViews::upper_level_and_home_go_up_and_are_disabled_at_the_top()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    QVERIFY(!window.upperLevelAction->isEnabled());
+    QVERIFY(!window.homeAction->isEnabled());
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex photos = childNamed(tree, tree.root(), QStringLiteral("photos"));
+    view->zoomInto(childNamed(tree, photos, QStringLiteral("2024")));
+    QVERIFY(window.upperLevelAction->isEnabled());
+    window.upperLevelAction->trigger();
+    QCOMPARE(view->map()->focus(), photos);
+    window.homeAction->trigger();
+    QCOMPARE(view->map()->focus(), tree.root());
+    QVERIFY(!window.homeAction->isEnabled());
+}
+
+void TestViews::the_detail_level_has_its_limits()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    ViewWindow* view = views.openView(place.path());
+    QCOMPARE(view->detailLevel(), 3);  // "Initial detail level"
+    for (int press = 0; press < 20; ++press)
+        window.moreDetailAction->trigger();
+    QCOMPARE(view->detailLevel(), 15);
+    QVERIFY(!window.moreDetailAction->isEnabled());
+    for (int press = 0; press < 20; ++press)
+        window.lessDetailAction->trigger();
+    QCOMPARE(view->detailLevel(), 1);
+    QVERIFY(!window.lessDetailAction->isEnabled());
+}
+
+void TestViews::the_tooltip_tells_about_a_folder()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const QStringList lines = view->map()->toolTipText(childNamed(tree, tree.root(), QStringLiteral("photos")))
+                                  .split(QLatin1Char('\n'));
+    QCOMPARE(lines[0], QStringLiteral("photos"));
+    QVERIFY(lines[1].contains(QStringLiteral(" [")));
+    QCOMPARE(lines[2], QStringLiteral("Containing: 3 items"));
+    QCOMPARE(lines[3], QStringLiteral("(Double click to zoom)"));
+    const QStringList file = view->map()->toolTipText(childNamed(tree, tree.root(), QStringLiteral("notes.txt")))
+                                 .split(QLatin1Char('\n'));
+    QCOMPARE(file[0], QStringLiteral("notes.txt"));
+    QVERIFY(file[2].startsWith(QStringLiteral("Created: ")));
 }
 
 QTEST_MAIN(TestViews)

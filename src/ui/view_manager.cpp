@@ -14,9 +14,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.0.8
+// view_manager.cpp 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: Back, Forward, Upper level, Home, Less and More detail act on the active view
 // v0.0.8: Initial release
 
 ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
@@ -24,6 +25,17 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
 {
     connect(window, &MainWindow::scanRequested, this, [this](const QString& path) { openView(path); });
     connect(window->viewArea(), &QMdiArea::subWindowActivated, this, &ViewManager::updateActions);
+    // The toolbar and the keys act on the active view (SPECIFICATION.md chapter 17)
+    const std::pair<QAction*, void (ViewWindow::*)()> commands[] = {
+        {window->backAction, &ViewWindow::goBack},        {window->forwardAction, &ViewWindow::goForward},
+        {window->upperLevelAction, &ViewWindow::goUp},    {window->homeAction, &ViewWindow::goHome},
+        {window->lessDetailAction, &ViewWindow::lessDetail}, {window->moreDetailAction, &ViewWindow::moreDetail}};
+    for (const auto& [action, command] : commands) {
+        connect(action, &QAction::triggered, this, [this, command = command] {
+            if (ViewWindow* view = activeView())
+                (view->*command)();
+        });
+    }
 }
 
 ViewManager::~ViewManager()
@@ -95,6 +107,7 @@ ViewWindow* ViewManager::openView(const QString& path)
     frame->setAttribute(Qt::WA_DeleteOnClose);
     frame->setWindowIcon(QIcon(QStringLiteral(":/chrono-disk-map.svg")));
     connect(view, &QWidget::windowTitleChanged, m_window, &MainWindow::updateTitle);
+    connect(view, &ViewWindow::navigationChanged, this, &ViewManager::updateActions);
     connect(frame, &QMdiSubWindow::windowStateChanged, m_window, &MainWindow::updateTitle);
     connect(frame, &QObject::destroyed, this, [this, scanner] { viewClosed(scanner); });
     if (first) {
@@ -142,4 +155,11 @@ void ViewManager::updateActions()
     for (QAction* action : {m_window->closeViewAction, m_window->tileHorizontallyAction,
                             m_window->tileVerticallyAction, m_window->cascadeAction, m_window->minimizeAllAction})
         action->setEnabled(anyView);
+    const ViewWindow* view = activeView();
+    m_window->backAction->setEnabled(view && view->canGoBack());
+    m_window->forwardAction->setEnabled(view && view->canGoForward());
+    m_window->upperLevelAction->setEnabled(view && view->canGoUp());  // disabled at the top of the scan (2.2.2)
+    m_window->homeAction->setEnabled(view && view->canGoUp());
+    m_window->lessDetailAction->setEnabled(view && view->detailLevel() > 1);
+    m_window->moreDetailAction->setEnabled(view && view->detailLevel() < 15);
 }

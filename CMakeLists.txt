@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.8 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.9 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.8
+# CMakeLists.txt 0.0.9
 
 # --- Version history ----------------------------------------------------
+# v0.0.9: Ages as text for the tooltips
 # v0.0.8: The views and the map drawing
 # v0.0.7: The start dialog
 # v0.0.6: The user-interface library: the main window, the settings, our own icons
@@ -22,6 +23,8 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 # The core: everything without windows (the tree in memory, the scan, the layout), tested without a screen
 add_library(chrono_disk_map_core STATIC
+    src/core/age_text.cpp
+    src/core/age_text.h
     src/core/file_tree.cpp
     src/core/file_tree.h
     src/core/folder_reader.cpp

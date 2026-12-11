@@ -68,3 +68,12 @@ reuses a master scan that covers the place, and frees a scan with its last view;
 green bar, the focus header, the folders with their header strips, edges and darker background, closed folders and
 files with name and size, in the colours of `map_colours` (level contrast, border contrast), again at the frame rate
 while the scan runs. "Master status: Scanning..." while any scan runs. Test: `test_views`.
+
+## 0.0.9 (11 December 2026)
+
+Step 8, mouse and navigation: hover lightens the block under the pointer and its folders above it (the halo);
+tooltips for folders ("Containing: N items", "(Double click to zoom)") and files (ages and dates by the settings),
+kept open on change; a click selects (white, dark frame, drop shadow); a double-click on a folder zooms in with the
+animation (DynaZoom re-arranges the blocks while it grows); Back, Forward, Upper level, Home with the folder left
+selected; Less and More detail from 1 to 15; the toolbar buttons follow the active view; the mouse's side buttons go
+Back and Forward. Three review rounds. Tests: `test_age_text`, `test_views`.

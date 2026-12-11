@@ -14,7 +14,7 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | 5 | 0.0.6 | Main window: title, menu bar, toolbar with our own twelve SVG icons, view area, status bar, remembered size and place; the settings kept between runs, with their defaults (chapter 2) | Done |
 | 6 | 0.0.7 | Start dialog "Choose your Space": the partition grid, "/home", "A folder", the Path row, the last path remembered, the Snapshots tab (opening a snapshot comes in step 15) (chapter 3) | Done |
 | 7 | 0.0.8 | View window and map drawing: filter row, blocks with colours, borders, headers, level contrast, drop shadow and sizes; redrawn live during the scan; "full scan..." and "Ready"; a view reuses a master scan that covers its place (3.3, 5.1, 5.2) | Done |
-| 8 | 0.0.9 | Mouse and navigation: hover and halo, tooltips, selection, double-click zoom with its animation, Back, Forward, Upper level, Home, Less and More detail, their keys (5.3, chapters 6, 7, 17) | Not started |
+| 8 | 0.0.9 | Mouse and navigation: hover and halo, tooltips, selection, double-click zoom with its animation, Back, Forward, Upper level, Home, Less and More detail, their keys (5.3, chapters 6, 7, 17) | Done |
 | 9 | 0.0.10 | Colour styles (Flat Colors, File Classes) and the free and unaccessible space blocks (chapters 10, 11) | Not started |
 | 10 | 0.0.11 | Filter: the whole grammar, filtering in the background without freezing, a filter that cannot be read turns red, "Filtering..." (chapter 8) | Not started |
 | 11 | 0.0.12 | Colour tags and our own right-click menu, with Move to Trash after a confirmation (chapter 9, 6.5) | Not started |

@@ -2,12 +2,14 @@
 
 #include "core/file_tree.h"
 
+#include <QList>
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.0.8
+// view_window.h 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: Navigation: zoom in, Back, Forward, Upper level, Home; the detail level
 // v0.0.8: Initial release
 
 struct AppSettings;
@@ -32,10 +34,33 @@ public:
     // Shows the scan's state in the title and the filter row's status
     void updateState();
 
+    // Navigation (SPECIFICATION.md chapter 6) and the detail level (chapter 7)
+    void zoomInto(NodeIndex folder);
+    void goBack();
+    void goForward();
+    void goUp();
+    void goHome();
+    void lessDetail();
+    void moreDetail();
+    bool canGoBack() const { return !m_back.isEmpty(); }
+    bool canGoForward() const { return !m_forward.isEmpty(); }
+    bool canGoUp() const;
+    int detailLevel() const;
+
+signals:
+    // The focus, the history or the detail level changed
+    void navigationChanged();
+
+private:
+    // Focuses a folder; the folder that was left stays selected when it is in view
+    void showFocus(NodeIndex focus, bool animate, NodeIndex select);
+
 private:
     Scanner* m_scanner = nullptr;
     MapWidget* m_map = nullptr;
     QLineEdit* m_filter = nullptr;
     QPushButton* m_filterButton = nullptr;
     QLabel* m_status = nullptr;
+    QList<NodeIndex> m_back;
+    QList<NodeIndex> m_forward;
 };

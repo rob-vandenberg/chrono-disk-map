@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.0.8
+# tests/CMakeLists.txt 0.0.9
 
 # --- Version history ----------------------------------------------------
+# v0.0.9: The test of the ages as text
 # v0.0.8: The test of the views and the map
 # v0.0.7: The test of the start dialog
 # v0.0.6: The test of the main window, run without a screen
@@ -31,6 +32,7 @@ add_core_test(test_file_tree)
 add_core_test(test_mount_table)
 add_core_test(test_scanner)
 add_core_test(test_map_layout)
+add_core_test(test_age_text)
 
 # A test of the user interface, run without a screen
 function(add_ui_test name)

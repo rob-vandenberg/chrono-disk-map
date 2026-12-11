@@ -2,14 +2,16 @@
 
 #include "core/map_layout.h"
 
+#include <QElapsedTimer>
 #include <QPixmap>
 #include <QTimer>
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.0.8
+// map_widget.h 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
 // v0.0.8: Initial release
 
 struct AppSettings;
@@ -26,6 +28,12 @@ public:
 
     void setScan(Scanner* scanner, NodeIndex focus);
     NodeIndex focus() const { return m_focus; }
+    // Changes the focus; with animate, the block of the new focus grows to fill the map (SPECIFICATION.md 5.3.4)
+    void setFocusNode(NodeIndex focus, bool animate);
+    NodeIndex selected() const { return m_selected; }
+    void setSelected(NodeIndex node);
+    NodeIndex hovered() const { return m_hovered; }
+    QString toolTipText(NodeIndex node) const;
     int detailLevel() const { return m_detailLevel; }
     void setDetailLevel(int level);
     const MapLayout& layout();
@@ -34,13 +42,31 @@ public:
 
     static constexpr int barWidth = 6;
 
+signals:
+    void zoomRequested(NodeIndex folder);
+    void backRequested();
+    void forwardRequested();
+
 protected:
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    bool event(QEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseDoubleClickEvent(QMouseEvent* event) override;
+    void leaveEvent(QEvent* event) override;
 
 private:
     void checkForChanges();
     void renderMap();
+    void drawBlocks(QPainter& painter, const MapLayout& layout) const;
+    // Draws one block; lighten (0 to 1) mixes its colours with white; headerOnly draws only an open folder's header
+    void drawBlock(QPainter& painter, const MapBlock& block, double lighten, bool headerOnly) const;
+    void drawHoverAndSelection(QPainter& painter);
+    void drawZoom(QPainter& painter);
+    int blockIndexOf(NodeIndex node);
+    NodeIndex nodeAt(const QPointF& point);
+    QRectF mapArea() const;
     LayoutSettings layoutSettings() const;
     QColor baseColour(NodeIndex node) const;
     QString headerText(NodeIndex node, bool focus) const;
@@ -56,4 +82,12 @@ private:
     bool m_pictureValid = false;
     quint64 m_drawnRevision = 0;
     QTimer m_frameTimer;
+    NodeIndex m_hovered = noNode;
+    NodeIndex m_selected = noNode;
+    // The zoom animation: the old picture, and the block of the new focus in it
+    bool m_zooming = false;
+    QPixmap m_zoomFrom;
+    QRectF m_zoomStart;
+    QElapsedTimer m_zoomClock;
+    QTimer m_zoomTimer;
 };

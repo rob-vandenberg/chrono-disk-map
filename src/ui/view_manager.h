@@ -7,9 +7,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.0.8
+// view_manager.h 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: The navigation actions
 // v0.0.8: Initial release
 
 struct AppSettings;
