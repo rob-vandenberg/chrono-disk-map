@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.2.17
+// view_window.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot's title and status say "Snapshot"; it offers no Rename or Move to Trash
 // v0.2.17: Changes on the disk: the filter follows, the changed elements flash; "full scan..." only for a scan
 // v0.1.16: The full right-click menu: Open with, terminal, the actions of installed programs, Compress, Extract,
 //          Send to device, Copy, Cut, Rename, Properties
@@ -433,7 +434,8 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     menu.addAction(QStringLiteral("Copy path"), this, [path] { QApplication::clipboard()->setText(path); });
     QAction* rename = menu.addAction(QIcon::fromTheme(QStringLiteral("edit-rename")), QStringLiteral("Rename..."),
                                      this, [this, node] { renameElement(node); });
-    rename->setEnabled(node != tree.root());  // the place of the scan itself keeps its name
+    // The place of the scan itself keeps its name; a snapshot is a picture of the past and never changes today's files
+    rename->setEnabled(node != tree.root() && !m_scanner->isSnapshot());
     if (folder) {
         menu.addSeparator();
         QAction* zoom = menu.addAction(QStringLiteral("Zoom in"), this, [this, node] { zoomInto(node); });
@@ -442,7 +444,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     menu.addSeparator();
     QAction* trash = menu.addAction(QIcon::fromTheme(QStringLiteral("user-trash")), QStringLiteral("Move to Trash"),
                                     this, [this, node] { moveToTrash(node); });
-    trash->setEnabled(node != tree.root());  // the place of the scan itself stays
+    trash->setEnabled(node != tree.root() && !m_scanner->isSnapshot());  // the place of the scan itself stays
     menu.addSeparator();
     const char* colours[] = {"Red", "Yellow", "Green", "Blue"};
     const int current = tree.node(node).tag();
@@ -609,6 +611,8 @@ QString ViewWindow::statusText() const
 {
     if (m_filterRun.isFiltering())
         return QStringLiteral("filtering %1%").arg(static_cast<int>(m_filterRun.progress() * 100));
+    if (m_scanner->isSnapshot())
+        return QStringLiteral("Snapshot");  // "<path> - Snapshot" (13.2)
     return m_scanner->isScanning() ? QStringLiteral("full scan...") : QStringLiteral("Ready");
 }
 

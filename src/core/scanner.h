@@ -18,9 +18,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// scanner.h 0.2.17
+// scanner.h 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot instead of a scan
 // v0.2.17: File system changes detection: watching the scanned folders, bringing changed folders up to date
 // v0.1.16: Renaming an element on the disk and in the tree
 // v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
@@ -44,6 +45,10 @@ public:
 
     // Starts a scan of a folder. Returns false, with the reason, when the place cannot be scanned.
     bool start(const QByteArray& path, QString* error = nullptr);
+    // Opens a snapshot instead of scanning (13.2): it behaves like a finished scan, without change detection.
+    // Returns false, with the reason, when the file is no snapshot or is damaged.
+    bool loadSnapshot(const QString& file, QString* error = nullptr);
+    bool isSnapshot() const { return m_snapshot; }
     // Reads one folder of the tree again, with everything below it.
     void rescan(NodeIndex folder);
     // Takes an element out of the tree, with everything below it, after it went to the Trash; a running scan
@@ -153,6 +158,7 @@ private:
     // File system changes detection
     ChangeWatcher m_watcher;
     bool m_detectChanges = true;
+    bool m_snapshot = false;
     bool m_changesOnly = false;                     // what is being read was brought by changes, not by a scan
     QTimer m_watchTimer;                            // adds the watches a little at a time
     std::vector<std::pair<NodeIndex, QByteArray>> m_watchWalk;  // folders still to visit, with their paths

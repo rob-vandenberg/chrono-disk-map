@@ -113,7 +113,7 @@ void TestExport::the_commands_format_and_decide()
 void TestExport::grouped_by_folder_writes_the_example_of_the_specification()
 {
     const FileTree tree = makeTree();
-    const ExportConfiguration grouped = builtInExportConfigurations()[1];
+    const ExportConfiguration grouped = builtInExportConfigurations()[2];
     QCOMPARE(grouped.name, QStringLiteral("Grouped by folder"));
     QCOMPARE(exportOf(tree, grouped), QStringLiteral("\n/home/user [6.8MB]\n"
                                                      "  [   5.8MB] video.mp4\n"
@@ -127,13 +127,15 @@ void TestExport::the_built_in_configurations_write_what_they_promise()
 {
     const FileTree tree = makeTree();
     const std::vector<ExportConfiguration> all = builtInExportConfigurations();
-    QCOMPARE(all.size(), std::size_t(4));
-    QCOMPARE(exportOf(tree, all[0]), QStringLiteral("\n/home/user/docs [3KB]\n"));
-    QCOMPARE(exportOf(tree, all[2]), QStringLiteral("/home/user/video.mp4\n/home/user/notes.pdf\n"
+    QCOMPARE(all.size(), std::size_t(5));
+    QCOMPARE(exportOf(tree, all[1]), QStringLiteral("\n/home/user/docs [3KB]\n"));
+    QCOMPARE(exportOf(tree, all[3]), QStringLiteral("/home/user/video.mp4\n/home/user/notes.pdf\n"
                                                     "/home/user/docs/a.txt\n/home/user/docs/b.txt\n"));
-    QCOMPARE(exportOf(tree, all[3]), QStringLiteral("Total size: 6.8MB\nFolders   : 1\nFiles     : 4\n"));
+    QCOMPARE(exportOf(tree, all[4]), QStringLiteral("Total size: 6.8MB\nFolders   : 1\nFiles     : 4\n"));
     for (const ExportConfiguration& configuration : all)
         QVERIFY(configuration.builtIn);
+    QCOMPARE(all[0].name, QStringLiteral("Chrono Disk Map snapshot"));
+    QVERIFY(all[0].binary);
 }
 
 void TestExport::a_filter_leaves_out_what_does_not_match()
@@ -145,16 +147,16 @@ void TestExport::a_filter_leaves_out_what_does_not_match()
     run.start(tree, filter, 1700000000);
     while (run.hasWork())
         run.work(1000);
-    QCOMPARE(exportOf(tree, builtInExportConfigurations()[2], &run),
-             QStringLiteral("/home/user/docs/a.txt\n/home/user/docs/b.txt\n"));
     QCOMPARE(exportOf(tree, builtInExportConfigurations()[3], &run),
+             QStringLiteral("/home/user/docs/a.txt\n/home/user/docs/b.txt\n"));
+    QCOMPARE(exportOf(tree, builtInExportConfigurations()[4], &run),
              QStringLiteral("Total size: 3KB\nFolders   : 1\nFiles     : 2\n"));
 }
 
 void TestExport::a_preview_stops_at_its_length()
 {
     const FileTree tree = makeTree();
-    ExportGenerator generator(tree, tree.root(), nullptr, builtInExportConfigurations()[2], 0);
+    ExportGenerator generator(tree, tree.root(), nullptr, builtInExportConfigurations()[3], 0);
     QString out;
     QVERIFY(generator.write(out, 1000, 10));
     QVERIFY(generator.isPartial());

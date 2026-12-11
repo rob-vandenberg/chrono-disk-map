@@ -12,14 +12,23 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// export_template.cpp 0.2.18
+// export_template.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: The snapshot among the configurations
 // v0.2.18: Initial release
 
 std::vector<ExportConfiguration> builtInExportConfigurations()
 {
     std::vector<ExportConfiguration> list;
+    ExportConfiguration snapshot;
+    snapshot.name = QStringLiteral("Chrono Disk Map snapshot");
+    snapshot.fileName = QStringLiteral("Snapshot");
+    snapshot.fileExtension = QStringLiteral("Chrono Disk Map snapshot (*.cdmsnap)|*.cdmsnap");
+    snapshot.builtIn = true;
+    snapshot.binary = true;
+    list.push_back(snapshot);
+
     ExportConfiguration first;
     first.name = QStringLiteral("First level folders");
     first.fileName = QStringLiteral("First level");

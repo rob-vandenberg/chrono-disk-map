@@ -3,6 +3,9 @@
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
 #include "ui/log_console.h"
+#include "ui/start_dialog.h"
+#include "core/mount_table.h"
+#include "core/snapshot.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
 #include "ui/properties_dialog.h"
@@ -28,9 +31,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.2.17
+// test_views.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot opens as a view
 // v0.2.17: The log console, changes on the disk in a view
 // v0.1.16: The full right-click menu, Rename, Copy and Cut, Properties (6.5)
 // v0.1.15: The Windows menu's list, the two tilings, a new master scan, the scan of a view (chapter 12, 4.9)
@@ -67,6 +71,8 @@ private slots:
     void the_log_console_keeps_lines_and_opens_on_an_event();
     void a_change_on_the_disk_shows_in_the_view_and_the_log();
     void a_filter_follows_changes_without_starting_over();
+    void a_snapshot_opens_as_a_view_of_its_own();
+    void a_file_that_is_no_snapshot_keeps_the_start_dialog_open();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -772,6 +778,85 @@ void TestViews::a_filter_follows_changes_without_starting_over()
     QVERIFY(QFile::remove(place.filePath(QStringLiteral("photos/2024/b.jpg"))));
     QTRY_COMPARE_WITH_TIMEOUT(run.shownItemCount(photos), 2, 5000);
     QVERIFY(!view->isFiltering());
+}
+
+void TestViews::a_snapshot_opens_as_a_view_of_its_own()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.show();
+    ViewWindow* scanned = views.openView(place.path());
+    waitUntilReady(scanned);
+    const FileTree& tree = *scanned->scanner()->tree();
+    scanned->scanner()->setTag(nodeNamed(tree, QStringLiteral("notes.txt")), 3);
+    QTemporaryDir store;
+    const QString file = store.filePath(QStringLiteral("place.cdmsnap"));
+    QVERIFY(writeSnapshot(file, tree, tree.root(), nullptr));
+    ViewWindow* snapshot = views.openSnapshot(file);
+    QVERIFY(snapshot);
+    QVERIFY(snapshot->scanner() != scanned->scanner());  // its own master scan, never the disk's
+    QCOMPARE(snapshot->windowTitle(), place.path() + QStringLiteral(" - Snapshot"));
+    const FileTree& read = *snapshot->scanner()->tree();
+    QCOMPARE(read.node(read.root()).diskSize, tree.node(tree.root()).diskSize);
+    QCOMPARE(read.node(nodeNamed(read, QStringLiteral("notes.txt"))).tag(), 3);
+    // Not scanned again, not watched
+    QVERIFY(!window.masterScanAction->isEnabled());
+    QVERIFY(!window.scanViewAction->isEnabled());
+    QVERIFY(!snapshot->scanner()->isWatched(read.root()));
+    QVERIFY(!window.freeSpaceAction->isEnabled());
+    // A picture of the past never renames or trashes today's files
+    QMenu menu;
+    snapshot->fillMenu(menu, nodeNamed(read, QStringLiteral("notes.txt")));
+    for (QAction* action : menu.actions())
+        if (action->text() == QStringLiteral("Rename...") || action->text() == QStringLiteral("Move to Trash"))
+            QVERIFY(!action->isEnabled());
+    // A new view of the place scans the disk, never the snapshot
+    QCOMPARE(views.openView(place.filePath(QStringLiteral("photos")))->scanner(), scanned->scanner());
+}
+
+void TestViews::a_file_that_is_no_snapshot_keeps_the_start_dialog_open()
+{
+    QTemporaryDir store;
+    QFile notes(store.filePath(QStringLiteral("notes.cdmsnap")));
+    QVERIFY(notes.open(QIODevice::WriteOnly));
+    notes.write("not a snapshot");
+    notes.close();
+    StartDialog dialog(MountTable{});
+    dialog.show();
+    QSignalSpy requested(&dialog, &StartDialog::snapshotRequested);
+    dialog.snapshotField()->setText(notes.fileName());
+    answerNextQuestion(QMessageBox::Ok);
+    dialog.startSnapshot();
+    QVERIFY(requested.isEmpty());
+    QVERIFY(dialog.isVisible());
+    // A snapshot cut short passes the first look, is refused when opened, and the dialog stays open
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    QObject::connect(&dialog, &StartDialog::snapshotRequested, &window, &MainWindow::snapshotRequested);
+    QTemporaryDir place;
+    makePlace(place);
+    ViewWindow* scanned = views.openView(place.path());
+    waitUntilReady(scanned);
+    const FileTree& tree = *scanned->scanner()->tree();
+    const QString whole = store.filePath(QStringLiteral("whole.cdmsnap"));
+    QVERIFY(writeSnapshot(whole, tree, tree.root(), nullptr));
+    QFile in(whole);
+    QVERIFY(in.open(QIODevice::ReadOnly));
+    QFile cut(store.filePath(QStringLiteral("cut.cdmsnap")));
+    QVERIFY(cut.open(QIODevice::WriteOnly));
+    cut.write(in.readAll().chopped(10));
+    cut.close();
+    dialog.snapshotField()->setText(cut.fileName());
+    answerNextQuestion(QMessageBox::Ok);
+    dialog.startSnapshot();
+    QCOMPARE(requested.count(), 1);
+    QVERIFY(dialog.isVisible());
+    // A good one opens and closes the dialog
+    dialog.snapshotField()->setText(whole);
+    dialog.startSnapshot();
+    QVERIFY(!dialog.isVisible());
 }
 
 QTEST_MAIN(TestViews)

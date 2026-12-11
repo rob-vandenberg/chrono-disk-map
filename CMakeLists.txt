@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.2.18 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.2.19 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.2.18
+# CMakeLists.txt 0.2.19
 
 # --- Version history ----------------------------------------------------
+# v0.2.19: Snapshots
 # v0.2.18: The export
 # v0.2.17: Changes on the disk, the log console
 # v0.1.16: The full right-click menu
@@ -67,6 +68,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/service_menus.cpp
     src/core/service_menus.h
     src/core/size_text.cpp
+    src/core/snapshot.cpp
+    src/core/snapshot.h
     src/core/size_text.h
 )
 target_include_directories(chrono_disk_map_core PUBLIC src)

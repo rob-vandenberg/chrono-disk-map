@@ -142,7 +142,7 @@ void TestExportWindow::a_configuration_travels_as_a_file()
     QVERIFY(window.importConfiguration(path));
     ExportConfiguration imported = window.currentConfiguration();
     QCOMPARE(imported.name, QStringLiteral("Grouped by folder (2)"));
-    ExportConfiguration original = builtInExportConfigurations()[1];
+    ExportConfiguration original = builtInExportConfigurations()[2];
     QCOMPARE(imported.detail, original.detail);
     QCOMPARE(imported.blockSorting, original.blockSorting);
     QVERIFY(imported.descending);

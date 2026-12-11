@@ -160,3 +160,11 @@ shows it, written a little at a time. The window "Chrono Disk Map - Export curre
 configuration list, the four edit tabs, the preview that follows every edit, and the insert menu of the template
 editors. The four text configurations; store, delete, import and export of configurations (`.cdmexport`, XML). Tests:
 `test_export`, `test_export_window`.
+
+## 0.2.19 (11 December 2026)
+
+Step 15: snapshots (13.2): `.cdmsnap`, our own binary format with a version number, holds the master scan below the
+focus (names, sizes, dates, attributes, tags); written by the export's "Chrono Disk Map snapshot" configuration;
+opened from the start dialog (chosen, typed or dropped) or by a drop on the main window, as a view "<path> -
+Snapshot" that is never scanned again or watched. A damaged or foreign file is refused with a message and the start
+dialog stays open. Tests: `test_snapshot`, `test_views`, `test_export`.

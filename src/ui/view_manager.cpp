@@ -10,6 +10,7 @@
 #include "ui/view_window.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QMdiArea>
@@ -18,9 +19,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.2.18
+// view_manager.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: Opening a snapshot; the scan actions are off on a snapshot
 // v0.2.18: File > Export to file opens the export window on the active view's focus
 // v0.2.17: Change detection as set; scan warnings and notices to the log console; attention after a hidden scan
 // v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
@@ -35,6 +37,11 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
     : m_window(window), m_settings(settings)
 {
     connect(window, &MainWindow::scanRequested, this, [this](const QString& path) { openView(path); });
+    connect(window, &MainWindow::snapshotRequested, this, [this](const QString& file, bool* opened) {
+        const bool done = openSnapshot(file) != nullptr;
+        if (opened)
+            *opened = done;
+    });
     connect(window->viewArea(), &QMdiArea::subWindowActivated, this, &ViewManager::updateActions);
     m_statusTimer.setInterval(250);
     connect(&m_statusTimer, &QTimer::timeout, this, &ViewManager::updateMasterStatus);
@@ -100,6 +107,8 @@ ViewWindow* ViewManager::openView(const QString& path)
     Scanner* scanner = nullptr;
     NodeIndex focus = noNode;
     for (MasterScan& scan : m_scans) {
+        if (scan.scanner->isSnapshot())
+            continue;  // a snapshot is no scan of the disk as it is now
         focus = findFocus(*scan.scanner, place);
         if (focus != noNode) {
             scanner = scan.scanner.get();
@@ -134,7 +143,29 @@ ViewWindow* ViewManager::openView(const QString& path)
         });
         m_scans.push_back({std::move(created), 1});
     }
+    return addView(scanner, focus);
+}
 
+ViewWindow* ViewManager::openSnapshot(const QString& file)
+{
+    auto created = std::make_unique<Scanner>(MountTable{});
+    QString error;
+    // A snapshot of a whole disk takes a moment to read: the busy cursor says so
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const bool loaded = created->loadSnapshot(file, &error);
+    QApplication::restoreOverrideCursor();
+    if (!loaded) {
+        QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
+                             QStringLiteral("Cannot open the snapshot \"%1\".\n%2").arg(file, error));
+        return nullptr;
+    }
+    Scanner* scanner = created.get();
+    m_scans.push_back({std::move(created), 1});
+    return addView(scanner, scanner->tree()->root());
+}
+
+ViewWindow* ViewManager::addView(Scanner* scanner, NodeIndex focus)
+{
     auto* view = new ViewWindow(m_settings, scanner, focus);
     QMdiArea* area = m_window->viewArea();
     const bool first = area->subWindowList().isEmpty();
@@ -282,6 +313,12 @@ void ViewManager::updateActions()
                             m_window->masterScanAction, m_window->scanViewAction})
         action->setEnabled(anyView);
     const ViewWindow* view = activeView();
+    // A snapshot is never scanned again, and has no free space of today to show (13.2)
+    const bool snapshot = view && view->scanner()->isSnapshot();
+    if (snapshot) {
+        m_window->masterScanAction->setEnabled(false);
+        m_window->scanViewAction->setEnabled(false);
+    }
     m_window->backAction->setEnabled(view && view->canGoBack());
     m_window->forwardAction->setEnabled(view && view->canGoForward());
     m_window->upperLevelAction->setEnabled(view && view->canGoUp());  // disabled at the top of the scan (2.2.2)
@@ -293,8 +330,8 @@ void ViewManager::updateActions()
     m_window->moreDetailAction->setEnabled(view && view->detailLevel() < 15);
     // The toggles show the active view's own state, drawn pressed in when on (2.2.3)
     m_window->fileClassesAction->setEnabled(view);
-    m_window->freeSpaceAction->setEnabled(view);
-    m_window->unknownSpaceAction->setEnabled(view);
+    m_window->freeSpaceAction->setEnabled(view && !snapshot);
+    m_window->unknownSpaceAction->setEnabled(view && !snapshot);
     m_window->fileClassesAction->setChecked(view && view->map()->fileClassesStyle());
     m_window->freeSpaceAction->setChecked(view && view->map()->showFreeSpace());
     m_window->unknownSpaceAction->setChecked(view && view->map()->showUnknownSpace());

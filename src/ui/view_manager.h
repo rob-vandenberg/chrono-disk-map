@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.1.15
+// view_manager.h 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: Opening a snapshot
 // v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
 // v0.1.13: The views, for "Filtering..."
 // v0.0.12: The scans' combined progress in the master status
@@ -37,6 +38,8 @@ public:
 
     // Opens a view on a folder; returns nullptr (after telling the user why) when it cannot be scanned
     ViewWindow* openView(const QString& path);
+    // Opens a view on a snapshot (13.2); returns nullptr (after telling the user why) when it cannot be read
+    ViewWindow* openSnapshot(const QString& file);
     ViewWindow* activeView() const;
     std::size_t masterScanCount() const { return m_scans.size(); }
 
@@ -48,6 +51,7 @@ private:
     };
 
     NodeIndex findFocus(const Scanner& scanner, const QByteArray& path) const;
+    ViewWindow* addView(Scanner* scanner, NodeIndex focus);
     void viewClosed(Scanner* scanner);
     void newMasterScan();
     void scanActiveView();

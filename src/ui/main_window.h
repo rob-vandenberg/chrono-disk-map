@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.2.17
+// main_window.h 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
 // v0.2.17: The log console; asking for attention after a hidden scan
 // v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
 // v0.1.14: The keys of the colour tags
@@ -43,6 +44,7 @@ public:
 
 signals:
     void scanRequested(const QString& path);
+    void snapshotRequested(const QString& file, bool* opened);
 
 public:
 
@@ -83,6 +85,8 @@ public:
 
 protected:
     void closeEvent(QCloseEvent* event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
     void moveEvent(QMoveEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;

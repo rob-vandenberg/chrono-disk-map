@@ -2,8 +2,10 @@
 
 #include "core/export_configurations.h"
 #include "core/filter_run.h"
+#include "core/snapshot.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
@@ -27,9 +29,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 0.2.18
+// export_window.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: The snapshot is written as a binary file
 // v0.2.18: Initial release
 
 namespace {
@@ -368,6 +371,18 @@ void ExportWindow::previewSome()
 
 bool ExportWindow::exportToFile(const QString& path)
 {
+    if (currentConfiguration().binary) {
+        // The snapshot: the master scan below the focus (13.2)
+        QString error;
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        const bool written = writeSnapshot(path, m_tree, m_focus, &error);
+        QApplication::restoreOverrideCursor();
+        if (written)
+            return true;
+        QMessageBox::warning(this, QStringLiteral("Export to file"),
+                             QStringLiteral("\"%1\" could not be written.\n%2").arg(path, error));
+        return false;
+    }
     // The whole export, a part at a time, so the window shows how far it is and can be cancelled
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) {

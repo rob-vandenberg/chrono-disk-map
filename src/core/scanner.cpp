@@ -2,6 +2,7 @@
 
 #include "core/folder_reader.h"
 #include "core/partition_space.h"
+#include "core/snapshot.h"
 
 #include <QElapsedTimer>
 #include <QHash>
@@ -14,9 +15,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.2.17
+// scanner.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot instead of a scan
 // v0.2.17: File system changes detection: watching the scanned folders, bringing changed folders up to date
 // v0.1.16: Renaming an element on the disk and in the tree
 // v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
@@ -89,8 +91,38 @@ bool Scanner::start(const QByteArray& path, QString* error)
     m_changeTimer.stop();
     m_changedFolders.clear();
     m_changesOnly = false;
+    m_snapshot = false;
     startWorkers();
     enqueue(m_tree->root(), path);
+    if (replacing)
+        emit treeReplaced();
+    return true;
+}
+
+bool Scanner::loadSnapshot(const QString& file, QString* error)
+{
+    std::unique_ptr<FileTree> tree = readSnapshot(file, error);
+    if (!tree)
+        return false;
+    stop();
+    const bool replacing = m_tree != nullptr;
+    if (replacing)
+        emit aboutToReplaceTree();
+    m_watcher.forgetAll();
+    m_watchTimer.stop();
+    m_watchWalk.clear();
+    m_changeTimer.stop();
+    m_changedFolders.clear();
+    m_detectChanges = false;
+    m_snapshot = true;
+    m_changesOnly = false;
+    m_tree = std::move(tree);
+    m_startPlace = m_tree->nameBytes(m_tree->root());
+    m_expectedSize = 0;
+    m_warnings.clear();
+    m_hardLinks.clear();
+    m_generations.clear();
+    m_enteredDevices.clear();
     if (replacing)
         emit treeReplaced();
     return true;
@@ -156,8 +188,9 @@ double Scanner::progress() const
 
 void Scanner::rescan(NodeIndex folder)
 {
-    // A folder the scan never enters (a virtual or network file system, a partition counted elsewhere) stays empty
-    if (!m_tree || !m_tree->node(folder).isFolder() || m_tree->node(folder).flags & NodeFlag::notEntered)
+    // A folder the scan never enters (a virtual or network file system, a partition counted elsewhere) stays empty;
+    // a snapshot is never read again from the disk
+    if (m_snapshot || !m_tree || !m_tree->node(folder).isFolder() || m_tree->node(folder).flags & NodeFlag::notEntered)
         return;
     if (m_workers.empty())
         startWorkers();
@@ -440,6 +473,8 @@ void Scanner::appendListing(FolderListing& listing)
 
 void Scanner::setChangesDetection(bool on)
 {
+    if (m_snapshot)
+        return;  // a snapshot has no disk to watch
     if (on == m_detectChanges)
         return;
     m_detectChanges = on;

@@ -7,9 +7,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// export_template.h 0.2.18
+// export_template.h 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: The snapshot among the configurations
 // v0.2.18: Initial release
 
 class FilterRun;
@@ -35,7 +36,7 @@ struct ExportConfiguration
     bool operator==(const ExportConfiguration&) const = default;
 };
 
-// The configurations the program comes with (13.1.9), the text ones
+// The configurations the program comes with (13.1.9): the snapshot, then the text ones
 std::vector<ExportConfiguration> builtInExportConfigurations();
 
 struct TemplatePart;

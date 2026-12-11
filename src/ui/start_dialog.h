@@ -3,9 +3,10 @@
 #include <QDialog>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.h 0.0.7
+// start_dialog.h 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: Opening a snapshot: chosen, typed or dropped
 // v0.0.7: Initial release
 
 class MountTable;
@@ -27,10 +28,14 @@ public:
     QLineEdit* pathField() const { return m_path; }
     // Checks the path in the Path field and asks for its scan; a path that cannot be scanned shows why
     void startPath();
+    QLineEdit* snapshotField() const { return m_snapshotFile; }
+    // Checks the snapshot file in the File field and asks for it to be opened; a file that is no snapshot shows why
+    void startSnapshot();
 
 signals:
     void scanRequested(const QString& path);
-    void snapshotRequested(const QString& file);
+    // The receiver opens the snapshot and sets opened (when given) to whether it could; the dialog stays open if not
+    void snapshotRequested(const QString& file, bool* opened);
 
 private:
     QWidget* createPlacesTab(const MountTable& mounts);
@@ -39,12 +44,13 @@ private:
     void startPlace(QListWidgetItem* item);
     void pickFolder(bool scanAtOnce);
     void pickSnapshot();
-    void startSnapshot();
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     QTabWidget* m_tabs = nullptr;
     QListWidget* m_places = nullptr;
     QLineEdit* m_path = nullptr;
     QLineEdit* m_snapshotFile = nullptr;
+    QWidget* m_dropArea = nullptr;
 };
 
 // Why a path cannot be scanned, or an empty text when it can.

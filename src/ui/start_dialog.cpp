@@ -1,8 +1,11 @@
 #include "ui/start_dialog.h"
 
 #include "core/mount_table.h"
+#include "core/snapshot.h"
 
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -11,16 +14,19 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPushButton>
 #include <QSettings>
 #include <QSizeGrip>
 #include <QTabWidget>
+#include <QUrl>
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 0.0.7
+// start_dialog.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: Opening a snapshot: chosen, typed or dropped; a file that is no snapshot is refused
 // v0.0.7: Initial release
 
 namespace {
@@ -137,6 +143,9 @@ QWidget* StartDialog::createSnapshotsTab()
     white.setColor(QPalette::Window, Qt::white);
     area->setPalette(white);
     area->setFrameShape(QFrame::StyledPanel);
+    area->setAcceptDrops(true);
+    area->installEventFilter(this);
+    m_dropArea = area;
     auto* fileButton = new QPushButton(QStringLiteral("File:"), page);
     m_snapshotFile = new QLineEdit(page);
     auto* start = new QPushButton(QStringLiteral("Start"), page);
@@ -206,6 +215,45 @@ void StartDialog::pickSnapshot()
 
 void StartDialog::startSnapshot()
 {
-    // Opening a snapshot comes with step 15 of ROADMAP.md
-    emit snapshotRequested(m_snapshotFile->text());
+    // A file that is no snapshot shows why, and the dialog stays open (3.2.2)
+    const QString file = m_snapshotFile->text().trimmed();
+    QString error;
+    if (file.isEmpty())
+        error = QStringLiteral("Please choose a snapshot file.");
+    else if (!QFileInfo(file).isFile())
+        error = QStringLiteral("The file does not exist.");
+    else
+        looksLikeSnapshot(file, &error);
+    if (!error.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("Choose your Space"),
+                             QStringLiteral("\"%1\" cannot be opened.\n%2").arg(file, error));
+        return;
+    }
+    // Only a snapshot that really opened closes the dialog: a damaged one is refused with the dialog still open
+    bool opened = false;
+    emit snapshotRequested(file, &opened);
+    if (opened)
+        accept();
+}
+
+bool StartDialog::eventFilter(QObject* watched, QEvent* event)
+{
+    // A snapshot dropped on the white area is opened (3.2.1)
+    if (watched == m_dropArea && event->type() == QEvent::DragEnter) {
+        auto* drag = static_cast<QDragEnterEvent*>(event);
+        if (!drag->mimeData()->urls().isEmpty() && drag->mimeData()->urls().first().isLocalFile())
+            drag->acceptProposedAction();
+        return true;
+    }
+    if (watched == m_dropArea && event->type() == QEvent::Drop) {
+        auto* drop = static_cast<QDropEvent*>(event);
+        const QList<QUrl> urls = drop->mimeData()->urls();
+        if (!urls.isEmpty() && urls.first().isLocalFile()) {
+            drop->acceptProposedAction();
+            m_snapshotFile->setText(urls.first().toLocalFile());
+            startSnapshot();
+        }
+        return true;
+    }
+    return QDialog::eventFilter(watched, event);
 }

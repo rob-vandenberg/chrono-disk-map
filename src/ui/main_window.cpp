@@ -1,6 +1,7 @@
 #include "ui/main_window.h"
 
 #include "core/mount_table.h"
+#include "core/snapshot.h"
 #include "ui/log_console.h"
 #include "ui/start_dialog.h"
 #include "ui/status_progress.h"
@@ -8,20 +9,26 @@
 #include <QAction>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QIcon>
 #include <QLabel>
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QMenuBar>
+#include <QMessageBox>
+#include <QMimeData>
 #include <QSettings>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QUrl>
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.2.17
+// main_window.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
 // v0.2.17: The log console; asking for attention after a hidden scan
 // v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
 // v0.1.14: The keys of the colour tags
@@ -49,6 +56,7 @@ QAction* makeAction(QObject* owner, const QString& text, const QString& icon = Q
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
 {
+    setAcceptDrops(true);
     m_viewArea = new QMdiArea(this);
     m_viewArea->setBackground(palette().window());  // plain window grey with no view open (2.3)
     setCentralWidget(m_viewArea);
@@ -218,6 +226,7 @@ void MainWindow::showStartDialog()
         m_startDialog = new StartDialog(MountTable::readSystem(), this);
         m_startDialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(m_startDialog, &StartDialog::scanRequested, this, &MainWindow::scanRequested);
+        connect(m_startDialog, &StartDialog::snapshotRequested, this, &MainWindow::snapshotRequested);
         connect(m_startDialog, &QObject::destroyed, this, [this] { m_startDialog = nullptr; });
     }
     centreStartDialog();
@@ -232,6 +241,29 @@ void MainWindow::setMasterStatus(const QString& status, double progress)
     if (progress >= 0)
         text += QStringLiteral(" %1%").arg(static_cast<int>(progress * 100));
     m_status->setStatus(text, progress);
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event)
+{
+    // A snapshot file dropped on the window opens it (13.2)
+    const QList<QUrl> urls = event->mimeData()->urls();
+    if (!urls.isEmpty() && urls.first().isLocalFile())
+        event->acceptProposedAction();
+}
+
+void MainWindow::dropEvent(QDropEvent* event)
+{
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (!url.isLocalFile())
+            continue;
+        QString error;
+        if (looksLikeSnapshot(url.toLocalFile(), &error))
+            emit snapshotRequested(url.toLocalFile(), nullptr);
+        else
+            QMessageBox::warning(this, QStringLiteral("Chrono Disk Map"),
+                                 QStringLiteral("\"%1\" cannot be opened.\n%2").arg(url.toLocalFile(), error));
+    }
+    event->acceptProposedAction();
 }
 
 void MainWindow::askAttentionIfHidden()

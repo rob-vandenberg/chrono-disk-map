@@ -19,9 +19,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.2.17
+// map_widget.cpp 0.2.19
 
 // --- Version history ----------------------------------------------------
+// v0.2.19: A snapshot shows no free or unknown space: the disk of today is not the snapshot's
 // v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
 // v0.1.15: A new scan's tree: the hover, selection and zoom start over
 // v0.1.14: The right-click menu's request; the colour tags' triangles
@@ -160,7 +161,7 @@ LayoutSettings MapWidget::layoutSettingsWithSpace() const
     LayoutSettings settings = layoutSettings();
     // The free and unknown space only when the focus is the top folder of a partition (chapter 11); read once a layout
     const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
-    if (tree && m_focus != noNode && (tree->node(m_focus).flags & NodeFlag::mountPoint)
+    if (tree && !m_scanner->isSnapshot() && m_focus != noNode && (tree->node(m_focus).flags & NodeFlag::mountPoint)
         && (m_showFreeSpace || m_showUnknownSpace) && !settings.shownSizes) {
         const PartitionSpace space = partitionSpace(tree->pathBytes(m_focus));
         if (space.known) {
