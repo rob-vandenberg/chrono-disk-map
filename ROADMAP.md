@@ -8,7 +8,7 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | Setup | 0.0.1 | The project: CMake with Qt 6, an empty main window, the `-nograb` test, documents, licence | Done |
 | Requirements | 0.0.1 | `REQUIREMENTS.md` and `SPECIFICATION.md` | Done |
 | 1 | 0.0.2 | Base: the mouse trail out of the specification, the owner's priorities into the requirements; the code split into a core library (no windows) and a user-interface library; the tree of folders and files in memory, compact enough for millions of files; sizes written as in 5.2 | Done |
-| 2 | 0.0.3 | Partitions: the real disk partitions from the system's mount table, their labels and kinds (hard disk, solid state, removable, optical), each only at its first mount point (3.1) | Not started |
+| 2 | 0.0.3 | Partitions: the real disk partitions from the system's mount table, their labels and kinds (hard disk, solid state, removable, optical), each only at its first mount point (3.1) | Done |
 | 3 | 0.0.4 | Scan: in worker threads, size and size on disk, hard links once, symbolic links not followed, partitions below entered, virtual and network file systems skipped, unreadable folders counted as unaccessible, stop, rescan of one folder, progress for a live map (chapter 4) | Not started |
 | 4 | 0.0.5 | Map layout: where every block goes, folder headers, minimum element size, detail levels (5.1, 5.2, chapter 7, 14.1) | Not started |
 | 5 | 0.0.6 | Main window: title, menu bar, toolbar with our own twelve SVG icons, view area, status bar, remembered size and place; the settings kept between runs, with their defaults (chapter 2) | Not started |

@@ -19,3 +19,10 @@ Step 1, the base: the mouse trail left `SPECIFICATION.md` (the owner), `REQUIREM
 priorities, `PROJECT-RULES.md` approves every library the work needs. The core library `chrono_disk_map_core`
 (no windows): the tree of folders and files in memory (`FileTree`, names in a `NameStore`, 64 bytes a node) and sizes
 written as the map writes them (`sizeText`). Tests: `test_size_text`, `test_file_tree`.
+
+## 0.0.3 (11 December 2026)
+
+Step 2, partitions: `MountTable` reads `/proc/self/mountinfo`; `isRealDiskPartition` keeps the disk file systems of
+`SPECIFICATION.md` 3.1.2 on a block device (and ZFS); `realDiskPartitions` gives each partition once, at its first
+mount point, sorted, with its label from `/dev/disk/by-label` and its kind from `/sys/class/block`. Test:
+`test_mount_table`.

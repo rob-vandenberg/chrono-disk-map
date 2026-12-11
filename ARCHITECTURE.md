@@ -7,3 +7,5 @@
    thread); `NameStore`, the names' bytes in large blocks; `sizeText`, sizes as the map writes them.
 3. `tests/`: the tests, run with CTest.
 4. `art/chrono-disk-map.svg`: the application icon, the source of every form of it.
+6. `src/core/mount_table.*`: the system's mount table, which mounts are real disk partitions (start choices, and
+   which mount points a scan enters).
