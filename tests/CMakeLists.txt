@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.1.16
+# tests/CMakeLists.txt 0.2.18
 
 # --- Version history ----------------------------------------------------
+# v0.2.18: The test of the export
 # v0.1.16: The test of the desktop files and menu additions
 # v0.1.13: The test of the filter
 # v0.0.9: The test of the ages as text
@@ -37,6 +38,7 @@ add_core_test(test_map_layout)
 add_core_test(test_age_text)
 add_core_test(test_filter)
 add_core_test(test_desktop_files)
+add_core_test(test_export)
 
 # A test of the user interface, run without a screen
 function(add_ui_test name)
@@ -49,3 +51,4 @@ endfunction()
 add_ui_test(test_main_window)
 add_ui_test(test_start_dialog)
 add_ui_test(test_views)
+add_ui_test(test_export_window)

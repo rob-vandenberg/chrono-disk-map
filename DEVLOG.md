@@ -151,3 +151,12 @@ filter counting only what changed); changed blocks light up in the hover colour 
 with "Trash log" and "Dismiss console", popping up on an event; the limit on watches and vanished elements are
 logged. The taskbar flashes after a scan that ended while the window was hidden (4.8). Tests: `test_scanner`,
 `test_views`.
+
+## 0.2.18 (11 December 2026)
+
+Step 14: the export (13.1): the template language (every tag, the counters, the formatting and special-character
+commands, `{script}`, `{nest}`, `{if}` with its six operators), block and fine sorting, the export as the view's filter
+shows it, written a little at a time. The window "Chrono Disk Map - Export current view focus" with its toolbar, the
+configuration list, the four edit tabs, the preview that follows every edit, and the insert menu of the template
+editors. The four text configurations; store, delete, import and export of configurations (`.cdmexport`, XML). Tests:
+`test_export`, `test_export_window`.

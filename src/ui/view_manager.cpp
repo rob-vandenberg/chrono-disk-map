@@ -3,6 +3,7 @@
 #include "core/mount_table.h"
 #include "core/scanner.h"
 #include "ui/app_settings.h"
+#include "ui/export_window.h"
 #include "ui/log_console.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
@@ -17,9 +18,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.2.17
+// view_manager.cpp 0.2.18
 
 // --- Version history ----------------------------------------------------
+// v0.2.18: File > Export to file opens the export window on the active view's focus
 // v0.2.17: Change detection as set; scan warnings and notices to the log console; attention after a hidden scan
 // v0.1.15: The new master scan and the scan of a view; the Windows menu's list of views
 // v0.1.14: The keys of the colour tags
@@ -48,6 +50,14 @@ ViewManager::ViewManager(MainWindow* window, const AppSettings& settings)
         });
     }
     connect(window->masterScanAction, &QAction::triggered, this, &ViewManager::newMasterScan);
+    connect(window->exportAction, &QAction::triggered, this, [this] {
+        // The focus of the active view and everything below it, as its filter shows it (13.1.1)
+        ViewWindow* view = activeView();
+        if (!view)
+            return;
+        ExportWindow exporter(*view->scanner()->tree(), view->map()->focus(), &view->filterRun(), m_window);
+        exporter.exec();
+    });
     connect(window->scanViewAction, &QAction::triggered, this, &ViewManager::scanActiveView);
     connect(window->windowsMenu(), &QMenu::aboutToShow, this, &ViewManager::listViewsInMenu);
     connect(window->removeTagsAction, &QAction::triggered, this, [this] {
@@ -267,7 +277,7 @@ void ViewManager::updateMasterStatus()
 void ViewManager::updateActions()
 {
     const bool anyView = !m_window->viewArea()->subWindowList().isEmpty();
-    for (QAction* action : {m_window->closeViewAction, m_window->tileHorizontallyAction,
+    for (QAction* action : {m_window->exportAction, m_window->closeViewAction, m_window->tileHorizontallyAction,
                             m_window->tileVerticallyAction, m_window->cascadeAction, m_window->minimizeAllAction,
                             m_window->masterScanAction, m_window->scanViewAction})
         action->setEnabled(anyView);

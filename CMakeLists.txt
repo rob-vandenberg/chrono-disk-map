@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.2.17 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.2.18 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.2.17
+# CMakeLists.txt 0.2.18
 
 # --- Version history ----------------------------------------------------
+# v0.2.18: The export
 # v0.2.17: Changes on the disk, the log console
 # v0.1.16: The full right-click menu
 # v0.1.15: Several views, the new master scan and the scan of a view
@@ -43,6 +44,10 @@ add_library(chrono_disk_map_core STATIC
     src/core/filter.h
     src/core/change_watcher.cpp
     src/core/change_watcher.h
+    src/core/export_configurations.cpp
+    src/core/export_configurations.h
+    src/core/export_template.cpp
+    src/core/export_template.h
     src/core/filter_run.cpp
     src/core/filter_run.h
     src/core/folder_reader.cpp
@@ -71,6 +76,8 @@ target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
 add_library(chrono_disk_map_ui STATIC
     src/ui/app_settings.cpp
     src/ui/app_settings.h
+    src/ui/export_window.cpp
+    src/ui/export_window.h
     src/ui/file_clipboard.cpp
     src/ui/file_clipboard.h
     src/ui/log_console.cpp

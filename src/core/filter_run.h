@@ -6,9 +6,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// filter_run.h 0.2.17
+// filter_run.h 0.2.18
 
 // --- Version history ----------------------------------------------------
+// v0.2.18: Whether a file is shown, for the export
 // v0.2.17: A file changed or removed on the disk is counted again on its own, without filtering from the start
 // v0.1.13: Initial release
 
@@ -42,6 +43,11 @@ public:
     qint64 shownItemCount(NodeIndex node) const;
     // The element has not been filtered yet and shows its full size
     bool isPending(NodeIndex node) const { return m_tree && node >= m_cursor && node < m_initialCount; }
+    // A file is shown: it matched, or it has not been filtered yet and shows its full size
+    bool isShownFile(NodeIndex file) const
+    {
+        return isPending(file) || (file < m_cursor && file < m_fileShown.size() && m_fileShown[file]);
+    }
     // The folder's own name meets a folder condition that shows its files (its header is bold, 8.6.7)
     bool isMatchingFolder(NodeIndex folder) const;
     const std::vector<qint64>* shownSizes() const { return m_tree ? &m_sizes : nullptr; }
