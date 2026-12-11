@@ -168,24 +168,22 @@ From top to bottom inside a view window:
 1. **Hover** (setting "Mouse hover"): the block under the pointer is drawn lighter (a file `#dbe9f8`, about; a
    folder's header lighter). With "Hilight halo levels" above zero, the folders above it are lightened too, one
    level less per step, up to that number of levels. **[Interpretation]**
-2. **Mouse trail** (setting): a block the pointer leaves fades back from the hover colour to its own colour over
-   about half a second. **[Interpretation]**
-3. **Tooltip**: after a short rest, a tooltip shows:
+2. **Tooltip**: after a short rest, a tooltip shows:
    1. for a folder: its name; its size and size on disk "14.6MB [14.8MB]"; "Containing: <n> items"; and
       "(Double click to zoom)";
    2. for a file: its name; its size; and, with "Show file age" on, "Created: 3 years ago", "Modified: 2 days ago",
       "Accessed: 5 minutes ago"; with "Show file date and time" on, the date and time in the desktop's format
       (both may be on). **[Interpretation]** for the exact wording of the age lines.
    With "Keep open on change" on, the tooltip stays open and updates while the pointer moves from block to block.
-4. **Click**: selects the block. A selected block is drawn white with a 1 px dark frame and, with "Drop shadow" on,
+3. **Click**: selects the block. A selected block is drawn white with a 1 px dark frame and, with "Drop shadow" on,
    a 3 px shadow to the right and below, so it seems raised. A selected folder shows a white header and frame, its
    content unchanged. One block is selected at a time.
-5. **Double-click on a folder**: zooms into it: it becomes the focus (chapter 6). With a zoom animation duration
+4. **Double-click on a folder**: zooms into it: it becomes the focus (chapter 6). With a zoom animation duration
    above zero, its block grows smoothly to fill the map; with "DynaZoom" on, the blocks re-arrange during the
    animation instead of only scaling.
-6. **Double-click on a file**: does nothing. **[Interpretation]**
-7. **Right-click**: the context menu of chapter 6.5.
-8. **Mouse buttons back/forward** (the side buttons): Back and Forward. **[Linux]** convenience, no change of the
+5. **Double-click on a file**: does nothing. **[Interpretation]**
+6. **Right-click**: the context menu of chapter 6.5.
+7. **Mouse buttons back/forward** (the side buttons): Back and Forward. **[Linux]** convenience, no change of the
    reference's behaviour.
 
 ## 6. Navigation
@@ -410,7 +408,7 @@ and stores; Cancel forgets every change. Settings live in the user's configurati
 | "Level contrast" | slider | "Flat" … "Deep" | 20 % |
 | "Border contrast" | slider | "Smooth" … "Hard" | 55 % |
 | "Hilight halo levels" | slider | "Quiet" … "Psychedelic" | 30 % |
-| "Mouse hover", "Drop shadow", "Mouse trail" | check boxes in one row | | all on |
+| "Mouse hover", "Drop shadow" | check boxes in one row | | both on |
 
 ### 14.5 Styles
 

@@ -12,3 +12,10 @@ licence (AGPL-3.0).
 `REQUIREMENTS.md` (22 requirements) and `SPECIFICATION.md` (17 chapters) written from the study of the reference
 program: every screen, setting, text, key, the filter grammar and the export template language, with the differences
 Linux needs.
+
+## 0.0.2 (11 December 2026)
+
+Step 1, the base: the mouse trail left `SPECIFICATION.md` (the owner), `REQUIREMENTS.md` R-23 holds the owner's
+priorities, `PROJECT-RULES.md` approves every library the work needs. The core library `chrono_disk_map_core`
+(no windows): the tree of folders and files in memory (`FileTree`, names in a `NameStore`, 64 bytes a node) and sizes
+written as the map writes them (`sizeText`). Tests: `test_size_text`, `test_file_tree`.

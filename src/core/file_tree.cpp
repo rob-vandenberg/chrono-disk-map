@@ -1,0 +1,149 @@
+#include "core/file_tree.h"
+
+#include <QFile>
+#include <algorithm>
+
+// --- Version ------------------------------------------------------------
+// file_tree.cpp 0.0.2
+
+// --- Version history ----------------------------------------------------
+// v0.0.2: Initial release
+
+FileTree::FileTree(const EntryData& root)
+{
+    m_nodes.push_back(makeNode(root));
+}
+
+Node FileTree::makeNode(const EntryData& entry)
+{
+    Node node;
+    node.name = m_names.store(entry.name);
+    node.nameLength = static_cast<quint16>(std::min<qsizetype>(entry.name.size(), 0xffff));
+    node.flags = entry.flags;
+    node.size = entry.size;
+    node.diskSize = entry.diskSize;
+    node.modifyTime = entry.modifyTime;
+    node.accessTime = entry.accessTime;
+    node.createTime = entry.createTime;
+    return node;
+}
+
+QByteArray FileTree::nameBytes(NodeIndex index) const
+{
+    const Node& item = m_nodes[index];
+    return QByteArray(item.name, item.nameLength);
+}
+
+QString FileTree::name(NodeIndex index) const
+{
+    return QFile::decodeName(nameBytes(index));
+}
+
+QByteArray FileTree::pathBytes(NodeIndex index) const
+{
+    std::vector<NodeIndex> chain;
+    for (NodeIndex step = index; step != noNode; step = m_nodes[step].parent)
+        chain.push_back(step);
+    QByteArray path;
+    for (auto step = chain.rbegin(); step != chain.rend(); ++step) {
+        if (!path.isEmpty() && !path.endsWith('/'))
+            path += '/';
+        path += nameBytes(*step);
+    }
+    return path;
+}
+
+QString FileTree::path(NodeIndex index) const
+{
+    return QFile::decodeName(pathBytes(index));
+}
+
+std::vector<NodeIndex> FileTree::children(NodeIndex folder) const
+{
+    std::vector<NodeIndex> result;
+    for (NodeIndex child = m_nodes[folder].firstChild; child != noNode; child = m_nodes[child].nextSibling)
+        result.push_back(child);
+    return result;
+}
+
+int FileTree::depthBelow(NodeIndex ancestor, NodeIndex index) const
+{
+    int depth = 0;
+    for (NodeIndex step = index; step != noNode; step = m_nodes[step].parent, ++depth) {
+        if (step == ancestor)
+            return depth;
+    }
+    return -1;
+}
+
+NodeIndex FileTree::appendChildren(NodeIndex folder, const std::vector<EntryData>& entries)
+{
+    const NodeIndex first = static_cast<NodeIndex>(m_nodes.size());
+    if (entries.empty())
+        return first;
+    qint64 sizeSum = 0;
+    qint64 diskSizeSum = 0;
+    qint64 itemSum = 0;
+    for (std::size_t position = 0; position < entries.size(); ++position) {
+        Node node = makeNode(entries[position]);
+        node.parent = folder;
+        if (position + 1 < entries.size())
+            node.nextSibling = first + static_cast<NodeIndex>(position) + 1;
+        sizeSum += node.size;
+        diskSizeSum += node.diskSize;
+        itemSum += 1 + node.itemCount;
+        m_nodes.push_back(node);
+    }
+    // Link the new children after the last existing one
+    Node& parent = m_nodes[folder];
+    if (parent.firstChild == noNode) {
+        parent.firstChild = first;
+    } else {
+        NodeIndex last = parent.firstChild;
+        while (m_nodes[last].nextSibling != noNode)
+            last = m_nodes[last].nextSibling;
+        m_nodes[last].nextSibling = first;
+    }
+    addToTotals(folder, sizeSum, diskSizeSum, itemSum);
+    return first;
+}
+
+void FileTree::addToTotals(NodeIndex index, qint64 sizeChange, qint64 diskSizeChange, qint64 itemCountChange)
+{
+    for (NodeIndex step = index; step != noNode; step = m_nodes[step].parent) {
+        Node& item = m_nodes[step];
+        item.size += sizeChange;
+        item.diskSize += diskSizeChange;
+        item.itemCount = static_cast<quint32>(static_cast<qint64>(item.itemCount) + itemCountChange);
+    }
+    ++m_revision;
+}
+
+void FileTree::removeChildren(NodeIndex folder)
+{
+    qint64 sizeSum = 0;
+    qint64 diskSizeSum = 0;
+    for (NodeIndex child = m_nodes[folder].firstChild; child != noNode; child = m_nodes[child].nextSibling) {
+        sizeSum += m_nodes[child].size;
+        diskSizeSum += m_nodes[child].diskSize;
+    }
+    const qint64 items = m_nodes[folder].itemCount;
+    m_nodes[folder].firstChild = noNode;
+    addToTotals(folder, -sizeSum, -diskSizeSum, -items);
+}
+
+void FileTree::setFlags(NodeIndex index, quint16 flags, bool on)
+{
+    if (on)
+        m_nodes[index].flags |= flags;
+    else
+        m_nodes[index].flags &= static_cast<quint16>(~flags);
+    ++m_revision;
+}
+
+void FileTree::setTag(NodeIndex index, int tag)
+{
+    Node& item = m_nodes[index];
+    item.flags = static_cast<quint16>((item.flags & ~NodeFlag::tagMask) | ((tag & 0x7) << NodeFlag::tagShift));
+    ++m_revision;
+}

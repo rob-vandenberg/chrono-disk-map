@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.1 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.0.2 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.1
+# CMakeLists.txt 0.0.2
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The core library (the tree in memory, sizes as text)
 # v0.0.1: Initial release
 
 set(CMAKE_CXX_STANDARD 20)
@@ -12,6 +13,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+# The core: everything without windows (the tree in memory, the scan, the layout), tested without a screen
+add_library(chrono_disk_map_core STATIC
+    src/core/file_tree.cpp
+    src/core/file_tree.h
+    src/core/name_store.cpp
+    src/core/name_store.h
+    src/core/size_text.cpp
+    src/core/size_text.h
+)
+target_include_directories(chrono_disk_map_core PUBLIC src)
+target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
 
 # The start of the program, shared by the program and its tests
 add_library(chrono_disk_map_app STATIC

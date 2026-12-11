@@ -2,5 +2,8 @@
 
 1. C++ with Qt 6 Widgets, built with CMake.
 2. `src/app/`: the start of the program (`main.cpp`).
+5. `src/core/` (library `chrono_disk_map_core`, Qt Core only, tested without a screen): `FileTree`, the tree of one
+   master scan, changed and read on the user-interface thread only (the scan's workers hand their findings to that
+   thread); `NameStore`, the names' bytes in large blocks; `sizeText`, sizes as the map writes them.
 3. `tests/`: the tests, run with CTest.
 4. `art/chrono-disk-map.svg`: the application icon, the source of every form of it.

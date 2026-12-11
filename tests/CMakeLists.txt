@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 0.0.1
+# tests/CMakeLists.txt 0.0.2
 
 # --- Version history ----------------------------------------------------
+# v0.0.2: The tests of the core: sizes as text, the tree in memory
 # v0.0.1: Initial release
 
 find_package(Qt6 REQUIRED COMPONENTS Test)
@@ -10,3 +11,14 @@ qt_add_executable(test_qt_arguments test_qt_arguments.cpp)
 target_link_libraries(test_qt_arguments PRIVATE chrono_disk_map_app Qt6::Test)
 add_test(NAME test_qt_arguments COMMAND test_qt_arguments)
 set_tests_properties(test_qt_arguments PROPERTIES TIMEOUT 20)
+
+# A test of the core, without a screen
+function(add_core_test name)
+    qt_add_executable(${name} ${name}.cpp)
+    target_link_libraries(${name} PRIVATE chrono_disk_map_core Qt6::Test)
+    add_test(NAME ${name} COMMAND ${name})
+    set_tests_properties(${name} PROPERTIES TIMEOUT 60)
+endfunction()
+
+add_core_test(test_size_text)
+add_core_test(test_file_tree)

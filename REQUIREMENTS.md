@@ -86,3 +86,9 @@ R-21. **Never lose the user's data.** The program never changes, moves or delete
 
 R-22. **Linux standards.** Settings in the user's configuration folder, Qt 6 for everything that Qt offers, the
       keyboard never grabbed (rule L-9), and packages for Linux (`.deb` and `.rpm`).
+
+R-23. **What must be identical, and what may differ** (the owner, 11 December 2026). The main window, the map and
+      the parts around it (toolbar, filter row, status bar, view windows) must be identical to the reference program
+      in look and behaviour. Dialogs that pop up must offer the same functions, but need not look 100 % identical.
+      The settings window will be completely reworked after the initial version; until then its look does not
+      matter, only that every setting works.

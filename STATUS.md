@@ -1,4 +1,4 @@
 # Status of Chrono Disk Map
 
-Version 0.0.1: the project is set up and the requirements are written (`REQUIREMENTS.md`, `SPECIFICATION.md`). An
-empty Qt 6 window builds and starts; no feature exists yet.
+Version 0.0.2: step 1 of `ROADMAP.md` is done (the core library: the tree in memory, sizes as text). Steps 2 to 9 and
+18 run in autonomous mode (the owner, 11 December 2026). The window is still empty.
