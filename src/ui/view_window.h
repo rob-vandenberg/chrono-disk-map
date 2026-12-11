@@ -1,14 +1,17 @@
 #pragma once
 
 #include "core/file_tree.h"
+#include "core/filter_run.h"
 
 #include <QList>
+#include <QTimer>
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.0.10
+// view_window.h 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The filter: applying it in portions, its progress, a filter that cannot be read in red
 // v0.0.10: The colour style and the free and unknown space of the view
 // v0.0.9: Navigation: zoom in, Back, Forward, Upper level, Home; the detail level
 // v0.0.8: Initial release
@@ -16,6 +19,7 @@
 struct AppSettings;
 class MapWidget;
 class QLabel;
+class StatusProgress;
 class QLineEdit;
 class QPushButton;
 class Scanner;
@@ -51,20 +55,35 @@ public:
     void setShowFreeSpace(bool on);
     void setShowUnknownSpace(bool on);
 
+    // The filter (SPECIFICATION.md chapter 8): applies the text of the filter field
+    void applyFilter();
+    QString appliedFilter() const { return m_appliedFilter; }
+    const FilterRun& filterRun() const { return m_filterRun; }
+    bool isFiltering() const { return m_filterRun.isFiltering(); }
+
 signals:
     // The focus, the history or the detail level changed
     void navigationChanged();
+    // Filtering started or ended
+    void filteringChanged();
 
 private:
     // Focuses a folder; the folder that was left stays selected when it is in view
     void showFocus(NodeIndex focus, bool animate, NodeIndex select);
+    void filterSome();
+    void startFilterWork();
 
 private:
     Scanner* m_scanner = nullptr;
     MapWidget* m_map = nullptr;
     QLineEdit* m_filter = nullptr;
     QPushButton* m_filterButton = nullptr;
-    QLabel* m_status = nullptr;
+    StatusProgress* m_status = nullptr;
+    const AppSettings& m_settings;
+    FilterRun m_filterRun;
+    QString m_appliedFilter;
+    QTimer m_filterTimer;
+    int m_shownPercent = -1;
     QList<NodeIndex> m_back;
     QList<NodeIndex> m_forward;
 };

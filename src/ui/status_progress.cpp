@@ -4,9 +4,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// status_progress.cpp 0.0.12
+// status_progress.cpp 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The text's alignment, for the view's status (filtering)
 // v0.0.12: Initial release
 
 StatusProgress::StatusProgress(QWidget* parent)
@@ -24,6 +25,12 @@ void StatusProgress::setStatus(const QString& text, double progress)
     update();
 }
 
+void StatusProgress::setAlignment(Qt::Alignment alignment)
+{
+    m_alignment = alignment;
+    update();
+}
+
 QSize StatusProgress::sizeHint() const
 {
     return QSize(fontMetrics().horizontalAdvance(m_text) + 8, fontMetrics().height() + 2);
@@ -33,7 +40,7 @@ void StatusProgress::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
     const QRect textArea = rect().adjusted(2, 0, -2, 0);
-    const Qt::Alignment alignment = Qt::AlignLeft | Qt::AlignVCenter;
+    const Qt::Alignment alignment = m_alignment;
     if (m_progress < 0) {
         painter.setPen(palette().color(QPalette::WindowText));
         painter.drawText(textArea, alignment, m_text);

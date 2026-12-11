@@ -9,14 +9,16 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.0.10
+// map_widget.h 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The sizes, faded parts and bold headers of an applied filter
 // v0.0.10: The File Classes style; the free and unknown space blocks
 // v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
 // v0.0.8: Initial release
 
 struct AppSettings;
+class FilterRun;
 class Scanner;
 
 // The map of one view (SPECIFICATION.md 5.1, 5.2): the green bar at the left, the focus's header across the top, and
@@ -50,6 +52,10 @@ public:
     const MapLayout& layout();
     // Draws again from the tree, after the tree or a setting changed
     void refresh();
+    // The filter of this view (chapter 8); none shows every element at its full size
+    void setFilterRun(const FilterRun* run);
+    // The size on disk an element shows: under the filter, the size of what matches
+    qint64 shownSize(NodeIndex node) const;
 
     static constexpr int barWidth = 6;
 
@@ -93,6 +99,8 @@ private:
     QPixmap m_picture;
     bool m_pictureValid = false;
     quint64 m_drawnRevision = 0;
+    const FilterRun* m_filterRun = nullptr;
+    quint64 m_drawnFilterRevision = 0;
     QTimer m_frameTimer;
     bool m_fileClassesStyle = false;
     bool m_showFreeSpace = false;

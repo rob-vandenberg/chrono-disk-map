@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.0.12 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.1.13 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.12
+# CMakeLists.txt 0.1.13
 
 # --- Version history ----------------------------------------------------
+# v0.1.13: The filter
 # v0.0.12: The scan's progress in the status bar
 # v0.0.11: The install rule and the switch for the tests, for the packages
 # v0.0.10: The space of a partition; the colour styles
@@ -30,6 +31,10 @@ add_library(chrono_disk_map_core STATIC
     src/core/age_text.h
     src/core/file_tree.cpp
     src/core/file_tree.h
+    src/core/filter.cpp
+    src/core/filter.h
+    src/core/filter_run.cpp
+    src/core/filter_run.h
     src/core/folder_reader.cpp
     src/core/folder_reader.h
     src/core/map_layout.cpp

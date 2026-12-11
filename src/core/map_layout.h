@@ -6,9 +6,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// map_layout.h 0.0.10
+// map_layout.h 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The sizes an applied filter shows
 // v0.0.10: The free and unknown space blocks of a partition
 // v0.0.5: Initial release
 
@@ -23,6 +24,8 @@ struct LayoutSettings
     double padding = 2;             // between a folder's border and its content (pixels)
     qint64 freeSpace = 0;           // a block "Free space" among the focus's content, when above 0 (chapter 11)
     qint64 unknownSpace = 0;        // a block "Unknown space" among the focus's content, when above 0
+    // The size on disk of every element under an applied filter, by its index (chapter 8); none: the full sizes
+    const std::vector<qint64>* shownSizes = nullptr;
 };
 
 // One block of the map.

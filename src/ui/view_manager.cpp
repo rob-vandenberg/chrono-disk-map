@@ -14,9 +14,10 @@
 #include <QMessageBox>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.0.12
+// view_manager.cpp 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: "Filtering..." while a view filters
 // v0.0.12: The scans' combined progress in the master status
 // v0.0.10: File Classes style, Show free space, Show unaccessible space act on the active view
 // v0.0.9: Back, Forward, Upper level, Home, Less and More detail act on the active view
@@ -122,8 +123,14 @@ ViewWindow* ViewManager::openView(const QString& path)
     frame->setWindowIcon(QIcon(QStringLiteral(":/chrono-disk-map.svg")));
     connect(view, &QWidget::windowTitleChanged, m_window, &MainWindow::updateTitle);
     connect(view, &ViewWindow::navigationChanged, this, &ViewManager::updateActions);
+    connect(view, &ViewWindow::filteringChanged, this, &ViewManager::updateMasterStatus);
+    m_views.append(view);
     connect(frame, &QMdiSubWindow::windowStateChanged, m_window, &MainWindow::updateTitle);
-    connect(frame, &QObject::destroyed, this, [this, scanner] { viewClosed(scanner); });
+    // The view inside the frame still exists when the frame reports its end: it leaves the list first
+    connect(frame, &QObject::destroyed, this, [this, scanner, view] {
+        m_views.removeAll(view);
+        viewClosed(scanner);
+    });
     if (first) {
         frame->showMaximized();  // the first view fills the view area, as the reference shows it
     } else {
@@ -174,7 +181,11 @@ void ViewManager::updateMasterStatus()
     }
     if (!scanning) {
         m_statusTimer.stop();
-        m_window->setMasterStatus(QStringLiteral("Ready"));
+        bool filtering = false;
+        m_views.removeAll(nullptr);
+        for (const QPointer<ViewWindow>& view : m_views)
+            filtering = filtering || view->isFiltering();
+        m_window->setMasterStatus(filtering ? QStringLiteral("Filtering...") : QStringLiteral("Ready"));
         return;
     }
     if (!m_statusTimer.isActive())

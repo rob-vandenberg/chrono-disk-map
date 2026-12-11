@@ -104,3 +104,13 @@ scans combine; a plain folder's scan shows text only. `SPECIFICATION.md` 2.4 and
 
 `art/chrono-disk-map.svg` follows the Chrono standard (the owner): the blue rounded square, the orange clock at the
 bottom right, and a simplified map of three white blocks that reads at 24 x 24 pixels.
+
+## 0.1.13 (11 December 2026)
+
+Step 10, the filter (chapter 8): the whole grammar of 8.6 in `src/core/filter.*`; `src/core/filter_run.*` keeps the
+size, length and item count every element shows under the filter, working in 4 ms portions so the program never
+freezes, the parts not yet reached drawn faded, elements a running scan adds filtered as they arrive. "filtering n%"
+with a bar in the view's status and title, "Master status: Filtering...", a filter that cannot be read in red with the
+last valid one kept, one "0b" block when nothing matches, bold headers for folder conditions. Version x.y became 0.1
+(the owner). Tests: `test_filter`, `test_views`. On /usr (367,756 elements) a filter applied during the scan matched a
+direct count exactly, with the interface never pausing more than 38 ms.

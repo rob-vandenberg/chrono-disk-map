@@ -7,6 +7,8 @@
 
 #include <QDir>
 #include <QFile>
+#include <QLineEdit>
+#include <QPushButton>
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QSignalSpy>
@@ -15,9 +17,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.0.10
+// test_views.cpp 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The filter (chapter 8)
 // v0.0.10: The colour styles and the toggles (chapters 10, 11)
 // v0.0.9: Navigation, selection, the detail level, the tooltip (chapters 6, 7, 5.3)
 // v0.0.8: Initial release: the views of SPECIFICATION.md 3.3, 5.1, 5.2 and chapter 12
@@ -36,6 +39,7 @@ private slots:
     void the_detail_level_has_its_limits();
     void the_tooltip_tells_about_a_folder();
     void file_classes_colour_files_by_their_extension();
+    void the_filter_shows_only_what_matches_and_keeps_the_last_valid_one();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -243,6 +247,67 @@ void TestViews::file_classes_colour_files_by_their_extension()
     window.freeSpaceAction->trigger();
     QVERIFY(view->map()->showFreeSpace());
     QVERIFY(window.freeSpaceAction->isChecked());
+}
+
+void TestViews::the_filter_shows_only_what_matches_and_keeps_the_last_valid_one()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.resize(800, 600);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const qint64 everything = tree.node(tree.root()).diskSize;
+    qint64 pictures = 0;
+    for (NodeIndex node = 0; node < tree.nodeCount(); ++node)
+        if (tree.name(node).endsWith(QStringLiteral(".jpg")))
+            pictures += tree.node(node).diskSize;
+    auto* field = view->findChild<QLineEdit*>();
+    auto* button = view->findChild<QPushButton*>();
+    QVERIFY(!button->isEnabled());
+    // Typing enables the button; Enter applies the filter, and the button greys out again (8.1)
+    QTest::keyClicks(field, QStringLiteral("*.JPG"));
+    QVERIFY(button->isEnabled());
+    QTest::keyClick(field, Qt::Key_Return);
+    QVERIFY(!button->isEnabled());
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 10000);
+    QCOMPARE(window.masterStatusText(), QStringLiteral("Master status: Ready"));
+    // Only the pictures count: the folders show the totals of what matches (8.2)
+    QCOMPARE(view->map()->shownSize(tree.root()), pictures);
+    for (const MapBlock& block : view->map()->layout().blocks)
+        if (block.node != noNode && !tree.node(block.node).isFolder())
+            QVERIFY(tree.name(block.node).endsWith(QStringLiteral(".jpg")));
+    // The tooltip of the top folder tells about the two pictures only
+    QVERIFY(view->map()->toolTipText(tree.root()).contains(QStringLiteral("Containing: 2 items")));
+    // A filter that cannot be read turns red and leaves the last valid one applied (8.6.9)
+    field->setText(QStringLiteral(">5 lightyears"));
+    QTest::keyClick(field, Qt::Key_Return);
+    QCOMPARE(field->palette().color(QPalette::Text), QColor(Qt::red));
+    QCOMPARE(view->appliedFilter(), QStringLiteral("*.JPG"));
+    QCOMPARE(view->map()->shownSize(tree.root()), pictures);
+    // Nothing matches: one block, the focus with 0b (8.4)
+    field->setText(QStringLiteral("*.nothing"));
+    QTest::keyClick(field, Qt::Key_Return);
+    QVERIFY(field->palette().color(QPalette::Text) != QColor(Qt::red));
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 10000);
+    QCOMPARE(view->map()->layout().blocks.size(), std::size_t(1));
+    QCOMPARE(view->map()->layout().blocks.front().kind, MapBlock::Kind::closedFolder);
+    // An empty filter shows everything again
+    field->clear();
+    QTest::keyClick(field, Qt::Key_Return);
+    QCOMPARE(view->map()->shownSize(tree.root()), everything);
+    QCOMPARE(view->statusText(), QStringLiteral("Ready"));
+    // A view closed while it filters leaves no "Filtering..." behind
+    field->setText(QStringLiteral("*.txt"));
+    QTest::keyClick(field, Qt::Key_Return);
+    QVERIFY(view->isFiltering());
+    QCOMPARE(window.masterStatusText(), QStringLiteral("Master status: Filtering..."));
+    window.viewArea()->closeAllSubWindows();
+    QTRY_COMPARE_WITH_TIMEOUT(window.viewArea()->subWindowList().size(), qsizetype(0), 5000);
+    QTRY_COMPARE_WITH_TIMEOUT(window.masterStatusText(), QStringLiteral("Master status: Ready"), 5000);
 }
 
 QTEST_MAIN(TestViews)

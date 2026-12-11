@@ -4,9 +4,10 @@
 #include <cmath>
 
 // --- Version ------------------------------------------------------------
-// map_layout.cpp 0.0.10
+// map_layout.cpp 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The sizes an applied filter shows; nothing that matches is one block
 // v0.0.10: The free and unknown space blocks of a partition
 // v0.0.5: Initial release
 
@@ -30,6 +31,12 @@ public:
     }
 
     void placeFolder(NodeIndex folder, const QRectF& rect, int level, int blockIndex, bool isFocus = false);
+    qint64 sizeOf(NodeIndex node) const
+    {
+        if (!m_settings.shownSizes)
+            return m_tree.node(node).diskSize;
+        return node < m_settings.shownSizes->size() ? (*m_settings.shownSizes)[node] : 0;
+    }
 
 private:
     std::vector<Item> itemsOf(NodeIndex folder, const QRectF& rect, bool isFocus) const;
@@ -48,7 +55,7 @@ std::vector<Item> Layouter::itemsOf(NodeIndex folder, const QRectF& rect, bool i
     // The focus of a partition may hold the free and unknown space as blocks of their own (chapter 11)
     const double freeSpace = isFocus ? static_cast<double>(std::max<qint64>(0, m_settings.freeSpace)) : 0.0;
     const double unknownSpace = isFocus ? static_cast<double>(std::max<qint64>(0, m_settings.unknownSpace)) : 0.0;
-    const double content = static_cast<double>(m_tree.node(folder).diskSize);
+    const double content = static_cast<double>(sizeOf(folder));
     const double total = content + freeSpace + unknownSpace;
     const double area = rect.width() * rect.height();
     // An element whose area would stay below a quarter of the smallest block can never be drawn: such elements are
@@ -59,7 +66,7 @@ std::vector<Item> Layouter::itemsOf(NodeIndex folder, const QRectF& rect, bool i
     double rest = 0;
     double sum = 0;
     for (NodeIndex child = m_tree.node(folder).firstChild; child != noNode; child = m_tree.node(child).nextSibling) {
-        const double weight = static_cast<double>(m_tree.node(child).diskSize);
+        const double weight = static_cast<double>(sizeOf(child));
         if (weight <= 0)
             continue;
         sum += weight;
@@ -214,6 +221,10 @@ MapLayout layoutMap(const FileTree& tree, NodeIndex focus, const QRectF& area, c
     top.rect = area;
     top.level = 0;
     top.kind = tree.node(focus).isFolder() ? MapBlock::Kind::openFolder : MapBlock::Kind::file;
+    // Nothing matches the filter: the focus is one block with its name and "0b" (SPECIFICATION.md 8.4)
+    if (top.kind == MapBlock::Kind::openFolder && settings.shownSizes
+        && (focus >= settings.shownSizes->size() || (*settings.shownSizes)[focus] <= 0))
+        top.kind = MapBlock::Kind::closedFolder;
     layout.blocks.push_back(top);
     if (top.kind == MapBlock::Kind::openFolder) {
         Layouter layouter(tree, settings, layout);

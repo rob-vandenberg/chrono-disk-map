@@ -1,6 +1,7 @@
 #include "ui/map_widget.h"
 
 #include "core/age_text.h"
+#include "core/filter_run.h"
 #include "core/partition_space.h"
 #include "core/scanner.h"
 #include "core/size_text.h"
@@ -16,9 +17,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.0.10
+// map_widget.cpp 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The sizes, faded parts and bold headers of an applied filter
 // v0.0.10: The File Classes style; the free and unknown space blocks
 // v0.0.9: Hover and halo, tooltips, selection, the zoom animation, the mouse's side buttons
 // v0.0.8: Initial release
@@ -101,6 +103,22 @@ void MapWidget::checkForChanges()
     // While the scan runs the tree grows: draw again when it changed, at most once a frame (SPECIFICATION.md 4.1)
     if (m_scanner && m_scanner->tree() && m_scanner->tree()->revision() != m_drawnRevision)
         refresh();
+    // While the filter works its way through the tree, the map redraws as it goes (8.3)
+    else if (m_filterRun && m_filterRun->revision() != m_drawnFilterRevision)
+        refresh();
+}
+
+void MapWidget::setFilterRun(const FilterRun* run)
+{
+    m_filterRun = run;
+    refresh();
+}
+
+qint64 MapWidget::shownSize(NodeIndex node) const
+{
+    if (m_filterRun && m_filterRun->isActive())
+        return m_filterRun->shownSize(node);
+    return m_scanner->tree()->node(node).diskSize;
 }
 
 LayoutSettings MapWidget::layoutSettings() const
@@ -112,6 +130,8 @@ LayoutSettings MapWidget::layoutSettings() const
     settings.sortItems = m_settings.sortItems;
     settings.headerHeight = QFontMetricsF(font()).height() + 1;
     settings.padding = 2;
+    if (m_filterRun)
+        settings.shownSizes = m_filterRun->shownSizes();
     return settings;
 }
 
@@ -121,7 +141,7 @@ LayoutSettings MapWidget::layoutSettingsWithSpace() const
     // The free and unknown space only when the focus is the top folder of a partition (chapter 11); read once a layout
     const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
     if (tree && m_focus != noNode && (tree->node(m_focus).flags & NodeFlag::mountPoint)
-        && (m_showFreeSpace || m_showUnknownSpace)) {
+        && (m_showFreeSpace || m_showUnknownSpace) && !settings.shownSizes) {
         const PartitionSpace space = partitionSpace(tree->pathBytes(m_focus));
         if (space.known) {
             if (m_showFreeSpace)
@@ -140,6 +160,7 @@ const MapLayout& MapWidget::layout()
         const QRectF area(barWidth, 0, width() - barWidth, height());
         m_layout = tree ? layoutMap(*tree, m_focus, area, layoutSettingsWithSpace()) : MapLayout{};
         m_drawnRevision = tree ? tree->revision() : 0;
+        m_drawnFilterRevision = m_filterRun ? m_filterRun->revision() : 0;
         m_layoutValid = true;
     }
     return m_layout;
@@ -179,13 +200,13 @@ QString MapWidget::headerText(NodeIndex node, bool focus) const
     const FileTree& tree = *m_scanner->tree();
     // The focus at the top of the scan shows its path; every other folder its name (5.1.3)
     const QString name = (focus && node == tree.root()) ? tree.path(node) : tree.name(node);
-    return name + QStringLiteral(" - ") + sizeText(tree.node(node).diskSize);
+    return name + QStringLiteral(" - ") + sizeText(shownSize(node));
 }
 
 void MapWidget::drawCentredText(QPainter& painter, const QRectF& rect, NodeIndex node) const
 {
     const FileTree& tree = *m_scanner->tree();
-    drawCentredLines(painter, rect, tree.name(node), sizeText(tree.node(node).diskSize));
+    drawCentredLines(painter, rect, tree.name(node), sizeText(shownSize(node)));
 }
 
 void MapWidget::drawCentredLines(QPainter& painter, const QRectF& rect, const QString& name,
@@ -218,9 +239,8 @@ void MapWidget::renderMap()
     // The bar at the left: how much of the whole scan the focus holds (5.1.2)
     painter.fillRect(QRect(0, 0, barWidth, height()), barBackground);
     const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
-    if (tree && m_focus != noNode && tree->node(tree->root()).diskSize > 0) {
-        const double share = static_cast<double>(tree->node(m_focus).diskSize)
-                             / static_cast<double>(tree->node(tree->root()).diskSize);
+    if (tree && m_focus != noNode && shownSize(tree->root()) > 0) {
+        const double share = static_cast<double>(shownSize(m_focus)) / static_cast<double>(shownSize(tree->root()));
         const int filled = static_cast<int>(height() * std::clamp(share, 0.0, 1.0) + 0.5);
         painter.fillRect(QRect(0, height() - filled, barWidth, filled), barColour);
     }
@@ -234,6 +254,17 @@ void MapWidget::drawBlocks(QPainter& painter, const MapLayout& layout) const
 {
     for (const MapBlock& block : layout.blocks)
         drawBlock(painter, block, 0, false);
+    // The parts the filter has not reached yet are drawn faded (8.3): each topmost such block, with all inside it
+    if (m_filterRun && m_filterRun->isFiltering()) {
+        for (const MapBlock& block : layout.blocks) {
+            if (block.node == noNode || !m_filterRun->isPending(block.node))
+                continue;
+            const bool parentPending = block.parentBlock >= 0 && layout.blocks[block.parentBlock].node != noNode
+                                       && m_filterRun->isPending(layout.blocks[block.parentBlock].node);
+            if (!parentPending)
+                painter.fillRect(block.rect, QColor(255, 255, 255, 140));
+        }
+    }
 }
 
 void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double lighten, bool headerOnly) const
@@ -284,9 +315,19 @@ void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double light
         }
         painter.setPen(Qt::black);
         const QRectF textRect = header.adjusted(3, 0, -3, 0);
+        // A folder that meets a folder condition of the filter has a bold header (8.6.7)
+        const bool bold = m_filterRun && m_filterRun->isActive() && m_filterRun->isMatchingFolder(block.node);
+        painter.save();
+        if (bold) {
+            QFont boldFont = painter.font();
+            boldFont.setBold(true);
+            painter.setFont(boldFont);
+        }
+        const QFontMetricsF headerMetrics(painter.font());
         painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
-                         metrics.elidedText(headerText(block.node, block.level == 0), Qt::ElideRight,
-                                            textRect.width()));
+                         headerMetrics.elidedText(headerText(block.node, block.level == 0), Qt::ElideRight,
+                                                  textRect.width()));
+        painter.restore();
     } else {
         painter.fillRect(rect, colours.fill);
         painter.setPen(colours.border);
@@ -447,8 +488,12 @@ QString MapWidget::toolTipText(NodeIndex node) const
     QStringList lines;
     lines << tree.name(node);
     if (item.isFolder()) {
-        lines << sizeText(item.size) + QStringLiteral(" [") + sizeText(item.diskSize) + QStringLiteral("]");
-        lines << QStringLiteral("Containing: %1 items").arg(item.itemCount);
+        // Under a filter, the totals of what matches below it (8.2)
+        const bool filtered = m_filterRun && m_filterRun->isActive();
+        const qint64 length = filtered ? m_filterRun->shownLength(node) : item.size;
+        const qint64 count = filtered ? m_filterRun->shownItemCount(node) : item.itemCount;
+        lines << sizeText(length) + QStringLiteral(" [") + sizeText(shownSize(node)) + QStringLiteral("]");
+        lines << QStringLiteral("Containing: %1 items").arg(count);
         lines << QStringLiteral("(Double click to zoom)");
         return lines.join(QLatin1Char('\n'));
     }

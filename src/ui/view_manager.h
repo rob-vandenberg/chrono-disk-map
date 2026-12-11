@@ -3,14 +3,16 @@
 #include "core/file_tree.h"
 
 #include <QObject>
+#include <QPointer>
 #include <QTimer>
 #include <memory>
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.0.12
+// view_manager.h 0.1.13
 
 // --- Version history ----------------------------------------------------
+// v0.1.13: The views, for "Filtering..."
 // v0.0.12: The scans' combined progress in the master status
 // v0.0.9: The navigation actions
 // v0.0.8: Initial release
@@ -51,5 +53,6 @@ private:
     MainWindow* m_window;
     const AppSettings& m_settings;
     std::vector<MasterScan> m_scans;
+    QList<QPointer<ViewWindow>> m_views;  // every open view; a closed one turns null
     QTimer m_statusTimer;  // updates the master status while a scan runs
 };
