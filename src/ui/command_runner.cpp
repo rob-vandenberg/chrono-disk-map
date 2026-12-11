@@ -18,9 +18,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// command_runner.cpp 0.2.21
+// command_runner.cpp 0.2.22
 
 // --- Version history ----------------------------------------------------
+// v0.2.22: Autoclose waits until every scan and filter of the command line has finished
 // v0.2.21: Initial release
 
 namespace {
@@ -57,8 +58,10 @@ bool CommandRunner::run(const std::vector<Command>& commands)
                 // A path typed relative to the folder the program was started in ("scan .")
                 const QString path = QFileInfo(typed).absoluteFilePath();
                 ViewWindow* view = command.kind == Command::Kind::scan ? m_views->openView(path) : m_views->openSnapshot(path);
-                if (view)
+                if (view) {
                     last << view;
+                    m_opened << view;
+                }
                 else
                     ++m_failures;  // the view manager told the person why
             }
@@ -141,6 +144,11 @@ void CommandRunner::check()
             ++pending;
     }
     if (!m_exports.empty())
+        return;
+    // Autoclose without an export still waits for the scans and filters to finish (the owner, Q16)
+    if (m_autoclose && std::any_of(m_opened.cbegin(), m_opened.cend(), [](const QPointer<ViewWindow>& view) {
+            return view && (view->scanner()->isScanning() || view->isFiltering());
+        }))
         return;
     m_timer.stop();
     qApp->removeEventFilter(this);

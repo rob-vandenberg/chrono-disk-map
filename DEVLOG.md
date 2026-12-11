@@ -184,3 +184,8 @@ waiting exports and the autoclose; an unknown command gives a message naming it.
 folder the program was started in. With autoclose, nothing waits for a click: a path that cannot be opened goes to
 the log console and the terminal. The Help menu items stay as they are. A test presses every key of chapter 17. Tests:
 `test_command_line`, `test_command_runner`, and `every_key_of_chapter_17_does_its_work` in `test_views`.
+
+## 0.2.22 (12 December 2026)
+
+Autoclose waits until every scan and filter the command line started has finished, also without an export (the
+owner). Test: `autoclose_without_an_export_waits_for_the_scan` in `test_command_runner`.

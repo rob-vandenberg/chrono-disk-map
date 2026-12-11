@@ -10,9 +10,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// command_runner.h 0.2.21
+// command_runner.h 0.2.22
 
 // --- Version history ----------------------------------------------------
+// v0.2.22: Autoclose waits until every scan and filter of the command line has finished
 // v0.2.21: Initial release
 
 class MainWindow;
@@ -63,6 +64,7 @@ private:
     ViewManager* m_views;
     std::vector<std::unique_ptr<PendingExport>> m_exports;
     bool m_autoclose = false;
+    QList<QPointer<ViewWindow>> m_opened;  // every view the command line opened
     int m_failures = 0;
     QTimer m_timer;
 };

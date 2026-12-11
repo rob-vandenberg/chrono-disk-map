@@ -474,7 +474,8 @@ File > Exit and closing the main window quit at once, without a question; runnin
 3. `filter "<filter>"`: applies the filter to the view of the scan or load just before it.
 4. `export "<name>" "<file>"`: when that view's scan has finished, exports it with the named configuration
    (case-sensitive) to the file. Any filter change, stop or other action by the user cancels the automatic export.
-5. `autoclose`: quits the program after all automatic exports are done; any action by the user cancels it.
+5. `autoclose`: quits the program after all automatic exports are done, and in any case not before every scan and
+   filter the command line started has finished; any action by the user cancels it.
 
 Example: `chrono-disk-map scan "/home" filter ">1gb" export "Simple file list" "big-files.txt" autoclose`.
 

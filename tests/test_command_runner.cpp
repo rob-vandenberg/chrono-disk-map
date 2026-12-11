@@ -18,9 +18,10 @@
 #include <QtTest/qtestspontaneevent.h>
 
 // --- Version ------------------------------------------------------------
-// test_command_runner.cpp 0.2.21
+// test_command_runner.cpp 0.2.22
 
 // --- Version history ----------------------------------------------------
+// v0.2.22: Autoclose without an export waits for the scan
 // v0.2.21: Initial release
 
 // Running the command line (SPECIFICATION.md 15.4): views, filter, export when the scan is done, autoclose, and the
@@ -34,6 +35,7 @@ private slots:
     void scan_filter_export_and_autoclose();
     void an_unknown_configuration_fails_and_still_closes();
     void the_person_taking_over_cancels_what_waits();
+    void autoclose_without_an_export_waits_for_the_scan();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -155,6 +157,25 @@ void TestCommandRunner::the_person_taking_over_cancels_what_waits()
     QTest::qWait(500);
     QVERIFY(finished.isEmpty());  // no autoclose
     QVERIFY(!QFile::exists(place.filePath(QStringLiteral("sum.txt"))));
+}
+
+void TestCommandRunner::autoclose_without_an_export_waits_for_the_scan()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    CommandRunner runner(&window, &views);
+    bool scanDoneAtClose = false;
+    connect(&runner, &CommandRunner::finished, this, [&views, &scanDoneAtClose] {
+        scanDoneAtClose = !views.activeView()->scanner()->isScanning() && !views.activeView()->isFiltering();
+    });
+    QSignalSpy finished(&runner, &CommandRunner::finished);
+    QVERIFY(runner.run(commands({QStringLiteral("scan"), place.path(), QStringLiteral("filter"), QStringLiteral(">1mb"),
+                                 QStringLiteral("autoclose")})));
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.first().first().toInt(), 0);
+    QVERIFY(scanDoneAtClose);
 }
 
 QTEST_MAIN(TestCommandRunner)
