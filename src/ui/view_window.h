@@ -8,9 +8,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.1.15
+// view_window.h 0.1.16
 
 // --- Version history ----------------------------------------------------
+// v0.1.16: The full right-click menu, Rename
 // v0.1.15: Keeping the place by its path through a new master scan or a scan of the view
 // v0.1.14: The right-click menu, Move to Trash, the colour tags
 // v0.1.13: The filter: applying it in portions, its progress, a filter that cannot be read in red
@@ -21,6 +22,7 @@
 struct AppSettings;
 class MapWidget;
 class QLabel;
+class QMenu;
 class StatusProgress;
 class QLineEdit;
 class QPushButton;
@@ -69,6 +71,10 @@ public:
     void removeAllTags();
     // The right-click menu of an element (6.5)
     void showMenu(NodeIndex node, const QPoint& globalPosition);
+    // Puts the items of an element's menu into a menu
+    void fillMenu(QMenu& menu, NodeIndex node);
+    // Asks for a new name, then renames the element on the disk and in the map
+    void renameElement(NodeIndex node);
     // Asks, then moves an element to the Trash; it leaves the map when that worked (R-21)
     void moveToTrash(NodeIndex node);
 

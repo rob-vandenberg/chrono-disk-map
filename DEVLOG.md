@@ -133,3 +133,12 @@ master scan" throws the tree away and scans the start place again, every view on
 to its folder once the scan has read it; "Scan entire view using master scan" reads the active view's focus folder
 again, and a view inside it moves up and comes back the same way. A place the person goes to meanwhile always wins.
 The owner's coloured application icon is part of this version. Tests: `test_views`.
+
+## 0.1.16 (11 December 2026)
+
+The full right-click menu (6.5, the owner: everything of the reference's menu that Linux supports): Open with (the
+programs for the element's kind from the desktop entries and mimeapps.list, the default first, Other Application...),
+Open Terminal Here, the actions installed programs add with KDE's description files, Compress and Extract Here (Ark or
+File Roller), Send to device (KDE Connect), Copy and Cut for any file manager, Rename (on the disk and in the map;
+a folder renamed during a scan is read again), Properties. KDE's compiled menu plugins are not offered: they cannot be
+loaded with the program's own Qt. Tests: `test_desktop_files`, `test_views`.

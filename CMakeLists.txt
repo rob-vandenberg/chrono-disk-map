@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.1.15 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.1.16 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.1.15
+# CMakeLists.txt 0.1.16
 
 # --- Version history ----------------------------------------------------
+# v0.1.16: The full right-click menu
 # v0.1.15: Several views, the new master scan and the scan of a view
 # v0.1.14: The colour tags and the right-click menu
 # v0.1.13: The filter
@@ -31,6 +32,10 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 add_library(chrono_disk_map_core STATIC
     src/core/age_text.cpp
     src/core/age_text.h
+    src/core/applications.cpp
+    src/core/applications.h
+    src/core/desktop_entry.cpp
+    src/core/desktop_entry.h
     src/core/file_tree.cpp
     src/core/file_tree.h
     src/core/filter.cpp
@@ -39,6 +44,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/filter_run.h
     src/core/folder_reader.cpp
     src/core/folder_reader.h
+    src/core/launcher.cpp
+    src/core/launcher.h
     src/core/map_layout.cpp
     src/core/map_layout.h
     src/core/mount_table.cpp
@@ -49,6 +56,8 @@ add_library(chrono_disk_map_core STATIC
     src/core/partition_space.h
     src/core/scanner.cpp
     src/core/scanner.h
+    src/core/service_menus.cpp
+    src/core/service_menus.h
     src/core/size_text.cpp
     src/core/size_text.h
 )
@@ -59,12 +68,16 @@ target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
 add_library(chrono_disk_map_ui STATIC
     src/ui/app_settings.cpp
     src/ui/app_settings.h
+    src/ui/file_clipboard.cpp
+    src/ui/file_clipboard.h
     src/ui/main_window.cpp
     src/ui/main_window.h
     src/ui/map_colours.cpp
     src/ui/map_colours.h
     src/ui/map_widget.cpp
     src/ui/map_widget.h
+    src/ui/properties_dialog.cpp
+    src/ui/properties_dialog.h
     src/ui/start_dialog.cpp
     src/ui/start_dialog.h
     src/ui/status_progress.cpp

@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// file_tree.h 0.1.14
+// file_tree.h 0.1.16
 
 // --- Version history ----------------------------------------------------
+// v0.1.16: Renaming an element
 // v0.1.14: Taking one element out of the tree (Move to Trash)
 // v0.0.4: The flag of a node taken out of the tree
 // v0.0.2: Initial release
@@ -95,6 +96,8 @@ public:
     void removeChildren(NodeIndex folder);
     // Takes one element out of its folder (it stays in memory, unreachable) and subtracts its totals.
     void removeNode(NodeIndex index);
+    // Gives an element a new name (after it was renamed on the disk)
+    void setName(NodeIndex index, const QByteArray& name);
     void setFlags(NodeIndex index, quint16 flags, bool on);
     void setTag(NodeIndex index, int tag);
 

@@ -200,11 +200,26 @@ From top to bottom inside a view window:
    where they were. **Forward** (Shift+Backspace) undoes a Back.
 3. **Upper level** (Ctrl+Up) focuses the parent of the focus, selecting the folder that was left.
 4. **Home** (Ctrl+Home) focuses the start place of the master scan.
-5. **Context menu [Linux]**: the reference shows the operating system's own file menu, which Linux does not have.
-   The program offers instead: "Open" (default application, `QDesktopServices`), "Open containing folder" (file
-   manager), "Copy path", separator, "Zoom in" (folders only), separator, "Move to Trash" (with a confirmation that
-   names the element and its size; the element leaves the map afterwards), separator, the four tag colours and
-   "Remove tag". It never deletes permanently.
+5. **Context menu [Linux]**: the reference shows the operating system's own file menu with what installed
+   programs add to it. The program offers everything of it that Linux supports (the owner, 11 December 2026), in this
+   order; what does not apply to the element is left out:
+   1. "Open" (the default program), "Open with" (the programs installed for that kind of file, the default first,
+      and "Other Application..." to choose any installed program), "Open containing folder", "Open Terminal Here"
+      (the terminal KDE is set to use, otherwise the first installed of konsole, gnome-terminal, xfce4-terminal,
+      xterm).
+   2. The actions installed programs add with KDE's description files (`kio/servicemenus`,
+      `kservices5/ServiceMenus`) that fit the element's kind and work on one element: at the top level, in their own
+      submenu, or under "Actions". A file of the person's own counts only when it is executable, as KDE asks.
+   3. "Compress" (Ark: "Here (as ZIP)", "Here (as TAR.GZ)"; or File Roller's "Compress..."), "Extract Here" on
+      archives, and "Send to device" (the paired KDE Connect devices within reach), each only when its program is
+      installed. KDE's compiled menu plugins cannot be loaded by this program and are not offered.
+   4. "Copy" and "Cut" (for Paste in any file manager), "Copy path", "Rename..." (a name that exists, holds "/" or is
+      empty is refused with a message; the element keeps its place under its new name).
+   5. "Zoom in" (folders only), "Move to Trash" (with a confirmation that names the element and its size; the element
+      leaves the map afterwards), the four tag colours and "Remove tag", and "Properties" (name, place, kind, size,
+      size on disk, items, owner, permissions, times).
+   6. The top folder of the scan can be neither renamed nor moved to the Trash. The program never deletes
+      permanently.
 
 ## 7. Detail level
 

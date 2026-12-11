@@ -4,15 +4,19 @@
 #include "core/partition_space.h"
 
 #include <QElapsedTimer>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSet>
+#include <sys/stat.h>
 #include <QThread>
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.1.15
+// scanner.cpp 0.1.16
 
 // --- Version history ----------------------------------------------------
+// v0.1.16: Renaming an element on the disk and in the tree
 // v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
 // v0.1.14: Taking an element out after it went to the Trash; the colour tags
 // v0.0.12: The expected total of a partition's scan, for its progress
@@ -154,6 +158,42 @@ void Scanner::setTag(NodeIndex index, int tag)
         return;
     m_tree->setTag(index, tag);
     emit tagsChanged();
+}
+
+bool Scanner::renameElement(NodeIndex index, const QString& newName, QString* error)
+{
+    auto refuse = [error](const QString& reason) {
+        if (error)
+            *error = reason;
+        return false;
+    };
+    if (!m_tree || index == m_tree->root() || m_tree->node(index).flags & NodeFlag::removed)
+        return refuse(QStringLiteral("This element cannot be renamed."));
+    // Spaces at the ends of a name are allowed on Linux: the name is taken as typed
+    const QString name = newName;
+    if (name.trimmed().isEmpty() || name == QStringLiteral(".") || name == QStringLiteral(".."))
+        return refuse(QStringLiteral("Please give a name."));
+    if (name.contains(QLatin1Char('/')))
+        return refuse(QStringLiteral("A name cannot hold \"/\"."));
+    const QByteArray from = m_tree->pathBytes(index);
+    const QByteArray folder = m_tree->pathBytes(m_tree->node(index).parent);
+    const QString to = QFile::decodeName(folder) + (folder.endsWith('/') ? QString() : QStringLiteral("/")) + name;
+    // On a disk that ignores capitals (a FAT stick) "A.txt" is the same file as "a.txt": that is no clash
+    struct stat fromStatus {};
+    struct stat toStatus {};
+    const bool sameFile = ::lstat(from.constData(), &fromStatus) == 0
+                          && ::lstat(QFile::encodeName(to).constData(), &toStatus) == 0
+                          && fromStatus.st_dev == toStatus.st_dev && fromStatus.st_ino == toStatus.st_ino;
+    if ((QFileInfo::exists(to) || QFileInfo(to).isSymLink()) && !sameFile)
+        return refuse(QStringLiteral("\"%1\" already exists.").arg(name));
+    if (!QDir().rename(QFile::decodeName(from), to))
+        return refuse(QStringLiteral("\"%1\" could not be renamed.").arg(QFile::decodeName(from)));
+    m_tree->setName(index, QFile::encodeName(name));
+    emit elementRenamed(index);
+    // A running scan may still read below a renamed folder by its old path: it reads it again by the new one
+    if (isRunning() && m_tree->node(index).isFolder())
+        rescan(index);
+    return true;
 }
 
 void Scanner::removeTagsBelow(NodeIndex folder)

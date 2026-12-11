@@ -4,9 +4,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// file_tree.cpp 0.1.14
+// file_tree.cpp 0.1.16
 
 // --- Version history ----------------------------------------------------
+// v0.1.16: Renaming an element
 // v0.1.14: Taking one element out of the tree (Move to Trash)
 // v0.0.2: Initial release
 
@@ -160,6 +161,14 @@ void FileTree::removeNode(NodeIndex index)
     }
     const Node& item = m_nodes[index];
     addToTotals(parent, -item.size, -item.diskSize, -(static_cast<qint64>(item.itemCount) + 1));
+}
+
+void FileTree::setName(NodeIndex index, const QByteArray& name)
+{
+    Node& item = m_nodes[index];
+    item.name = m_names.store(name);
+    item.nameLength = static_cast<quint16>(std::min<qsizetype>(name.size(), 0xffff));
+    ++m_revision;
 }
 
 void FileTree::setTag(NodeIndex index, int tag)

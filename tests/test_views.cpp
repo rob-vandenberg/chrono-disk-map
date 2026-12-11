@@ -1,7 +1,10 @@
+#include "core/launcher.h"
 #include "core/scanner.h"
 #include "ui/app_settings.h"
+#include "ui/file_clipboard.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
+#include "ui/properties_dialog.h"
 #include "ui/view_manager.h"
 #include "ui/view_window.h"
 
@@ -10,7 +13,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QInputDialog>
 #include <QMenu>
+#include <QMimeData>
 #include <QMessageBox>
 #include <QTimer>
 #include <QPushButton>
@@ -22,9 +27,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.1.15
+// test_views.cpp 0.1.16
 
 // --- Version history ----------------------------------------------------
+// v0.1.16: The full right-click menu, Rename, Copy and Cut, Properties (6.5)
 // v0.1.15: The Windows menu's list, the two tilings, a new master scan, the scan of a view (chapter 12, 4.9)
 // v0.1.14: The colour tags and their keys, Move to Trash (chapter 9, 6.5)
 // v0.1.13: The filter (chapter 8)
@@ -52,6 +58,10 @@ private slots:
     void the_windows_menu_lists_the_views_and_the_tilings_differ();
     void a_new_master_scan_reads_everything_again_and_keeps_the_place();
     void scanning_a_view_again_brings_in_what_changed();
+    void the_menu_offers_what_fits_the_element();
+    void rename_changes_the_name_on_the_disk_and_in_the_map_or_refuses();
+    void copy_and_cut_put_the_element_on_the_clipboard_for_file_managers();
+    void properties_show_the_element();
 
 private:
     static void makePlace(const QTemporaryDir& place);
@@ -548,6 +558,128 @@ void TestViews::scanning_a_view_again_brings_in_what_changed()
     waitUntilReady(inner);
     QTest::qWait(300);
     QCOMPARE(inner->map()->focus(), chosen);
+}
+
+static QStringList menuTexts(const QMenu& menu)
+{
+    QStringList texts;
+    for (QAction* action : menu.actions())
+        if (!action->isSeparator())
+            texts << action->text();
+    return texts;
+}
+
+void TestViews::the_menu_offers_what_fits_the_element()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    QFile archive(place.filePath(QStringLiteral("box.zip")));
+    QVERIFY(archive.open(QIODevice::WriteOnly));
+    archive.write(QByteArray("PK\x03\x04", 4) + QByteArray(100, '\0'));
+    archive.close();
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    QMenu fileMenu;
+    view->fillMenu(fileMenu, nodeNamed(tree, QStringLiteral("notes.txt")));
+    const QStringList file = menuTexts(fileMenu);
+    for (const char* item : {"Open", "Open with", "Open containing folder", "Copy", "Cut", "Copy path", "Rename...",
+                             "Move to Trash", "Red", "Remove tag", "Properties"})
+        QVERIFY2(file.contains(QLatin1String(item)), item);
+    QVERIFY(!file.contains(QStringLiteral("Zoom in")));       // a file
+    QVERIFY(!file.contains(QStringLiteral("Extract Here")));  // not an archive
+    QCOMPARE(file.contains(QStringLiteral("Open Terminal Here")), !terminalCommand().isEmpty());
+    QMenu folderMenu;
+    view->fillMenu(folderMenu, nodeNamed(tree, QStringLiteral("photos")));
+    QVERIFY(menuTexts(folderMenu).contains(QStringLiteral("Zoom in")));
+    QVERIFY(!menuTexts(folderMenu).contains(QStringLiteral("Send to device")));  // a folder is not sent
+    QMenu archiveMenu;
+    view->fillMenu(archiveMenu, nodeNamed(tree, QStringLiteral("box.zip")));
+    QCOMPARE(menuTexts(archiveMenu).contains(QStringLiteral("Extract Here")), archiveTool() != ArchiveTool::none);
+    // The top folder of the scan keeps its name and place
+    QMenu topMenu;
+    view->fillMenu(topMenu, tree.root());
+    for (QAction* action : topMenu.actions())
+        if (action->text() == QStringLiteral("Rename...") || action->text() == QStringLiteral("Move to Trash"))
+            QVERIFY(!action->isEnabled());
+}
+
+void TestViews::rename_changes_the_name_on_the_disk_and_in_the_map_or_refuses()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    Scanner* scanner = view->scanner();
+    const FileTree& tree = *scanner->tree();
+    const NodeIndex notes = nodeNamed(tree, QStringLiteral("notes.txt"));
+    QString error;
+    // Refused: a name that exists, one with "/", an empty one; nothing changes
+    QVERIFY(!scanner->renameElement(notes, QStringLiteral("photos"), &error));
+    QVERIFY(error.contains(QStringLiteral("already exists")));
+    QVERIFY(!scanner->renameElement(notes, QStringLiteral("a/b"), &error));
+    QVERIFY(!scanner->renameElement(notes, QStringLiteral("  "), &error));
+    QVERIFY(!scanner->renameElement(tree.root(), QStringLiteral("other"), &error));
+    QVERIFY(QFileInfo::exists(place.filePath(QStringLiteral("notes.txt"))));
+    QCOMPARE(tree.name(notes), QStringLiteral("notes.txt"));
+    // Renamed on the disk and in the map, in its place
+    QVERIFY(scanner->renameElement(notes, QStringLiteral("letters.txt"), &error));
+    QVERIFY(QFileInfo::exists(place.filePath(QStringLiteral("letters.txt"))));
+    QVERIFY(!QFileInfo::exists(place.filePath(QStringLiteral("notes.txt"))));
+    QCOMPARE(tree.name(notes), QStringLiteral("letters.txt"));
+    QCOMPARE(tree.path(notes), place.filePath(QStringLiteral("letters.txt")));
+    // Through the window: the name typed in the question is used
+    QTimer::singleShot(0, [] {
+        auto* dialog = qobject_cast<QInputDialog*>(QApplication::activeModalWidget());
+        QVERIFY(dialog);
+        dialog->setTextValue(QStringLiteral("final.txt"));
+        dialog->accept();
+    });
+    view->renameElement(notes);
+    QCOMPARE(tree.name(notes), QStringLiteral("final.txt"));
+    QVERIFY(QFileInfo::exists(place.filePath(QStringLiteral("final.txt"))));
+    // Spaces at the ends of a name are kept, as Linux allows them
+    QVERIFY(scanner->renameElement(notes, QStringLiteral(" spaced "), &error));
+    QVERIFY(QFileInfo::exists(place.filePath(QStringLiteral(" spaced "))));
+    QCOMPARE(tree.name(notes), QStringLiteral(" spaced "));
+}
+
+void TestViews::copy_and_cut_put_the_element_on_the_clipboard_for_file_managers()
+{
+    const QString path = QStringLiteral("/home/someone/a b.txt");
+    std::unique_ptr<QMimeData> copied(fileMimeData(path, false));
+    QCOMPARE(copied->urls(), QList<QUrl>{QUrl::fromLocalFile(path)});
+    QCOMPARE(copied->data(QStringLiteral("application/x-kde-cutselection")), QByteArray("0"));
+    QCOMPARE(copied->data(QStringLiteral("x-special/gnome-copied-files")),
+             QByteArray("copy\nfile:///home/someone/a%20b.txt"));
+    std::unique_ptr<QMimeData> cut(fileMimeData(path, true));
+    QCOMPARE(cut->data(QStringLiteral("application/x-kde-cutselection")), QByteArray("1"));
+    QVERIFY(cut->data(QStringLiteral("x-special/gnome-copied-files")).startsWith("cut\n"));
+}
+
+void TestViews::properties_show_the_element()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    MainWindow window;
+    ViewManager views(&window, m_settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex photos = nodeNamed(tree, QStringLiteral("photos"));
+    PropertiesDialog properties(tree, photos, view);
+    QCOMPARE(properties.valueOf(QStringLiteral("Name:")), QStringLiteral("photos"));
+    QCOMPARE(properties.valueOf(QStringLiteral("Place:")), place.path());
+    QVERIFY(properties.valueOf(QStringLiteral("Contains:")).startsWith(QStringLiteral("3 items")));
+    QVERIFY(properties.valueOf(QStringLiteral("Size:")).contains(QLocale().toString(tree.node(photos).size)));
+    QCOMPARE(properties.valueOf(QStringLiteral("Permissions:")).size(), 9);
 }
 
 QTEST_MAIN(TestViews)

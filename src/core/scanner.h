@@ -16,9 +16,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// scanner.h 0.1.15
+// scanner.h 0.1.16
 
 // --- Version history ----------------------------------------------------
+// v0.1.16: Renaming an element on the disk and in the tree
 // v0.1.15: Finding a folder by its path; telling the views when the tree is replaced or read again
 // v0.1.14: Taking an element out after it went to the Trash; the colour tags
 // v0.0.12: The expected total of a partition's scan, for its progress
@@ -47,6 +48,8 @@ public:
     void removeElement(NodeIndex index);
     // The colour tags belong to the master scan (SPECIFICATION.md 9.5): every view on it sees a change
     void setTag(NodeIndex index, int tag);
+    // Renames an element on the disk and in the tree; false, with the reason, when the disk refused
+    bool renameElement(NodeIndex index, const QString& newName, QString* error = nullptr);
     void removeTagsBelow(NodeIndex folder);
     // Stops every worker; what was read so far stays in the tree.
     void stop();
@@ -69,6 +72,8 @@ signals:
     void elementRemoved(NodeIndex index);
     // A tag was set or removed
     void tagsChanged();
+    // An element got a new name
+    void elementRenamed(NodeIndex index);
     // A new start throws the tree away: before (the old tree can still be read) and after (the new one is there)
     void aboutToReplaceTree();
     void treeReplaced();
