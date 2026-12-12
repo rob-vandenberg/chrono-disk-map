@@ -53,6 +53,9 @@ Conventions:
 
 Twelve buttons of 32 x 32 pixel icons, in five groups divided by separators. Each has a tooltip with its name and
 key. Disabled buttons are drawn in grey. Icons are our own SVG files in `art/` (rule G-51 for the application icon).
+Every icon of the program, in every window, menu and the status bar, is drawn by us; none comes from the desktop's
+icon theme, so they show the same as root and under every theme (the owner, 12 December 2026). The one exception:
+"Open with" and the desktop's service-menu actions show the icon of the program they start.
 
 | # | Tooltip text | Key | Icon idea (our own drawing) | Kind |
 |---|---|---|---|---|

@@ -206,3 +206,10 @@ Every folder knows how many levels lie below it. More detail stops at the deepes
 while a scan runs) and is greyed out there; after the scan, a change on the disk or a move to a shallower focus, a
 higher level comes down, so every Less detail changes the picture. The status bar shows the detail level with a
 magnifying glass; its signs are 24 by 24 pixels. Tests in `test_file_tree` and `test_views`.
+
+## 0.3.25 (12 December 2026)
+
+Every icon is drawn by us: 21 new SVG files in `art/` (`icon-*.svg`) for the status bar, the log console, the
+settings tabs, the right-click menu and the export window. None comes from the desktop's theme any more, so the root
+instance shows them too. "Open with" keeps the icon of the program it starts. Test:
+`every_icon_is_our_own_and_shows_without_a_desktop_theme` in `test_views`.

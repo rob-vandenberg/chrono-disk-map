@@ -12,6 +12,8 @@
 #include "ui/properties_dialog.h"
 #include "ui/view_manager.h"
 #include "ui/view_window.h"
+#include "ui/settings_dialog.h"
+#include "ui/export_window.h"
 
 #include <QDir>
 #include <QApplication>
@@ -29,13 +31,17 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTabWidget>
+#include <QToolBar>
+#include <QWidgetAction>
 #include <QTest>
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.3.24
+// test_views.cpp 0.3.25
 
 // --- Version history ----------------------------------------------------
+// v0.3.25: Every icon is our own and shows without a desktop theme
 // v0.3.24: More detail stops at the deepest level; the level shows in the status bar
 // v0.3.23: The log's sign in the status bar; the console never opens by itself
 // v0.2.21: Every key of chapter 17
@@ -76,6 +82,7 @@ private slots:
     void the_log_console_never_opens_by_itself_and_the_sign_counts_its_lines();
     void as_root_nothing_on_the_disk_is_changed();
     void more_detail_stops_at_the_deepest_level_and_the_level_shows();
+    void every_icon_is_our_own_and_shows_without_a_desktop_theme();
     void a_change_on_the_disk_shows_in_the_view_and_the_log();
     void a_filter_follows_changes_without_starting_over();
     void a_snapshot_opens_as_a_view_of_its_own();
@@ -1032,6 +1039,46 @@ void TestViews::more_detail_stops_at_the_deepest_level_and_the_level_shows()
     QTRY_COMPARE_WITH_TIMEOUT(view->map()->detailLevel(), 2, 5000);
     QCOMPARE(detailSign->text(), QStringLiteral("2"));
     QVERIFY(!window.moreDetailAction->isEnabled());
+}
+
+void TestViews::every_icon_is_our_own_and_shows_without_a_desktop_theme()
+{
+    // The test platform has no icon theme, as root has none: every icon must still be there
+    QTemporaryDir place;
+    makePlace(place);
+    AppSettings settings;
+    MainWindow window;
+    ViewManager views(&window, settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    for (const char* sign : {"logSign", "detailSign"})
+        QVERIFY2(!window.findChild<QToolButton*>(QLatin1String(sign))->icon().isNull(), sign);
+    QVERIFY(!window.logConsole()->trashAction->icon().isNull());
+    QVERIFY(!window.logConsole()->dismissAction->icon().isNull());
+    SettingsDialog dialog(settings);
+    for (int tab = 0; tab < dialog.tabs()->count(); ++tab)
+        QVERIFY2(!dialog.tabs()->tabIcon(tab).isNull(), qPrintable(dialog.tabs()->tabText(tab)));
+    QMenu menu;
+    view->fillMenu(menu, nodeNamed(*view->scanner()->tree(), QStringLiteral("notes.txt")));
+    for (const char* item : {"Copy", "Cut", "Rename...", "Move to Trash", "Properties"}) {
+        bool found = false;
+        for (QAction* action : menu.actions())
+            if (action->text() == QLatin1String(item)) {
+                QVERIFY2(!action->icon().isNull(), item);
+                found = true;
+            }
+        QVERIFY2(found, item);
+    }
+    ExportWindow exporter(*view->scanner()->tree(), view->map()->focus(), nullptr);
+    const QList<QAction*> tools = exporter.findChild<QToolBar*>()->actions();
+    QVERIFY(!tools.isEmpty());
+    for (QAction* action : tools)
+        if (!action->isSeparator() && !action->text().isEmpty() && !qobject_cast<QWidgetAction*>(action))
+            QVERIFY2(!action->icon().isNull(), qPrintable(action->text()));
+    for (QToolButton* button : exporter.findChildren<QToolButton*>())
+        if (button->isCheckable())  // Edit configuration
+            QVERIFY(!button->icon().isNull());
 }
 
 QTEST_MAIN(TestViews)

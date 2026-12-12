@@ -33,9 +33,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.3.24
+// view_window.cpp 0.3.25
 
 // --- Version history ----------------------------------------------------
+// v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.24: The detail level stops at the deepest level below the focus
 // v0.3.23: As root, Rename and Move to Trash are off
 // v0.2.21: A filter from the command line
@@ -365,7 +366,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
         QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
     });
     if (!terminalCommand().isEmpty()) {
-        menu.addAction(QIcon::fromTheme(QStringLiteral("utilities-terminal")), QStringLiteral("Open Terminal Here"),
+        menu.addAction(QIcon(QStringLiteral(":/icon-menu-terminal.svg")), QStringLiteral("Open Terminal Here"),
                        this, [path, failed] {
             const QFileInfo info(path);
             if (!openTerminalIn(info.isDir() ? path : info.absolutePath()))
@@ -391,7 +392,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     }
     const ArchiveTool tool = archiveTool();
     if (tool == ArchiveTool::ark) {
-        QMenu* compressMenu = menu.addMenu(QIcon::fromTheme(QStringLiteral("ark")), QStringLiteral("Compress"));
+        QMenu* compressMenu = menu.addMenu(QIcon(QStringLiteral(":/icon-menu-compress.svg")), QStringLiteral("Compress"));
         for (const QString& suffix : {QStringLiteral("zip"), QStringLiteral("tar.gz")}) {
             compressMenu->addAction(QStringLiteral("Here (as %1)").arg(suffix.toUpper()), this, [path, suffix, failed] {
                 if (!compress(ArchiveTool::ark, path, suffix))
@@ -412,7 +413,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     }
     if (programExists(QStringLiteral("kdeconnect-cli")) && !folder) {
         // The devices are asked for when the submenu opens: KDE Connect may take a moment to answer
-        QMenu* devices = menu.addMenu(QIcon::fromTheme(QStringLiteral("kdeconnect")), QStringLiteral("Send to device"));
+        QMenu* devices = menu.addMenu(QIcon(QStringLiteral(":/icon-menu-send-to-device.svg")), QStringLiteral("Send to device"));
         connect(devices, &QMenu::aboutToShow, this, [this, devices, path, failed] {
             // Asked without waiting: the window goes on while KDE Connect answers
             devices->clear();
@@ -449,12 +450,12 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     }
 
     menu.addSeparator();
-    menu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), QStringLiteral("Copy"), this,
+    menu.addAction(QIcon(QStringLiteral(":/icon-menu-copy.svg")), QStringLiteral("Copy"), this,
                    [path] { copyFileToClipboard(path, false); });
-    menu.addAction(QIcon::fromTheme(QStringLiteral("edit-cut")), QStringLiteral("Cut"), this,
+    menu.addAction(QIcon(QStringLiteral(":/icon-menu-cut.svg")), QStringLiteral("Cut"), this,
                    [path] { copyFileToClipboard(path, true); });
     menu.addAction(QStringLiteral("Copy path"), this, [path] { QApplication::clipboard()->setText(path); });
-    QAction* rename = menu.addAction(QIcon::fromTheme(QStringLiteral("edit-rename")), QStringLiteral("Rename..."),
+    QAction* rename = menu.addAction(QIcon(QStringLiteral(":/icon-pencil.svg")), QStringLiteral("Rename..."),
                                      this, [this, node] { renameElement(node); });
     // The place of the scan itself keeps its name; a snapshot is a picture of the past and never changes today's files
     rename->setEnabled(node != tree.root() && !m_scanner->isSnapshot() && !runsAsRoot());
@@ -464,7 +465,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
         zoom->setEnabled(node != m_map->focus());
     }
     menu.addSeparator();
-    QAction* trash = menu.addAction(QIcon::fromTheme(QStringLiteral("user-trash")), QStringLiteral("Move to Trash"),
+    QAction* trash = menu.addAction(QIcon(QStringLiteral(":/icon-trash.svg")), QStringLiteral("Move to Trash"),
                                     this, [this, node] { moveToTrash(node); });
     trash->setEnabled(node != tree.root() && !m_scanner->isSnapshot() && !runsAsRoot());  // the place of the scan itself stays
     menu.addSeparator();
@@ -479,7 +480,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     QAction* untag = menu.addAction(QStringLiteral("Remove tag"), this, [this, node] { m_scanner->setTag(node, 0); });
     untag->setEnabled(current != 0);
     menu.addSeparator();
-    menu.addAction(QIcon::fromTheme(QStringLiteral("document-properties")), QStringLiteral("Properties"), this,
+    menu.addAction(QIcon(QStringLiteral(":/icon-menu-properties.svg")), QStringLiteral("Properties"), this,
                    [this, node] {
         PropertiesDialog properties(*m_scanner->tree(), node, this);
         properties.exec();

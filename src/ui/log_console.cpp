@@ -9,9 +9,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// log_console.cpp 0.3.23
+// log_console.cpp 0.3.25
 
 // --- Version history ----------------------------------------------------
+// v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.23: The console never opens by itself; it tells how many lines it holds
 // v0.2.17: Initial release
 
@@ -22,9 +23,9 @@ LogConsole::LogConsole(QWidget* parent)
     setObjectName(QStringLiteral("logConsole"));
     auto* bar = new QToolBar(this);
     bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    trashAction = bar->addAction(QIcon::fromTheme(QStringLiteral("edit-clear-history")), QStringLiteral("Trash log"));
+    trashAction = bar->addAction(QIcon(QStringLiteral(":/icon-trash.svg")), QStringLiteral("Trash log"));
     trashAction->setToolTip(QStringLiteral("Trash log"));
-    dismissAction = bar->addAction(QIcon::fromTheme(QStringLiteral("dialog-close")), QStringLiteral("Dismiss console"));
+    dismissAction = bar->addAction(QIcon(QStringLiteral(":/icon-dismiss.svg")), QStringLiteral("Dismiss console"));
     dismissAction->setToolTip(QStringLiteral("Dismiss console"));
     m_text = new QPlainTextEdit(this);
     m_text->setReadOnly(true);

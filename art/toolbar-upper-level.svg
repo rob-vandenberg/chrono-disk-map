@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
   <defs>
-    <clipPath id="clip-path-1">
+    <clipPath id="clip-path-3">
       <path d="M26.5 8 L18.5 8 L15 10.5 L2.5 10.5 L3.5 27.5 L27.5 27.5 Z"/>
     </clipPath>
-    <clipPath id="clip-path-2">
+    <clipPath id="clip-path-4">
       <path d="M6.5 14.5 L30.5 14.5 L27.5 27.5 L3.5 27.5 Z"/>
     </clipPath>
   </defs>
@@ -12,12 +12,16 @@
   <g id="Layer_1" data-name="Layer 1">
     <g>
       <polygon points="26.5,8 18.5,8 15,10.5 2.5,10.5 3.5,27.5 27.5,27.5" fill="#f2c14e"/>
-      <polygon points="26.5,8 18.5,8 15,10.5 2.5,10.5 3.5,27.5 27.5,27.5" fill="none" stroke="#b07f18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#clip-path-1)"/>
+      <g clip-path="url(#clip-path-3)">
+        <polygon points="26.5,8 18.5,8 15,10.5 2.5,10.5 3.5,27.5 27.5,27.5" fill="none" stroke="#b07f18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
     </g>
     <g>
       <polygon points="6.5,14.5 30.5,14.5 27.5,27.5 3.5,27.5" fill="#f7d77c"/>
-      <polygon points="6.5,14.5 30.5,14.5 27.5,27.5 3.5,27.5" fill="none" stroke="#b07f18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#clip-path-2)"/>
+      <g clip-path="url(#clip-path-4)">
+        <polygon points="6.5,14.5 30.5,14.5 27.5,27.5 3.5,27.5" fill="none" stroke="#b07f18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
     </g>
-    <path d="M13 23 L13 6 M7.5 11.5 L13 5.5 L18.5 11.5" fill="none" stroke="#2e9e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 23 L16 6 M10.5 11.5 L16 5.5 L21.5 11.5" fill="none" stroke="#2e9e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

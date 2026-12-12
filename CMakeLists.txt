@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.3.24 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.3.25 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.3.24
+# CMakeLists.txt 0.3.25
 
 # --- Version history ----------------------------------------------------
+# v0.3.25: Every icon drawn by us, in art/
 # v0.3.24: The detail level stops at the deepest folder and shows in the status bar
 # v0.3.23: Quieter log with a status bar sign; running as root
 # v0.2.22: Autoclose waits for the scan
@@ -116,6 +117,27 @@ add_library(chrono_disk_map_ui STATIC
 )
 target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::Widgets)
 qt_add_resources(chrono_disk_map_ui "icons" PREFIX "/" BASE art FILES
+    art/icon-dismiss.svg
+    art/icon-export-delete.svg
+    art/icon-export-export.svg
+    art/icon-export-import.svg
+    art/icon-export-save.svg
+    art/icon-export-store.svg
+    art/icon-menu-compress.svg
+    art/icon-menu-copy.svg
+    art/icon-menu-cut.svg
+    art/icon-menu-properties.svg
+    art/icon-menu-send-to-device.svg
+    art/icon-menu-terminal.svg
+    art/icon-pencil.svg
+    art/icon-settings-animation.svg
+    art/icon-settings-behavior.svg
+    art/icon-settings-geometry.svg
+    art/icon-settings-look.svg
+    art/icon-settings-styles.svg
+    art/icon-status-detail.svg
+    art/icon-status-warning.svg
+    art/icon-trash.svg
     art/partition-hard-disk.svg
     art/partition-optical.svg
     art/partition-removable.svg

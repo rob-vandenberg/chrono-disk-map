@@ -20,9 +20,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_dialog.cpp 0.3.23
+// settings_dialog.cpp 0.3.25
 
 // --- Version history ----------------------------------------------------
+// v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.23: "Popup log console on event" is gone: the log never opens by itself
 // v0.2.20: Initial release
 
@@ -68,11 +69,11 @@ SettingsDialog::SettingsDialog(const AppSettings& settings, QWidget* parent)
 {
     setWindowTitle(QStringLiteral("Chrono Disk Map Configuration"));
     m_tabs = new QTabWidget(this);
-    m_tabs->addTab(createGeometryTab(), QIcon::fromTheme(QStringLiteral("transform-scale")), QStringLiteral("Geometry"));
-    m_tabs->addTab(createAnimationTab(), QIcon::fromTheme(QStringLiteral("media-playback-start")), QStringLiteral("Animation"));
-    m_tabs->addTab(createBehaviorTab(), QIcon::fromTheme(QStringLiteral("preferences-system")), QStringLiteral("Behavior"));
-    m_tabs->addTab(createLookTab(), QIcon::fromTheme(QStringLiteral("preferences-desktop-theme")), QStringLiteral("Look"));
-    m_tabs->addTab(createStylesTab(), QIcon::fromTheme(QStringLiteral("preferences-desktop-color")), QStringLiteral("Styles"));
+    m_tabs->addTab(createGeometryTab(), QIcon(QStringLiteral(":/icon-settings-geometry.svg")), QStringLiteral("Geometry"));
+    m_tabs->addTab(createAnimationTab(), QIcon(QStringLiteral(":/icon-settings-animation.svg")), QStringLiteral("Animation"));
+    m_tabs->addTab(createBehaviorTab(), QIcon(QStringLiteral(":/icon-settings-behavior.svg")), QStringLiteral("Behavior"));
+    m_tabs->addTab(createLookTab(), QIcon(QStringLiteral(":/icon-settings-look.svg")), QStringLiteral("Look"));
+    m_tabs->addTab(createStylesTab(), QIcon(QStringLiteral(":/icon-settings-styles.svg")), QStringLiteral("Styles"));
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);

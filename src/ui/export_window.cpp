@@ -29,9 +29,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 0.2.19
+// export_window.cpp 0.3.25
 
 // --- Version history ----------------------------------------------------
+// v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.2.19: The snapshot is written as a binary file
 // v0.2.18: Initial release
 
@@ -117,21 +118,21 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
 
     auto* bar = new QToolBar(this);
     auto addTool = [bar](const char* icon, const QString& text) {
-        QAction* action = bar->addAction(QIcon::fromTheme(QLatin1String(icon)), text);
+        QAction* action = bar->addAction(QIcon(QStringLiteral(":/icon-%1.svg").arg(QLatin1String(icon))), text);
         action->setToolTip(text);
         return action;
     };
-    exportAction = addTool("document-save", QStringLiteral("Export to file"));
+    exportAction = addTool("export-save", QStringLiteral("Export to file"));
     bar->addSeparator();
-    storeAction = addTool("document-save-as", QStringLiteral("Store configuration"));
-    deleteAction = addTool("edit-delete", QStringLiteral("Delete configuration"));
+    storeAction = addTool("export-store", QStringLiteral("Store configuration"));
+    deleteAction = addTool("export-delete", QStringLiteral("Delete configuration"));
     bar->addSeparator();
-    importAction = addTool("document-import", QStringLiteral("Import configuration"));
-    exportConfigurationAction = addTool("document-export", QStringLiteral("Export configuration"));
+    importAction = addTool("export-import", QStringLiteral("Import configuration"));
+    exportConfigurationAction = addTool("export-export", QStringLiteral("Export configuration"));
 
     m_editButton = new QToolButton(this);
     m_editButton->setCheckable(true);
-    m_editButton->setIcon(QIcon::fromTheme(QStringLiteral("configure"), QIcon::fromTheme(QStringLiteral("tools"))));
+    m_editButton->setIcon(QIcon(QStringLiteral(":/icon-pencil.svg")));
     m_editButton->setToolTip(QStringLiteral("Edit configuration"));
     m_editButton->setText(QStringLiteral("Edit configuration"));
     m_list = new QComboBox(this);

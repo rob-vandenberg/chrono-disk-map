@@ -27,9 +27,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.3.24
+// main_window.cpp 0.3.25
 
 // --- Version history ----------------------------------------------------
+// v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.24: The detail level of the active view shows in the status bar; its signs are 24 by 24 pixels
 // v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
 // v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
@@ -85,7 +86,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_logSign->setObjectName(QStringLiteral("logSign"));
     m_logSign->setAutoRaise(true);
     m_logSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_logSign->setIcon(QIcon::fromTheme(QStringLiteral("dialog-warning")));
+    m_logSign->setIcon(QIcon(QStringLiteral(":/icon-status-warning.svg")));
     m_logSign->setIconSize(QSize(statusIconSize, statusIconSize));
     m_logSign->hide();
     statusBar()->addPermanentWidget(m_logSign);
@@ -95,7 +96,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_detailSign->setAutoRaise(true);
     m_detailSign->setFocusPolicy(Qt::NoFocus);
     m_detailSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_detailSign->setIcon(QIcon::fromTheme(QStringLiteral("edit-find")));
+    m_detailSign->setIcon(QIcon(QStringLiteral(":/icon-status-detail.svg")));
     m_detailSign->setIconSize(QSize(statusIconSize, statusIconSize));
     m_detailSign->hide();
     statusBar()->addPermanentWidget(m_detailSign);
