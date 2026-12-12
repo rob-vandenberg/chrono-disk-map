@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- io.github.rob_vandenberg.chrono_disk_map.metainfo.xml 0.3.26
+     v0.3.26: The homepage link to the GitHub repository (the owner, Q42)
+     v0.3.26: Initial release: the app description software centres (Discover, GNOME Software) need to list Chrono
+     Disk Map as an installed program. Installed in /usr/share/metainfo by packaging/nfpm.yaml. -->
+<component type="desktop-application">
+  <id>io.github.rob_vandenberg.chrono_disk_map</id>
+  <name>Chrono Disk Map</name>
+  <summary>See where the space on a disk goes</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <developer id="io.github.rob_vandenberg">
+    <name>Rob Vandenberg</name>
+  </developer>
+  <description>
+    <p>
+      Chrono Disk Map scans a disk or a folder and shows what it holds as a map of nested blocks: the bigger the
+      block, the more space it takes. Files are coloured by their kind, so the largest files and folders stand out
+      at a glance.
+    </p>
+    <p>
+      Zoom into any folder, filter the map, open, rename or move elements to the trash from the map itself, and keep
+      a snapshot of a scan to look at later. A second menu entry starts it as root, to see the folders other
+      accounts keep.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/rob-vandenberg/chrono-disk-map</url>
+  <pkgname>chrono-disk-map</pkgname>
+  <launchable type="desktop-id">chrono-disk-map.desktop</launchable>
+  <icon type="stock">chrono-disk-map</icon>
+  <categories>
+    <category>Utility</category>
+    <category>System</category>
+    <category>Filesystem</category>
+  </categories>
+  <keywords>
+    <keyword>disk</keyword>
+    <keyword>space</keyword>
+    <keyword>usage</keyword>
+    <keyword>treemap</keyword>
+  </keywords>
+  <releases>
+    <release version="0.3.26" date="2026-12-12"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>chrono-disk-map</binary>
+  </provides>
+</component>

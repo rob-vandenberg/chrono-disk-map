@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.3.25 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.3.26 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.3.25
+# CMakeLists.txt 0.3.26
 
 # --- Version history ----------------------------------------------------
+# v0.3.26: Open containing folder selects the element in the file manager; an app description for Discover
 # v0.3.25: Every icon drawn by us, in art/
 # v0.3.24: The detail level stops at the deepest folder and shows in the status bar
 # v0.3.23: Quieter log with a status bar sign; running as root
@@ -35,7 +36,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS DBus Widgets)
 
 # The core: everything without windows (the tree in memory, the scan, the layout), tested without a screen
 add_library(chrono_disk_map_core STATIC
@@ -94,6 +95,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/export_window.h
     src/ui/file_clipboard.cpp
     src/ui/file_clipboard.h
+    src/ui/file_manager.cpp
+    src/ui/file_manager.h
     src/ui/log_console.cpp
     src/ui/log_console.h
     src/ui/main_window.cpp
@@ -115,7 +118,7 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/view_window.cpp
     src/ui/view_window.h
 )
-target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::Widgets)
+target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::DBus Qt6::Widgets)
 qt_add_resources(chrono_disk_map_ui "icons" PREFIX "/" BASE art FILES
     art/icon-dismiss.svg
     art/icon-export-delete.svg

@@ -3,6 +3,7 @@
 #include "core/scanner.h"
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
+#include "ui/file_manager.h"
 #include "ui/log_console.h"
 #include "ui/start_dialog.h"
 #include "core/mount_table.h"
@@ -38,9 +39,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.3.25
+// test_views.cpp 0.3.26
 
 // --- Version history ----------------------------------------------------
+// v0.3.26: Open containing folder asks the file manager to show the element itself
 // v0.3.25: Every icon is our own and shows without a desktop theme
 // v0.3.24: More detail stops at the deepest level; the level shows in the status bar
 // v0.3.23: The log's sign in the status bar; the console never opens by itself
@@ -83,6 +85,7 @@ private slots:
     void as_root_nothing_on_the_disk_is_changed();
     void more_detail_stops_at_the_deepest_level_and_the_level_shows();
     void every_icon_is_our_own_and_shows_without_a_desktop_theme();
+    void open_containing_folder_asks_the_file_manager_to_select_the_element();
     void a_change_on_the_disk_shows_in_the_view_and_the_log();
     void a_filter_follows_changes_without_starting_over();
     void a_snapshot_opens_as_a_view_of_its_own();
@@ -1039,6 +1042,19 @@ void TestViews::more_detail_stops_at_the_deepest_level_and_the_level_shows()
     QTRY_COMPARE_WITH_TIMEOUT(view->map()->detailLevel(), 2, 5000);
     QCOMPARE(detailSign->text(), QStringLiteral("2"));
     QVERIFY(!window.moreDetailAction->isEnabled());
+}
+
+void TestViews::open_containing_folder_asks_the_file_manager_to_select_the_element()
+{
+    // The file manager is asked for the clicked folder itself; it opens the folder that holds it, with this one selected
+    const QDBusMessage message = showItemsMessage(QStringLiteral("/home/someone/photos 2024"));
+    QCOMPARE(message.service(), QStringLiteral("org.freedesktop.FileManager1"));
+    QCOMPARE(message.path(), QStringLiteral("/org/freedesktop/FileManager1"));
+    QCOMPARE(message.interface(), QStringLiteral("org.freedesktop.FileManager1"));
+    QCOMPARE(message.member(), QStringLiteral("ShowItems"));
+    QCOMPARE(message.arguments().size(), 2);
+    QCOMPARE(message.arguments().at(0).toStringList(),
+             QStringList{QStringLiteral("file:///home/someone/photos%202024")});
 }
 
 void TestViews::every_icon_is_our_own_and_shows_without_a_desktop_theme()

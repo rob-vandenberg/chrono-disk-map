@@ -213,3 +213,29 @@ Every icon is drawn by us: 21 new SVG files in `art/` (`icon-*.svg`) for the sta
 settings tabs, the right-click menu and the export window. None comes from the desktop's theme any more, so the root
 instance shows them too. "Open with" keeps the icon of the program it starts. Test:
 `every_icon_is_our_own_and_shows_without_a_desktop_theme` in `test_views`.
+
+## 0.3.26 (12 December 2026)
+
+"Open containing folder" asks the desktop's file manager (D-Bus `org.freedesktop.FileManager1`, `ShowItems`) to open
+the folder that holds the element with the element selected, without waiting for it; when no file manager answers,
+the folder opens the ordinary way (`src/ui/file_manager.{h,cpp}`). The package installs an app description with
+`<pkgname>chrono-disk-map</pkgname>`, so Discover lists the program. Test:
+`open_containing_folder_asks_the_file_manager_to_select_the_element` in `test_views`.
+
+## README (12 December 2026)
+
+`README.md` rewritten: what the program does, installing, running as root, the keys, the command line, building
+and the licence. No version change.
+
+## GitHub (12 December 2026)
+
+The 21 icons of 0.3.25 (`art/icon-*.svg`) are now in git; `.gitignore` had kept them out, so a fresh download
+could not be built. The public repository https://github.com/rob-vandenberg/chrono-disk-map is created, 0.3.26 is
+pushed to it and released with its .deb and .rpm.
+
+## 0.3.26, updated (12 December 2026)
+
+The app description `packaging/io.github.rob_vandenberg.chrono_disk_map.metainfo.xml` links to the GitHub repository
+as its homepage (the owner, Q42); `appstreamcli validate` is clean. Folded into 0.3.26 (packaging counts as
+documentation), pushed with a safe force push, `./build.sh` PASSED (4 bare systems). The GitHub release 0.3.26 still
+holds the packages built before the link.

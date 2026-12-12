@@ -210,7 +210,10 @@ From top to bottom inside a view window:
    programs add to it. The program offers everything of it that Linux supports (the owner, 11 December 2026), in this
    order; what does not apply to the element is left out:
    1. "Open" (the default program), "Open with" (the programs installed for that kind of file, the default first,
-      and "Other Application..." to choose any installed program), "Open containing folder", "Open Terminal Here"
+      and "Other Application..." to choose any installed program), "Open containing folder" (the file manager
+      opens the folder that holds the element, with the element selected, for a file and a folder alike; when no
+      file manager answers, the folder that holds it opens the ordinary way; the owner, 12 December 2026),
+      "Open Terminal Here"
       (the terminal KDE is set to use, otherwise the first installed of konsole, gnome-terminal, xfce4-terminal,
       xterm).
    2. The actions installed programs add with KDE's description files (`kio/servicemenus`,
@@ -497,6 +500,12 @@ The package installs a second menu entry, "Chrono Disk Map (root)", which starts
 `pkexec` (the desktop asks the password), so it reads the folders only root may read. As root the window title
 starts with "Chrono Disk Map (root)", Rename and Move to Trash are off, and the program uses root's own settings
 (the owner, 12 December 2026).
+
+### 15.6 Software centres
+
+The package installs an app description (`/usr/share/metainfo/io.github.rob_vandenberg.chrono_disk_map.metainfo.xml`)
+that names the package, so software centres such as Discover list the installed program (the owner, 12 December
+2026).
 
 ## 16. Differences from the reference program, and why
 

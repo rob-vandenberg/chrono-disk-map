@@ -8,6 +8,7 @@
 #include "core/size_text.h"
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
+#include "ui/file_manager.h"
 #include "ui/map_widget.h"
 #include "ui/properties_dialog.h"
 #include "ui/status_progress.h"
@@ -33,9 +34,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.3.25
+// view_window.cpp 0.3.26
 
 // --- Version history ----------------------------------------------------
+// v0.3.26: Open containing folder selects the element in the file manager
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.24: The detail level stops at the deepest level below the focus
 // v0.3.23: As root, Rename and Move to Trash are off
@@ -362,9 +364,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
                 failed(name);
         });
     });
-    menu.addAction(QStringLiteral("Open containing folder"), this, [path] {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
-    });
+    menu.addAction(QStringLiteral("Open containing folder"), this, [path] { showInFileManager(path); });
     if (!terminalCommand().isEmpty()) {
         menu.addAction(QIcon(QStringLiteral(":/icon-menu-terminal.svg")), QStringLiteral("Open Terminal Here"),
                        this, [path, failed] {

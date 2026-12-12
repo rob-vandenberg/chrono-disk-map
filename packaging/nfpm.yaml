@@ -4,9 +4,10 @@
 # Copyright (C) 2026 Rob Vandenberg
 #
 # --- Version ------------------------------------------------------------
-# nfpm.yaml 0.3.23
+# nfpm.yaml 0.3.26
 #
 # --- Version history ----------------------------------------------------
+# v0.3.26: The app description, so software centres list the program
 # v0.3.23: The root menu entry and its starter; pkexec recommended for it
 # v0.0.10: Initial release
 #
@@ -41,6 +42,8 @@ contents:
     dst: /usr/bin/chrono-disk-map-root
     file_info:
       mode: 0755
+  - src: packaging/io.github.rob_vandenberg.chrono_disk_map.metainfo.xml
+    dst: /usr/share/metainfo/io.github.rob_vandenberg.chrono_disk_map.metainfo.xml
   - src: art/chrono-disk-map.svg
     dst: /usr/share/icons/hicolor/scalable/apps/chrono-disk-map.svg
   - src: LICENSE
