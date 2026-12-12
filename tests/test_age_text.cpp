@@ -1,11 +1,13 @@
 #include "core/age_text.h"
+#include "core/us_english.h"
 
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_age_text.cpp 0.0.9
+// test_age_text.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: US English installed, as in the program, for the plural forms
 // v0.0.9: Initial release: the ages of the tooltip (SPECIFICATION.md 5.3.2)
 
 class TestAgeText : public QObject
@@ -13,8 +15,14 @@ class TestAgeText : public QObject
     Q_OBJECT
 
 private slots:
+    void initTestCase();
     void ages_are_written_in_words();
 };
+
+void TestAgeText::initTestCase()
+{
+    installUsEnglish();  // the plural forms, as the program has them
+}
 
 void TestAgeText::ages_are_written_in_words()
 {

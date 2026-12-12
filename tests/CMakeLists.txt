@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.28
+# tests/CMakeLists.txt 1.0.29
 
 # --- Version history ----------------------------------------------------
+# v1.0.29: The test of the live language switch
 # v1.0.28: The test of the theme and the fonts
 # v0.2.21: The tests of the command line
 # v0.2.20: The test of the settings window
@@ -60,4 +61,5 @@ add_ui_test(test_views)
 add_ui_test(test_export_window)
 add_ui_test(test_settings_dialog)
 add_ui_test(test_appearance)
+add_ui_test(test_language_switch)
 add_ui_test(test_command_runner)

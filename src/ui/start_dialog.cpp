@@ -2,7 +2,9 @@
 
 #include "core/mount_table.h"
 #include "core/snapshot.h"
+#include "ui/language_switch.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -23,9 +25,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 1.0.28
+// start_dialog.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr(), set again on a change of language
 // v1.0.28: The drop area has the theme's base colour (application-requirements.md 9.2)
 // v0.2.19: Opening a snapshot: chosen, typed or dropped; a file that is no snapshot is refused
 // v0.0.7: Initial release
@@ -56,24 +59,35 @@ QString iconOf(PartitionKind kind)
 QString whyNotScannable(const QString& path)
 {
     if (path.trimmed().isEmpty())
-        return QStringLiteral("No path was given.");
+        return QCoreApplication::translate("StartDialog", "No path was given.");
     const QFileInfo place(path);
     if (!place.exists())
-        return QStringLiteral("The path does not exist.");
+        return QCoreApplication::translate("StartDialog", "The path does not exist.");
     if (!place.isDir())
-        return QStringLiteral("The path is not a folder.");
+        return QCoreApplication::translate("StartDialog", "The path is not a folder.");
     if (!place.isReadable() || !place.isExecutable())
-        return QStringLiteral("You have no permission to read this folder.");
+        return QCoreApplication::translate("StartDialog", "You have no permission to read this folder.");
     return {};
 }
 
 StartDialog::StartDialog(const MountTable& mounts, QWidget* parent)
     : QDialog(parent)
 {
-    setWindowTitle(QStringLiteral("Choose your Space"));
     m_tabs = new QTabWidget(this);
-    m_tabs->addTab(createPlacesTab(mounts), QStringLiteral("Drives or Paths"));
-    m_tabs->addTab(createSnapshotsTab(), QStringLiteral("Snapshots"));
+    m_tabs->addTab(createPlacesTab(mounts), QString());
+    m_tabs->addTab(createSnapshotsTab(), QString());
+    // Every text in the language in use, and again when it changes (application-requirements.md 8.4)
+    chrono_disk_map::showTranslated(this, [this] {
+        setWindowTitle(tr("Choose your Space"));
+        m_tabs->setTabText(0, tr("Drives or Paths"));
+        m_tabs->setTabText(1, tr("Snapshots"));
+        m_folderItem->setText(tr("A folder"));
+        m_pathButton->setText(tr("Path:"));
+        m_startPath->setText(tr("Start"));
+        static_cast<QLabel*>(m_dropArea)->setText(tr("Drop here a snapshot, or choose one"));
+        m_fileButton->setText(tr("File:"));
+        m_startSnapshot->setText(tr("Start"));
+    });
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(4, 4, 4, 0);
     layout->addWidget(m_tabs);
@@ -108,17 +122,19 @@ QWidget* StartDialog::createPlacesTab(const MountTable& mounts)
     }
     auto* home = new QListWidgetItem(QIcon(QStringLiteral(":/place-home.svg")), QStringLiteral("/home"), m_places);
     home->setData(pathRole, QStringLiteral("/home"));
-    auto* folder = new QListWidgetItem(QIcon(QStringLiteral(":/place-folder.svg")), QStringLiteral("A folder"),
-                                       m_places);
+    auto* folder = new QListWidgetItem(QIcon(QStringLiteral(":/place-folder.svg")), QString(), m_places);
     folder->setData(pickFolderRole, true);
+    m_folderItem = folder;
     connect(m_places, &QListWidget::itemClicked, this, &StartDialog::choosePlace);
     // A double-click scans at once, on every desktop (a single click only selects, 3.1.3)
     connect(m_places, &QListWidget::itemDoubleClicked, this, &StartDialog::startPlace);
 
-    auto* pathButton = new QPushButton(QStringLiteral("Path:"), page);
+    auto* pathButton = new QPushButton(page);
+    m_pathButton = pathButton;
     m_path = new QLineEdit(page);
     m_path->setText(QSettings().value(lastPathKey).toString());
-    auto* start = new QPushButton(QStringLiteral("Start"), page);
+    auto* start = new QPushButton(page);
+    m_startPath = start;
     connect(pathButton, &QPushButton::clicked, this, [this] { pickFolder(false); });
     connect(start, &QPushButton::clicked, this, &StartDialog::startPath);
     connect(m_path, &QLineEdit::returnPressed, this, &StartDialog::startPath);
@@ -137,7 +153,7 @@ QWidget* StartDialog::createPlacesTab(const MountTable& mounts)
 QWidget* StartDialog::createSnapshotsTab()
 {
     auto* page = new QWidget(this);
-    auto* area = new QLabel(QStringLiteral("Drop here a snapshot, or choose one"), page);
+    auto* area = new QLabel(page);
     area->setAlignment(Qt::AlignCenter);
     // The drop area has the theme's base colour, and follows a change of theme by itself
     area->setAutoFillBackground(true);
@@ -146,9 +162,11 @@ QWidget* StartDialog::createSnapshotsTab()
     area->setAcceptDrops(true);
     area->installEventFilter(this);
     m_dropArea = area;
-    auto* fileButton = new QPushButton(QStringLiteral("File:"), page);
+    auto* fileButton = new QPushButton(page);
+    m_fileButton = fileButton;
     m_snapshotFile = new QLineEdit(page);
-    auto* start = new QPushButton(QStringLiteral("Start"), page);
+    auto* start = new QPushButton(page);
+    m_startSnapshot = start;
     connect(fileButton, &QPushButton::clicked, this, &StartDialog::pickSnapshot);
     connect(start, &QPushButton::clicked, this, &StartDialog::startSnapshot);
     connect(m_snapshotFile, &QLineEdit::returnPressed, this, &StartDialog::startSnapshot);
@@ -181,7 +199,7 @@ void StartDialog::startPlace(QListWidgetItem* item)
 
 void StartDialog::pickFolder(bool scanAtOnce)
 {
-    const QString folder = QFileDialog::getExistingDirectory(this, QStringLiteral("Choose a folder to scan"),
+    const QString folder = QFileDialog::getExistingDirectory(this, tr("Choose a folder to scan"),
                                                              m_path->text());
     if (folder.isEmpty())
         return;
@@ -195,8 +213,8 @@ void StartDialog::startPath()
     const QString path = QDir::cleanPath(m_path->text().trimmed());
     const QString reason = whyNotScannable(path);
     if (!reason.isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Choose your Space"),
-                             QStringLiteral("Cannot scan \"%1\".\n%2").arg(m_path->text(), reason));
+        QMessageBox::warning(this, tr("Choose your Space"),
+                             tr("Cannot scan \"%1\".\n%2").arg(m_path->text(), reason));
         return;  // the dialog stays open (3.1.4)
     }
     QSettings().setValue(lastPathKey, path);
@@ -206,9 +224,9 @@ void StartDialog::startPath()
 
 void StartDialog::pickSnapshot()
 {
-    const QString file = QFileDialog::getOpenFileName(this, QStringLiteral("Choose a snapshot"),
+    const QString file = QFileDialog::getOpenFileName(this, tr("Choose a snapshot"),
                                                       m_snapshotFile->text(),
-                                                      QStringLiteral("Snapshots (*.cdmsnap)"));
+                                                      tr("Snapshots (*.cdmsnap)"));
     if (!file.isEmpty())
         m_snapshotFile->setText(file);
 }
@@ -219,14 +237,14 @@ void StartDialog::startSnapshot()
     const QString file = m_snapshotFile->text().trimmed();
     QString error;
     if (file.isEmpty())
-        error = QStringLiteral("Please choose a snapshot file.");
+        error = tr("Please choose a snapshot file.");
     else if (!QFileInfo(file).isFile())
-        error = QStringLiteral("The file does not exist.");
+        error = tr("The file does not exist.");
     else
         looksLikeSnapshot(file, &error);
     if (!error.isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Choose your Space"),
-                             QStringLiteral("\"%1\" cannot be opened.\n%2").arg(file, error));
+        QMessageBox::warning(this, tr("Choose your Space"),
+                             tr("\"%1\" cannot be opened.\n%2").arg(file, error));
         return;
     }
     // Only a snapshot that really opened closes the dialog: a damaged one is refused with the dialog still open

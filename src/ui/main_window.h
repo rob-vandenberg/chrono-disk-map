@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.3.24
+// main_window.h 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: setTexts: every text set again on a change of language
 // v0.3.24: The detail level of the active view shows in the status bar
 // v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
 // v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
@@ -23,6 +24,7 @@ class QToolButton;
 class StatusProgress;
 class QMdiArea;
 class QMenu;
+class QToolBar;
 class StartDialog;
 
 // The main window (SPECIFICATION.md chapter 2): the menu bar, the toolbar of twelve buttons, the view area where the
@@ -100,6 +102,9 @@ private:
     void createActions();
     void createMenus();
     void createToolBar();
+    // Every text of the window, set again in the new language when the language changes (application-requirements.md 8.4)
+    void setTexts();
+    void showLogCount(int count);
     void restoreWindowState();
     void centreStartDialog();
 
@@ -108,7 +113,13 @@ private:
     LogConsole* m_logConsole = nullptr;
     QToolButton* m_logSign = nullptr;  // the warning sign with the number of log lines (15.1)
     QToolButton* m_detailSign = nullptr;  // a magnifying glass with the detail level
+    QMenu* m_fileMenu = nullptr;
+    QMenu* m_editMenu = nullptr;
     QMenu* m_windowsMenu = nullptr;
+    QMenu* m_helpMenu = nullptr;
+    QToolBar* m_toolBar = nullptr;
+    int m_logCount = 0;
+    int m_detailLevel = 0;
     StartDialog* m_startDialog = nullptr;
     bool m_startDialogPending = false;
 };

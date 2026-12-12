@@ -12,6 +12,8 @@ Conventions:
 4. **[Interpretation]** marks behaviour the captures do not show directly; it is the builder's reading of the
    reference program, taken under the owner's "Proceed", and listed in `HANDOVER.md` for his review.
 5. **[Linux]** marks a deliberate difference from the reference program, explained in chapter 16.
+6. Every text the program shows goes through the translation call (R-25). The program is US English only until the
+   translations follow; the log console's lines and the messages on the terminal are data and stay as written.
 
 ## 1. Words
 

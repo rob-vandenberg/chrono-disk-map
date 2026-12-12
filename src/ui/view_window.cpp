@@ -10,6 +10,7 @@
 #include "ui/file_clipboard.h"
 #include "ui/file_manager.h"
 #include "ui/settings/theme.h"
+#include "ui/language_switch.h"
 #include "ui/map_widget.h"
 #include "ui/properties_dialog.h"
 #include "ui/status_progress.h"
@@ -35,9 +36,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 1.0.28
+// view_window.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr(), the filter row and the status set again on a change of language
 // v1.0.28: A filter that cannot be read turns the theme's danger colour
 // v0.3.26: Open containing folder selects the element in the file manager
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
@@ -59,14 +61,11 @@
 ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex focus, QWidget* parent)
     : QWidget(parent), m_scanner(scanner), m_settings(settings)
 {
-    auto* filterLabel = new QLabel(QStringLiteral("Filter"), this);
+    auto* filterLabel = new QLabel(this);
     m_filter = new QLineEdit(this);
-    m_filter->setToolTip(QStringLiteral("Look at \"Help/Filtering help\" to learn how to filter"));
-    m_filterButton = new QPushButton(QStringLiteral("Filter"), this);
+    m_filterButton = new QPushButton(this);
     m_filterButton->setEnabled(false);  // until the text differs from the applied filter (8.1)
     m_status = new StatusProgress(this);
-    // Wide enough for its longest text in the desktop's font
-    m_status->setFixedWidth(m_status->fontMetrics().horizontalAdvance(QStringLiteral("filtering 100%")) + 12);
     m_status->setAlignment(Qt::AlignCenter);
     auto* row = new QHBoxLayout;
     row->setContentsMargins(2, 1, 2, 1);
@@ -124,7 +123,15 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     connect(scanner, &Scanner::rescanStarted, this, [this] { leaveRemovedElements(true); });
     m_findTimer.setInterval(100);
     connect(&m_findTimer, &QTimer::timeout, this, &ViewWindow::findWantedFocus);
-    updateState();
+    // Every text in the language in use, and again when it changes; the status is as wide as its longest text in
+    // that language (application-requirements.md 8.4)
+    chrono_disk_map::showTranslated(this, [this, filterLabel] {
+        filterLabel->setText(tr("Filter"));
+        m_filter->setToolTip(tr("Look at \"Help/Filtering help\" to learn how to filter"));
+        m_filterButton->setText(tr("Filter"));
+        m_status->setFixedWidth(m_status->fontMetrics().horizontalAdvance(tr("filtering %1%").arg(100)) + 12);
+        updateState();
+    });
 }
 
 bool ViewWindow::canGoUp() const
@@ -295,8 +302,8 @@ void ViewWindow::removeAllTags()
 {
     if (m_filterRun.isFiltering()) {
         // The tags may not change under a running filter (9.6)
-        QMessageBox::information(this, QStringLiteral("Tag Consistency Check"),
-                                 QStringLiteral("Please wait the end of filtering process"));
+        QMessageBox::information(this, tr("Tag Consistency Check"),
+                                 tr("Please wait the end of filtering process"));
         return;
     }
     m_scanner->removeTagsBelow(m_map->focus());
@@ -326,16 +333,15 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     const QMimeType kind = folder ? QMimeDatabase().mimeTypeForName(QStringLiteral("inode/directory"))
                                   : QMimeDatabase().mimeTypeForFile(path);
     auto failed = [this](const QString& what) {
-        QMessageBox::warning(this, QStringLiteral("Chrono Disk Map"),
-                             QStringLiteral("%1 could not be started.").arg(what));
+        QMessageBox::warning(this, QStringLiteral("Chrono Disk Map"), tr("%1 could not be started.").arg(what));
     };
     auto icon = [](const QString& name) { return name.startsWith(QLatin1Char('/')) ? QIcon(name)
                                                                                    : QIcon::fromTheme(name); };
 
-    menu.addAction(QStringLiteral("Open"), this,
+    menu.addAction(tr("Open"), this,
                    [path] { QDesktopServices::openUrl(QUrl::fromLocalFile(path)); });
     // Open with: filled when it opens, so the menu itself opens at once
-    QMenu* openWith = menu.addMenu(QStringLiteral("Open with"));
+    QMenu* openWith = menu.addMenu(tr("Open with"));
     openWith->setObjectName(QStringLiteral("openWith"));
     connect(openWith, &QMenu::aboutToShow, this, [this, openWith, kind, path, icon, failed] {
         if (!openWith->isEmpty())
@@ -348,7 +354,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
             });
         }
         openWith->addSeparator();
-        openWith->addAction(QStringLiteral("Other Application..."), this, [this, installed, path, failed] {
+        openWith->addAction(tr("Other Application..."), this, [this, installed, path, failed] {
             QStringList names;
             std::vector<Application> shown;
             for (const Application& application : installed) {
@@ -358,21 +364,21 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
                 }
             }
             bool chosen = false;
-            const QString name = QInputDialog::getItem(this, QStringLiteral("Open with"),
-                                                       QStringLiteral("Open \"%1\" with:").arg(QFileInfo(path).fileName()),
+            const QString name = QInputDialog::getItem(this, tr("Open with"),
+                                                       tr("Open \"%1\" with:").arg(QFileInfo(path).fileName()),
                                                        names, 0, false, &chosen);
             const qsizetype index = names.indexOf(name);
             if (chosen && index >= 0 && !launchApplication(shown[static_cast<std::size_t>(index)], path))
                 failed(name);
         });
     });
-    menu.addAction(QStringLiteral("Open containing folder"), this, [path] { showInFileManager(path); });
+    menu.addAction(tr("Open containing folder"), this, [path] { showInFileManager(path); });
     if (!terminalCommand().isEmpty()) {
-        menu.addAction(QIcon(QStringLiteral(":/icon-menu-terminal.svg")), QStringLiteral("Open Terminal Here"),
+        menu.addAction(QIcon(QStringLiteral(":/icon-menu-terminal.svg")), tr("Open Terminal Here"),
                        this, [path, failed] {
             const QFileInfo info(path);
             if (!openTerminalIn(info.isDir() ? path : info.absolutePath()))
-                failed(QStringLiteral("The terminal"));
+                failed(tr("The terminal"));
         });
     }
 
@@ -382,7 +388,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     for (const ServiceAction& action : serviceActionsFor(kind, folder)) {
         QMenu* into = &menu;
         if (!action.topLevel) {
-            const QString title = action.submenu.isEmpty() ? QStringLiteral("Actions") : action.submenu;
+            const QString title = action.submenu.isEmpty() ? tr("Actions") : action.submenu;
             if (!submenus.contains(title))
                 submenus.insert(title, menu.addMenu(title));
             into = submenus.value(title);
@@ -394,32 +400,32 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     }
     const ArchiveTool tool = archiveTool();
     if (tool == ArchiveTool::ark) {
-        QMenu* compressMenu = menu.addMenu(QIcon(QStringLiteral(":/icon-menu-compress.svg")), QStringLiteral("Compress"));
+        QMenu* compressMenu = menu.addMenu(QIcon(QStringLiteral(":/icon-menu-compress.svg")), tr("Compress"));
         for (const QString& suffix : {QStringLiteral("zip"), QStringLiteral("tar.gz")}) {
-            compressMenu->addAction(QStringLiteral("Here (as %1)").arg(suffix.toUpper()), this, [path, suffix, failed] {
+            compressMenu->addAction(tr("Here (as %1)").arg(suffix.toUpper()), this, [path, suffix, failed] {
                 if (!compress(ArchiveTool::ark, path, suffix))
                     failed(QStringLiteral("Ark"));
             });
         }
     } else if (tool == ArchiveTool::fileRoller) {
-        menu.addAction(QStringLiteral("Compress..."), this, [path, failed] {
+        menu.addAction(tr("Compress..."), this, [path, failed] {
             if (!compress(ArchiveTool::fileRoller, path, QString()))
                 failed(QStringLiteral("File Roller"));
         });
     }
     if (tool != ArchiveTool::none && !folder && isArchive(kind.name())) {
-        menu.addAction(QStringLiteral("Extract Here"), this, [path, tool, failed] {
+        menu.addAction(tr("Extract Here"), this, [path, tool, failed] {
             if (!extractHere(tool, path))
-                failed(QStringLiteral("The archive tool"));
+                failed(tr("The archive tool"));
         });
     }
     if (programExists(QStringLiteral("kdeconnect-cli")) && !folder) {
         // The devices are asked for when the submenu opens: KDE Connect may take a moment to answer
-        QMenu* devices = menu.addMenu(QIcon(QStringLiteral(":/icon-menu-send-to-device.svg")), QStringLiteral("Send to device"));
+        QMenu* devices = menu.addMenu(QIcon(QStringLiteral(":/icon-menu-send-to-device.svg")), tr("Send to device"));
         connect(devices, &QMenu::aboutToShow, this, [this, devices, path, failed] {
             // Asked without waiting: the window goes on while KDE Connect answers
             devices->clear();
-            devices->addAction(QStringLiteral("Looking for devices..."))->setEnabled(false);
+            devices->addAction(tr("Looking for devices..."))->setEnabled(false);
             auto* ask = new QProcess(devices);
             const QStringList command = reachableDevicesCommand();
             connect(ask, &QProcess::finished, devices, [this, devices, ask, path, failed] {
@@ -432,7 +438,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
                     });
                 }
                 if (reachable.isEmpty())
-                    devices->addAction(QStringLiteral("No device within reach"))->setEnabled(false);
+                    devices->addAction(tr("No device within reach"))->setEnabled(false);
                 ask->deleteLater();
             });
             ask->start(command.first(), command.mid(1));
@@ -445,44 +451,44 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
                 if (error != QProcess::FailedToStart)
                     return;
                 devices->clear();
-                devices->addAction(QStringLiteral("No device within reach"))->setEnabled(false);
+                devices->addAction(tr("No device within reach"))->setEnabled(false);
                 ask->deleteLater();
             });
         });
     }
 
     menu.addSeparator();
-    menu.addAction(QIcon(QStringLiteral(":/icon-menu-copy.svg")), QStringLiteral("Copy"), this,
+    menu.addAction(QIcon(QStringLiteral(":/icon-menu-copy.svg")), tr("Copy"), this,
                    [path] { copyFileToClipboard(path, false); });
-    menu.addAction(QIcon(QStringLiteral(":/icon-menu-cut.svg")), QStringLiteral("Cut"), this,
+    menu.addAction(QIcon(QStringLiteral(":/icon-menu-cut.svg")), tr("Cut"), this,
                    [path] { copyFileToClipboard(path, true); });
-    menu.addAction(QStringLiteral("Copy path"), this, [path] { QApplication::clipboard()->setText(path); });
-    QAction* rename = menu.addAction(QIcon(QStringLiteral(":/icon-pencil.svg")), QStringLiteral("Rename..."),
+    menu.addAction(tr("Copy path"), this, [path] { QApplication::clipboard()->setText(path); });
+    QAction* rename = menu.addAction(QIcon(QStringLiteral(":/icon-pencil.svg")), tr("Rename..."),
                                      this, [this, node] { renameElement(node); });
     // The place of the scan itself keeps its name; a snapshot is a picture of the past and never changes today's files
     rename->setEnabled(node != tree.root() && !m_scanner->isSnapshot() && !runsAsRoot());
     if (folder) {
         menu.addSeparator();
-        QAction* zoom = menu.addAction(QStringLiteral("Zoom in"), this, [this, node] { zoomInto(node); });
+        QAction* zoom = menu.addAction(tr("Zoom in"), this, [this, node] { zoomInto(node); });
         zoom->setEnabled(node != m_map->focus());
     }
     menu.addSeparator();
-    QAction* trash = menu.addAction(QIcon(QStringLiteral(":/icon-trash.svg")), QStringLiteral("Move to Trash"),
+    QAction* trash = menu.addAction(QIcon(QStringLiteral(":/icon-trash.svg")), tr("Move to Trash"),
                                     this, [this, node] { moveToTrash(node); });
     trash->setEnabled(node != tree.root() && !m_scanner->isSnapshot() && !runsAsRoot());  // the place of the scan itself stays
     menu.addSeparator();
-    const char* colours[] = {"Red", "Yellow", "Green", "Blue"};
+    const char* colours[] = {QT_TR_NOOP("Red"), QT_TR_NOOP("Yellow"), QT_TR_NOOP("Green"), QT_TR_NOOP("Blue")};
     const int current = tree.node(node).tag();
     for (int tag = 1; tag <= 4; ++tag) {
-        QAction* action = menu.addAction(QLatin1String(colours[tag - 1]), this,
+        QAction* action = menu.addAction(tr(colours[tag - 1]), this,
                                          [this, node, tag] { m_scanner->setTag(node, tag); });
         action->setCheckable(true);
         action->setChecked(current == tag);
     }
-    QAction* untag = menu.addAction(QStringLiteral("Remove tag"), this, [this, node] { m_scanner->setTag(node, 0); });
+    QAction* untag = menu.addAction(tr("Remove tag"), this, [this, node] { m_scanner->setTag(node, 0); });
     untag->setEnabled(current != 0);
     menu.addSeparator();
-    menu.addAction(QIcon(QStringLiteral(":/icon-menu-properties.svg")), QStringLiteral("Properties"), this,
+    menu.addAction(QIcon(QStringLiteral(":/icon-menu-properties.svg")), tr("Properties"), this,
                    [this, node] {
         PropertiesDialog properties(*m_scanner->tree(), node, this);
         properties.exec();
@@ -498,14 +504,14 @@ void ViewWindow::renameElement(NodeIndex node)
         return;
     const QString name = tree.name(node);
     bool chosen = false;
-    const QString newName = QInputDialog::getText(this, QStringLiteral("Rename"),
-                                                  QStringLiteral("New name for \"%1\":").arg(name),
+    const QString newName = QInputDialog::getText(this, tr("Rename"),
+                                                  tr("New name for \"%1\":").arg(name),
                                                   QLineEdit::Normal, name, &chosen);
     if (!chosen || newName == name)
         return;
     QString error;
     if (!m_scanner->renameElement(node, newName, &error))
-        QMessageBox::warning(this, QStringLiteral("Rename"), error + QStringLiteral(" Nothing was changed."));
+        QMessageBox::warning(this, tr("Rename"), tr("%1 Nothing was changed.").arg(error));
 }
 
 void ViewWindow::moveToTrash(NodeIndex node)
@@ -519,14 +525,14 @@ void ViewWindow::moveToTrash(NodeIndex node)
     const QString name = tree.name(node);
     // The confirmation names the element and its whole size, also under a filter (6.5)
     const QMessageBox::StandardButton answer = QMessageBox::question(
-        this, QStringLiteral("Move to Trash"),
-        QStringLiteral("Move \"%1\" (%2) to the Trash?").arg(name, sizeText(tree.node(node).diskSize)),
+        this, tr("Move to Trash"),
+        tr("Move \"%1\" (%2) to the Trash?").arg(name, sizeText(tree.node(node).diskSize)),
         QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
     if (answer != QMessageBox::Yes)
         return;
     if (!QFile::moveToTrash(path)) {
-        QMessageBox::warning(this, QStringLiteral("Move to Trash"),
-                             QStringLiteral("\"%1\" could not be moved to the Trash. Nothing was changed.").arg(path));
+        QMessageBox::warning(this, tr("Move to Trash"),
+                             tr("\"%1\" could not be moved to the Trash. Nothing was changed.").arg(path));
         return;
     }
     m_scanner->removeElement(node);
@@ -672,10 +678,10 @@ void ViewWindow::filterSome()
 QString ViewWindow::statusText() const
 {
     if (m_filterRun.isFiltering())
-        return QStringLiteral("filtering %1%").arg(static_cast<int>(m_filterRun.progress() * 100));
+        return tr("filtering %1%").arg(static_cast<int>(m_filterRun.progress() * 100));
     if (m_scanner->isSnapshot())
-        return QStringLiteral("Snapshot");  // "<path> - Snapshot" (13.2)
-    return m_scanner->isScanning() ? QStringLiteral("full scan...") : QStringLiteral("Ready");
+        return tr("Snapshot");  // "<path> - Snapshot" (13.2)
+    return m_scanner->isScanning() ? tr("full scan...") : tr("Ready");
 }
 
 void ViewWindow::updateState()

@@ -258,3 +258,13 @@ until step 24); `--dark` and `--light` for one run. Menus and dropdown lists in 
 and colour picker; the start dialog's white, the green and red signs of the file classes and the red filter text
 now come from the theme. Tests: `test_appearance`; `test_views` follows the danger colour. Two reviewers: nothing
 real.
+
+## 1.0.29 (12 December 2026)
+
+Step 21, translation (US English only). The live language switch (`language_switch`, copied whole from Chrono IP
+Scanner) and `cmake/ChronoDiskMapTranslations.cmake` with the `update_translations` step: `translations/` holds
+`chrono-disk-map.ts`, the master `chrono-disk-map.pot` (281 texts) and `chrono-disk-map_en_US.po` with the plural
+forms, built into the core library and installed at start by `installUsEnglish()`. Every text a person sees goes
+through `tr()` or `QCoreApplication::translate`; counts have plural forms (ages, items, log messages); the main
+window, start dialog, views, log console, map and master status set their texts again on a change of language.
+Tests: `test_language_switch`; `test_age_text` and `test_views` install US English. Two reviewers: nothing real.

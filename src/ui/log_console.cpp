@@ -1,4 +1,5 @@
 #include "ui/log_console.h"
+#include "ui/language_switch.h"
 
 #include <QAction>
 #include <QIcon>
@@ -9,9 +10,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// log_console.cpp 0.3.25
+// log_console.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The window's words through tr(), set again on a change of language; the lines stay as written
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.23: The console never opens by itself; it tells how many lines it holds
 // v0.2.17: Initial release
@@ -19,14 +21,21 @@
 LogConsole::LogConsole(QWidget* parent)
     : QWidget(parent, Qt::Tool)
 {
-    setWindowTitle(QStringLiteral("Chrono Disk Map Log Console"));
+
     setObjectName(QStringLiteral("logConsole"));
     auto* bar = new QToolBar(this);
     bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    trashAction = bar->addAction(QIcon(QStringLiteral(":/icon-trash.svg")), QStringLiteral("Trash log"));
-    trashAction->setToolTip(QStringLiteral("Trash log"));
-    dismissAction = bar->addAction(QIcon(QStringLiteral(":/icon-dismiss.svg")), QStringLiteral("Dismiss console"));
-    dismissAction->setToolTip(QStringLiteral("Dismiss console"));
+    trashAction = bar->addAction(QIcon(QStringLiteral(":/icon-trash.svg")), QString());
+    dismissAction = bar->addAction(QIcon(QStringLiteral(":/icon-dismiss.svg")), QString());
+    // The words of the window in the language in use, and again when it changes; the lines are data and stay as
+    // they were written (application-requirements.md 8.3 item 2)
+    chrono_disk_map::showTranslated(this, [this] {
+        setWindowTitle(tr("Chrono Disk Map Log Console"));
+        trashAction->setText(tr("Trash log"));
+        trashAction->setToolTip(tr("Trash log"));
+        dismissAction->setText(tr("Dismiss console"));
+        dismissAction->setToolTip(tr("Dismiss console"));
+    });
     m_text = new QPlainTextEdit(this);
     m_text->setReadOnly(true);
     m_text->setLineWrapMode(QPlainTextEdit::NoWrap);

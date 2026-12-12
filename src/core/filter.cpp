@@ -1,11 +1,13 @@
 #include "core/filter.h"
+#include <QCoreApplication>
 
 #include <QHash>
 
 // --- Version ------------------------------------------------------------
-// filter.cpp 0.1.14
+// filter.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The messages a person sees go through the translation call
 // v0.1.14: Whether the filter looks at tags
 // v0.1.13: Initial release
 
@@ -139,13 +141,13 @@ bool Filter::parseCondition(QString text, Condition& condition, const std::vecto
 {
     const QString lower = text.toLower();
     if (lower.isEmpty()) {
-        error = QStringLiteral("An empty condition");
+        error = QCoreApplication::translate("Filter", "An empty condition");
         return false;
     }
     if (lower.startsWith('\\')) {
         const QString mask = text.mid(1).trimmed();
         if (mask.isEmpty() || m_folderMasks.size() >= 32) {
-            error = QStringLiteral("A folder condition without a name");
+            error = QCoreApplication::translate("Filter", "A folder condition without a name");
             return false;
         }
         condition.kind = Kind::folder;
@@ -161,14 +163,14 @@ bool Filter::parseCondition(QString text, Condition& condition, const std::vecto
                 condition.classIndex = static_cast<int>(i);
                 return true;
             }
-        error = QStringLiteral("No file class named \"%1\"").arg(name);
+        error = QCoreApplication::translate("Filter", "No file class named \"%1\"").arg(name);
         return false;
     }
     if (lower.startsWith(QStringLiteral(":attr:"))) {
         condition.kind = Kind::attribute;
         if (readSignedWords(lower.mid(6), attributeOf, condition.wanted, condition.unwanted))
             return true;
-        error = QStringLiteral("An unknown attribute in \"%1\"").arg(text);
+        error = QCoreApplication::translate("Filter", "An unknown attribute in \"%1\"").arg(text);
         return false;
     }
     if (lower.startsWith(':')) {
@@ -181,7 +183,7 @@ bool Filter::parseCondition(QString text, Condition& condition, const std::vecto
         auto tagBit = [](const QString& word) { const int tag = tagOf(word); return tag ? 1 << tag : 0; };
         if (readSignedWords(words, tagBit, condition.wanted, condition.unwanted))
             return true;
-        error = QStringLiteral("An unknown tag in \"%1\"").arg(text);
+        error = QCoreApplication::translate("Filter", "An unknown tag in \"%1\"").arg(text);
         return false;
     }
     static const QRegularExpression comparison(
@@ -195,7 +197,7 @@ bool Filter::parseCondition(QString text, Condition& condition, const std::vecto
         const bool sizePrefix = sizePrefixes().contains(prefix);
         const bool agePrefix = agePrefixes().contains(prefix);
         if (!prefix.isEmpty() && !sizePrefix && !agePrefix) {
-            error = QStringLiteral("An unknown prefix \"%1\"").arg(prefix);
+            error = QCoreApplication::translate("Filter", "An unknown prefix \"%1\"").arg(prefix);
             return false;
         }
         // The prefix chooses size or age; without one the unit does ("m" is megabytes, "min" minutes)
@@ -212,7 +214,7 @@ bool Filter::parseCondition(QString text, Condition& condition, const std::vecto
             condition.amount = static_cast<qint64>(number * ageUnits().value(unit));
             return true;
         }
-        error = QStringLiteral("An unknown unit \"%1\"").arg(unit);
+        error = QCoreApplication::translate("Filter", "An unknown unit \"%1\"").arg(unit);
         return false;
     }
     condition.kind = Kind::name;

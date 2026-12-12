@@ -1,4 +1,5 @@
 #include "core/scanner.h"
+#include <QCoreApplication>
 
 #include "core/folder_reader.h"
 #include "core/partition_space.h"
@@ -15,9 +16,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.3.23
+// scanner.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The messages a person sees go through the translation call
 // v0.3.23: The log names the entry that refused; refusals that are normal on Linux are not logged
 // v0.2.19: A snapshot instead of a scan
 // v0.2.17: File system changes detection: watching the scanned folders, bringing changed folders up to date
@@ -235,13 +237,13 @@ bool Scanner::renameElement(NodeIndex index, const QString& newName, QString* er
         return false;
     };
     if (!m_tree || index == m_tree->root() || m_tree->node(index).flags & NodeFlag::removed)
-        return refuse(QStringLiteral("This element cannot be renamed."));
+        return refuse(QCoreApplication::translate("Scanner", "This element cannot be renamed."));
     // Spaces at the ends of a name are allowed on Linux: the name is taken as typed
     const QString name = newName;
     if (name.trimmed().isEmpty() || name == QStringLiteral(".") || name == QStringLiteral(".."))
-        return refuse(QStringLiteral("Please give a name."));
+        return refuse(QCoreApplication::translate("Scanner", "Please give a name."));
     if (name.contains(QLatin1Char('/')))
-        return refuse(QStringLiteral("A name cannot hold \"/\"."));
+        return refuse(QCoreApplication::translate("Scanner", "A name cannot hold \"/\"."));
     const QByteArray from = m_tree->pathBytes(index);
     const QByteArray folder = m_tree->pathBytes(m_tree->node(index).parent);
     const QString to = QFile::decodeName(folder) + (folder.endsWith('/') ? QString() : QStringLiteral("/")) + name;
@@ -252,9 +254,9 @@ bool Scanner::renameElement(NodeIndex index, const QString& newName, QString* er
                           && ::lstat(QFile::encodeName(to).constData(), &toStatus) == 0
                           && fromStatus.st_dev == toStatus.st_dev && fromStatus.st_ino == toStatus.st_ino;
     if ((QFileInfo::exists(to) || QFileInfo(to).isSymLink()) && !sameFile)
-        return refuse(QStringLiteral("\"%1\" already exists.").arg(name));
+        return refuse(QCoreApplication::translate("Scanner", "\"%1\" already exists.").arg(name));
     if (!QDir().rename(QFile::decodeName(from), to))
-        return refuse(QStringLiteral("\"%1\" could not be renamed.").arg(QFile::decodeName(from)));
+        return refuse(QCoreApplication::translate("Scanner", "\"%1\" could not be renamed.").arg(QFile::decodeName(from)));
     m_tree->setName(index, QFile::encodeName(name));
     emit elementRenamed(index);
     // A running scan may still read below a renamed folder by its old path: it reads it again by the new one

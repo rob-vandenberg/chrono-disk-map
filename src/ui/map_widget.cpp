@@ -1,4 +1,5 @@
 #include "ui/map_widget.h"
+#include "ui/language_switch.h"
 
 #include "core/age_text.h"
 #include "core/filter_run.h"
@@ -19,9 +20,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.3.24
+// map_widget.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr(); the number of items with its plural form; redrawn on a change of language
 // v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.20: Changed settings reach an open map; DynaSmooth: fewer frames while the person does nothing
 // v0.2.19: A snapshot shows no free or unknown space: the disk of today is not the snapshot's
@@ -52,6 +54,8 @@ MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
     : QWidget(parent), m_settings(settings), m_detailLevel(settings.initialDetailLevel)
 {
     setAttribute(Qt::WA_OpaquePaintEvent);
+    // The words drawn on the map ("Free space") are drawn again in the new language
+    chrono_disk_map::showTranslated(this, [this] { update(); });
     setMinimumSize(40, 40);
     setMouseTracking(true);
     m_fileClassesStyle = settings.defaultViewStyle == 1;
@@ -344,7 +348,7 @@ void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double light
         painter.setPen(colours.border);
         painter.drawRect(rect.adjusted(0, 0, -1, -1));
         painter.setPen(free ? Qt::white : Qt::black);
-        drawCentredLines(painter, rect, free ? QStringLiteral("Free space") : QStringLiteral("Unknown space"),
+        drawCentredLines(painter, rect, free ? tr("Free space") : tr("Unknown space"),
                          sizeText(block.size));
         return;
     }
@@ -576,8 +580,8 @@ QString MapWidget::toolTipText(NodeIndex node) const
         const qint64 length = filtered ? m_filterRun->shownLength(node) : item.size;
         const qint64 count = filtered ? m_filterRun->shownItemCount(node) : item.itemCount;
         lines << sizeText(length) + QStringLiteral(" [") + sizeText(shownSize(node)) + QStringLiteral("]");
-        lines << QStringLiteral("Containing: %1 items").arg(count);
-        lines << QStringLiteral("(Double click to zoom)");
+        lines << tr("Containing: %Ln item(s)", nullptr, static_cast<int>(count));
+        lines << tr("(Double click to zoom)");
         return lines.join(QLatin1Char('\n'));
     }
     lines << sizeText(item.size);
@@ -586,9 +590,11 @@ QString MapWidget::toolTipText(NodeIndex node) const
     {
         const char* word;
         quint32 time;
-    } moments[] = {{"Created", item.createTime}, {"Modified", item.modifyTime}, {"Accessed", item.accessTime}};
+    } moments[] = {{QT_TR_NOOP("Created"), item.createTime},
+                   {QT_TR_NOOP("Modified"), item.modifyTime},
+                   {QT_TR_NOOP("Accessed"), item.accessTime}};
     for (const auto& moment : moments) {
-        QString line = QLatin1String(moment.word) + QStringLiteral(": ");
+        QString line = tr("%1: ").arg(tr(moment.word));
         if (m_settings.tooltipAge)
             line += ageText(now - moment.time);
         if (m_settings.tooltipDateAndTime) {

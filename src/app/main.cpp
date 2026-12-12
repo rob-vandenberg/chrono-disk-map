@@ -1,5 +1,6 @@
 #include "app/qt_arguments.h"
 #include "core/command_line.h"
+#include "core/us_english.h"
 #include "ui/app_settings.h"
 #include "ui/command_runner.h"
 #include "ui/main_window.h"
@@ -13,9 +14,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 1.0.28
+// main.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The US English translator with the plural forms, before the first window
 // v1.0.28: Noto Sans 10pt and the program's own theme before the first window; --dark and --light
 // v0.2.21: The command line: scan, load, filter, export, autoclose
 // v0.2.20: The settings can change while the program runs (Edit > Configure)
@@ -36,6 +38,7 @@ int main(int argc, char* argv[])
 
     QApplication::setOrganizationName(QStringLiteral("chrono-disk-map"));  // settings in ~/.config/chrono-disk-map/
     chrono_disk_map::useProgramFont();
+    installUsEnglish();
 
     // The program's own commands come from its original arguments, never from what Qt was given (L-9)
     QStringList arguments;
@@ -63,7 +66,7 @@ int main(int argc, char* argv[])
     if (!readable) {
         // Nothing of a command line that cannot be read is run; the program starts as without one (15.4)
         QMessageBox::warning(&window, QStringLiteral("Chrono Disk Map"),
-                             QStringLiteral("The command line cannot be read.\n%1").arg(error));
+                             QCoreApplication::translate("main", "The command line cannot be read.\n%1").arg(error));
         commands.clear();
     }
     if (!runner.run(commands) && !runner.isWaiting())

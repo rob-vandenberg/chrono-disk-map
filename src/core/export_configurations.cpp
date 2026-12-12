@@ -1,4 +1,5 @@
 #include "core/export_configurations.h"
+#include <QCoreApplication>
 
 #include <QFile>
 #include <QSaveFile>
@@ -8,9 +9,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// export_configurations.cpp 0.2.18
+// export_configurations.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The messages a person sees go through the translation call
 // v0.2.18: Initial release
 
 namespace {
@@ -129,7 +131,7 @@ bool readExportConfigurationFile(const QString& path, ExportConfiguration& confi
         return refuse(file.errorString());
     QXmlStreamReader xml(&file);
     if (!xml.readNextStartElement() || xml.name() != formatName)
-        return refuse(QStringLiteral("This is no export configuration of Chrono Disk Map."));
+        return refuse(QCoreApplication::translate("ExportConfigurations", "This is no export configuration of Chrono Disk Map."));
     ExportConfiguration read;
     while (xml.readNextStartElement()) {
         const QString key = xml.name().toString();
@@ -151,9 +153,9 @@ bool readExportConfigurationFile(const QString& path, ExportConfiguration& confi
             read.descending = value == QLatin1String("true");
     }
     if (xml.hasError())
-        return refuse(QStringLiteral("The file is damaged: %1").arg(xml.errorString()));
+        return refuse(QCoreApplication::translate("ExportConfigurations", "The file is damaged: %1").arg(xml.errorString()));
     if (read.name.trimmed().isEmpty())
-        return refuse(QStringLiteral("The configuration has no name."));
+        return refuse(QCoreApplication::translate("ExportConfigurations", "The configuration has no name."));
     configuration = read;
     return true;
 }

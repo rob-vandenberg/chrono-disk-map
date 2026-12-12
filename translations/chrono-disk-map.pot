@@ -1,0 +1,1446 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Qt-Contexts: true\n"
+
+#: ../src/core/age_text.cpp:22
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n year(s) ago"
+msgid_plural "%n year(s) ago"
+msgstr[0] ""
+
+#: ../src/core/age_text.cpp:23
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n month(s) ago"
+msgid_plural "%n month(s) ago"
+msgstr[0] ""
+
+#: ../src/core/age_text.cpp:24
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n week(s) ago"
+msgid_plural "%n week(s) ago"
+msgstr[0] ""
+
+#: ../src/core/age_text.cpp:25
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n day(s) ago"
+msgid_plural "%n day(s) ago"
+msgstr[0] ""
+
+#: ../src/core/age_text.cpp:26
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n hour(s) ago"
+msgid_plural "%n hour(s) ago"
+msgstr[0] ""
+
+#: ../src/core/age_text.cpp:27
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n minute(s) ago"
+msgid_plural "%n minute(s) ago"
+msgstr[0] ""
+
+#: ../src/core/age_text.cpp:34
+msgctxt "AgeText|"
+msgid "just now"
+msgstr ""
+
+#: ../src/core/command_line.cpp:37 ../src/core/command_line.cpp:42
+#, qt-format
+msgctxt "CommandLine|"
+msgid "\"%1\" needs a path."
+msgstr ""
+
+#: ../src/core/command_line.cpp:48
+msgctxt "CommandLine|"
+msgid "\"filter\" needs a filter."
+msgstr ""
+
+#: ../src/core/command_line.cpp:50
+msgctxt "CommandLine|"
+msgid "\"filter\" needs a \"scan\" or \"load\" before it."
+msgstr ""
+
+#: ../src/core/command_line.cpp:55
+msgctxt "CommandLine|"
+msgid "\"export\" needs the name of a configuration and a file."
+msgstr ""
+
+#: ../src/core/command_line.cpp:57
+msgctxt "CommandLine|"
+msgid "\"export\" needs a \"scan\" or \"load\" before it."
+msgstr ""
+
+#: ../src/core/command_line.cpp:61
+#, qt-format
+msgctxt "CommandLine|"
+msgid ""
+"\"%1\" is not a command. The commands are scan, load, filter, export and "
+"autoclose."
+msgstr ""
+
+#: ../src/core/export_configurations.cpp:134
+msgctxt "ExportConfigurations|"
+msgid "This is no export configuration of Chrono Disk Map."
+msgstr ""
+
+#: ../src/core/export_configurations.cpp:156
+#, qt-format
+msgctxt "ExportConfigurations|"
+msgid "The file is damaged: %1"
+msgstr ""
+
+#: ../src/core/export_configurations.cpp:158
+msgctxt "ExportConfigurations|"
+msgid "The configuration has no name."
+msgstr ""
+
+#: ../src/ui/export_window.cpp:117
+msgctxt "ExportWindow|"
+msgid "Chrono Disk Map - Export current view focus"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:127 ../src/ui/export_window.cpp:385
+#: ../src/ui/export_window.cpp:392 ../src/ui/export_window.cpp:414
+#: ../src/ui/export_window.cpp:428
+msgctxt "ExportWindow|"
+msgid "Export to file"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:129 ../src/ui/export_window.cpp:457
+#: ../src/ui/export_window.cpp:465
+msgctxt "ExportWindow|"
+msgid "Store configuration"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:130 ../src/ui/export_window.cpp:478
+msgctxt "ExportWindow|"
+msgid "Delete configuration"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:132 ../src/ui/export_window.cpp:494
+#: ../src/ui/export_window.cpp:515
+msgctxt "ExportWindow|"
+msgid "Import configuration"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:133 ../src/ui/export_window.cpp:525
+#: ../src/ui/export_window.cpp:534
+msgctxt "ExportWindow|"
+msgid "Export configuration"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:138 ../src/ui/export_window.cpp:139
+msgctxt "ExportWindow|"
+msgid "Edit configuration"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:143
+msgctxt "ExportWindow|"
+msgid "Configuration"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:151
+msgctxt "ExportWindow|"
+msgid "Example: TextFile|*.txt"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:153 ../src/ui/export_window.cpp:155
+msgctxt "ExportWindow|"
+msgid "It doesn't matter"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:153
+msgctxt "ExportWindow|"
+msgid "Files first"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:153
+msgctxt "ExportWindow|"
+msgid "Folders first"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:155
+msgctxt "ExportWindow|"
+msgid "Sort by size"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:155
+msgctxt "ExportWindow|"
+msgid "Sort by name"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:156
+msgctxt "ExportWindow|"
+msgid "Descending"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:161
+msgctxt "ExportWindow|"
+msgid "Preferred file name"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:162
+msgctxt "ExportWindow|"
+msgid "Preferred file extension"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "Block sorting"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:164
+msgctxt "ExportWindow|"
+msgid "Fine sorting"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:170
+msgctxt "ExportWindow|"
+msgid "Global parameters"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:171
+msgctxt "ExportWindow|"
+msgid "Header"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:172
+msgctxt "ExportWindow|"
+msgid "Detail"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:173
+msgctxt "ExportWindow|"
+msgid "Footer"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:175
+msgctxt "ExportWindow|"
+msgid ""
+"This is a hard coded binary configuration, edit and preview not available"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:177
+msgctxt "ExportWindow|"
+msgid "Preview (may show partial data)"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:386 ../src/ui/export_window.cpp:415
+#, qt-format
+msgctxt "ExportWindow|"
+msgid ""
+"\"%1\" could not be written.\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:393 ../src/ui/export_window.cpp:526
+#, qt-format
+msgctxt "ExportWindow|"
+msgid ""
+"\"%1\" cannot be written.\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:397
+msgctxt "ExportWindow|"
+msgid "Exporting..."
+msgstr ""
+
+#: ../src/ui/export_window.cpp:397
+msgctxt "ExportWindow|"
+msgid "Cancel"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:457
+msgctxt "ExportWindow|"
+msgid "Name:"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:466
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be replaced. Please choose another name."
+msgstr ""
+
+#: ../src/ui/export_window.cpp:479
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "Delete the configuration \"%1\"?"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:495
+#, qt-format
+msgctxt "ExportWindow|"
+msgid ""
+"\"%1\" cannot be imported.\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/export_window.cpp:516 ../src/ui/export_window.cpp:536
+msgctxt "ExportWindow|"
+msgid "Export configuration (*.cdmexport)"
+msgstr ""
+
+#: ../src/core/filter.cpp:144
+msgctxt "Filter|"
+msgid "An empty condition"
+msgstr ""
+
+#: ../src/core/filter.cpp:150
+msgctxt "Filter|"
+msgid "A folder condition without a name"
+msgstr ""
+
+#: ../src/core/filter.cpp:166
+#, qt-format
+msgctxt "Filter|"
+msgid "No file class named \"%1\""
+msgstr ""
+
+#: ../src/core/filter.cpp:173
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown attribute in \"%1\""
+msgstr ""
+
+#: ../src/core/filter.cpp:186
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown tag in \"%1\""
+msgstr ""
+
+#: ../src/core/filter.cpp:200
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown prefix \"%1\""
+msgstr ""
+
+#: ../src/core/filter.cpp:217
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown unit \"%1\""
+msgstr ""
+
+#: ../src/ui/log_console.cpp:33
+msgctxt "LogConsole|"
+msgid "Chrono Disk Map Log Console"
+msgstr ""
+
+#: ../src/ui/log_console.cpp:34 ../src/ui/log_console.cpp:35
+msgctxt "LogConsole|"
+msgid "Trash log"
+msgstr ""
+
+#: ../src/ui/log_console.cpp:36 ../src/ui/log_console.cpp:37
+msgctxt "LogConsole|"
+msgid "Dismiss console"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:78
+msgctxt "MainWindow|"
+msgid "Ready"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:217
+msgctxt "MainWindow|"
+msgid "File"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:218
+msgctxt "MainWindow|"
+msgid "Edit"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:219
+msgctxt "MainWindow|"
+msgid "Windows"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:220
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:221
+msgctxt "MainWindow|"
+msgid "Toolbar"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:222
+msgctxt "MainWindow|"
+msgid "New"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:223
+msgctxt "MainWindow|"
+msgid "New view (Ctrl+N)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:224
+msgctxt "MainWindow|"
+msgid "Export to file"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:225
+msgctxt "MainWindow|"
+msgid "Exit"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:226
+msgctxt "MainWindow|"
+msgid "Configure"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:227
+msgctxt "MainWindow|"
+msgid "Show Log Console"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:228
+msgctxt "MainWindow|"
+msgid "Tile Horizontally"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:229
+msgctxt "MainWindow|"
+msgid "Tile Vertically"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:230
+msgctxt "MainWindow|"
+msgid "Cascade"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:231
+msgctxt "MainWindow|"
+msgid "Minimize All"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:232
+msgctxt "MainWindow|"
+msgid "Close"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:233
+msgctxt "MainWindow|"
+msgid "Support website"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:234
+msgctxt "MainWindow|"
+msgid "Check for updates"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:235
+msgctxt "MainWindow|"
+msgid "About"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:236
+msgctxt "MainWindow|"
+msgid "Go back"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:237
+msgctxt "MainWindow|"
+msgid "Go back (Backspace)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:238
+msgctxt "MainWindow|"
+msgid "Go forward"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:239
+msgctxt "MainWindow|"
+msgid "Go forward (Shift+Backspace)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:240
+msgctxt "MainWindow|"
+msgid "Upper level"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:241
+msgctxt "MainWindow|"
+msgid "Upper level (Ctrl+Up)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:242
+msgctxt "MainWindow|"
+msgid "Home"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:243
+msgctxt "MainWindow|"
+msgid "Home (Ctrl+Home)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:244 ../src/ui/main_window.cpp:245
+msgctxt "MainWindow|"
+msgid "Perform a new master scan"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:246 ../src/ui/main_window.cpp:247
+msgctxt "MainWindow|"
+msgid "Scan entire view using master scan"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:248
+msgctxt "MainWindow|"
+msgid "Less detail"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:249
+msgctxt "MainWindow|"
+msgid "Less detail (Ctrl -)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:250
+msgctxt "MainWindow|"
+msgid "More detail"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:251
+msgctxt "MainWindow|"
+msgid "More detail (Ctrl +)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:252
+msgctxt "MainWindow|"
+msgid "File Classes style"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:253
+msgctxt "MainWindow|"
+msgid "File Classes style (Ctrl+T)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:254
+msgctxt "MainWindow|"
+msgid "Show free space"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:255
+msgctxt "MainWindow|"
+msgid "Show free space (Ctrl+F)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:256
+msgctxt "MainWindow|"
+msgid "Show unaccessible space"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:257
+msgctxt "MainWindow|"
+msgid "Show unaccessible (or not yet scanned) space (Ctrl+U)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:258
+msgctxt "MainWindow|"
+msgid "Tag red"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:259
+msgctxt "MainWindow|"
+msgid "Tag yellow"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:260
+msgctxt "MainWindow|"
+msgid "Tag green"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:261
+msgctxt "MainWindow|"
+msgid "Tag blue"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:262
+msgctxt "MainWindow|"
+msgid "Remove all tags"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:274
+#, qt-format
+msgctxt "MainWindow|"
+msgid "%n message(s) in the log console. Click to open."
+msgid_plural "%n message(s) in the log console. Click to open."
+msgstr[0] ""
+
+#: ../src/ui/main_window.cpp:316
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Master status: %1"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:318
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Master status: %1 %2%"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:340
+#, qt-format
+msgctxt "MainWindow|"
+msgid ""
+"\"%1\" cannot be opened.\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:366
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Detail level %1 (Ctrl+- / Ctrl++)"
+msgstr ""
+
+#: ../src/ui/main_window.cpp:373
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Chrono Disk Map (root) %1"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:351
+msgctxt "MapWidget|"
+msgid "Free space"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:351
+msgctxt "MapWidget|"
+msgid "Unknown space"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:583
+msgctxt "MapWidget|"
+msgid "Containing: %Ln item(s)"
+msgid_plural "Containing: %Ln item(s)"
+msgstr[0] ""
+
+#: ../src/ui/map_widget.cpp:584
+msgctxt "MapWidget|"
+msgid "(Double click to zoom)"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:593
+msgctxt "MapWidget|"
+msgid "Created"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:594
+msgctxt "MapWidget|"
+msgid "Modified"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:595
+msgctxt "MapWidget|"
+msgid "Accessed"
+msgstr ""
+
+#: ../src/ui/map_widget.cpp:597
+#, qt-format
+msgctxt "MapWidget|"
+msgid "%1: "
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:42
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "%1 (%2 bytes)"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:59
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "Properties - %1"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:71
+msgctxt "PropertiesDialog|"
+msgid "Name:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:72
+msgctxt "PropertiesDialog|"
+msgid "Place:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:75
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "Link to %1"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:78
+msgctxt "PropertiesDialog|"
+msgid "Kind:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:79
+msgctxt "PropertiesDialog|"
+msgid "Size:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:80
+msgctxt "PropertiesDialog|"
+msgid "Size on disk:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:82
+msgctxt "PropertiesDialog|"
+msgid "Contains:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:82
+msgctxt "PropertiesDialog|"
+msgid "%Ln item(s)"
+msgid_plural "%Ln item(s)"
+msgstr[0] ""
+
+#: ../src/ui/properties_dialog.cpp:84 ../src/ui/properties_dialog.cpp:87
+msgctxt "PropertiesDialog|"
+msgid "Owner:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:84
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "%1 (group %2)"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:85
+msgctxt "PropertiesDialog|"
+msgid "Permissions:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:87
+msgctxt "PropertiesDialog|"
+msgid "(no longer on the disk)"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:89
+msgctxt "PropertiesDialog|"
+msgid "Created:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:90
+msgctxt "PropertiesDialog|"
+msgid "Modified:"
+msgstr ""
+
+#: ../src/ui/properties_dialog.cpp:91
+msgctxt "PropertiesDialog|"
+msgid "Accessed:"
+msgstr ""
+
+#: ../src/core/scanner.cpp:240
+msgctxt "Scanner|"
+msgid "This element cannot be renamed."
+msgstr ""
+
+#: ../src/core/scanner.cpp:244
+msgctxt "Scanner|"
+msgid "Please give a name."
+msgstr ""
+
+#: ../src/core/scanner.cpp:246
+msgctxt "Scanner|"
+msgid "A name cannot hold \"/\"."
+msgstr ""
+
+#: ../src/core/scanner.cpp:257
+#, qt-format
+msgctxt "Scanner|"
+msgid "\"%1\" already exists."
+msgstr ""
+
+#: ../src/core/scanner.cpp:259
+#, qt-format
+msgctxt "Scanner|"
+msgid "\"%1\" could not be renamed."
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:73
+msgctxt "SettingsDialog|"
+msgid "Chrono Disk Map Configuration"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:75
+msgctxt "SettingsDialog|"
+msgid "Geometry"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:76
+msgctxt "SettingsDialog|"
+msgid "Animation"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:77
+msgctxt "SettingsDialog|"
+msgid "Behavior"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:78
+msgctxt "SettingsDialog|"
+msgid "Look"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:79
+msgctxt "SettingsDialog|"
+msgid "Styles"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:134
+msgctxt "SettingsDialog|"
+msgid "Element font size"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:134 ../src/ui/settings_dialog.cpp:136
+msgctxt "SettingsDialog|"
+msgid "Small"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:134 ../src/ui/settings_dialog.cpp:137
+msgctxt "SettingsDialog|"
+msgid "Big"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:136
+msgctxt "SettingsDialog|"
+msgid "Minimum element size (pixel)"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:138
+msgctxt "SettingsDialog|"
+msgid "Element proportions"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:138
+msgctxt "SettingsDialog|"
+msgid "Tall"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:139
+msgctxt "SettingsDialog|"
+msgid "Wide"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:140
+msgctxt "SettingsDialog|"
+msgid "Initial detail level"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:143
+msgctxt "SettingsDialog|"
+msgid "Show free space on new views"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:145
+msgctxt "SettingsDialog|"
+msgid "Show unknown space on new views"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:147
+msgctxt "SettingsDialog|"
+msgid "Sort items"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:156
+msgctxt "SettingsDialog|"
+msgid "Zoom animation duration"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:156
+msgctxt "SettingsDialog|"
+msgid "Fast"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:157
+msgctxt "SettingsDialog|"
+msgid "Slow"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:159
+msgctxt "SettingsDialog|"
+msgid "DynaZoom (elements do arrange during zoom)"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:161
+msgctxt "SettingsDialog|"
+msgid "Animation smoothness (framerate)"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:161 ../src/ui/settings_dialog.cpp:201
+msgctxt "SettingsDialog|"
+msgid "Smooth"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:162
+msgctxt "SettingsDialog|"
+msgid "Jerky"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:164
+msgctxt "SettingsDialog|"
+msgid "DynaSmooth (framerate depends on user interaction)"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:181
+msgctxt "SettingsDialog|"
+msgid "File System"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:182
+msgctxt "SettingsDialog|"
+msgid "File system changes detection"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:183
+msgctxt "SettingsDialog|"
+msgid "Main window"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:183
+msgctxt "SettingsDialog|"
+msgid "Flash window after scan if hidden"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:185
+msgctxt "SettingsDialog|"
+msgid "Element tooltip"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:186
+msgctxt "SettingsDialog|"
+msgid "Keep open on change"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:187
+msgctxt "SettingsDialog|"
+msgid "Show file date and time"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:188
+msgctxt "SettingsDialog|"
+msgid "Show file age"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:189
+msgctxt "SettingsDialog|"
+msgid "Log"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:190
+msgctxt "SettingsDialog|"
+msgid "Log scan warnings"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:199
+msgctxt "SettingsDialog|"
+msgid "Level contrast"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:199
+msgctxt "SettingsDialog|"
+msgid "Flat"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:199
+msgctxt "SettingsDialog|"
+msgid "Deep"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:201
+msgctxt "SettingsDialog|"
+msgid "Border contrast"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:201
+msgctxt "SettingsDialog|"
+msgid "Hard"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:203
+msgctxt "SettingsDialog|"
+msgid "Hilight halo levels"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:203
+msgctxt "SettingsDialog|"
+msgid "Quiet"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:204
+msgctxt "SettingsDialog|"
+msgid "Psychedelic"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:207
+msgctxt "SettingsDialog|"
+msgid "Mouse hover"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:208
+msgctxt "SettingsDialog|"
+msgid "Drop shadow"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:220 ../src/ui/settings_dialog.cpp:306
+msgctxt "SettingsDialog|"
+msgid "Flat Colors"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:220 ../src/ui/settings_dialog.cpp:307
+msgctxt "SettingsDialog|"
+msgid "File Classes"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:224
+msgctxt "SettingsDialog|"
+msgid "Default view style"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:231
+msgctxt "SettingsDialog|"
+msgid "Drive"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:232
+msgctxt "SettingsDialog|"
+msgid "Folder"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:233
+msgctxt "SettingsDialog|"
+msgid "File (default)"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:234
+msgctxt "SettingsDialog|"
+msgid "Free space"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:235
+msgctxt "SettingsDialog|"
+msgid "Unknown space"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:251
+msgctxt "SettingsDialog|"
+msgid "Add a class"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:259
+msgctxt "SettingsDialog|"
+msgid "Delete the selected class"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:278
+msgctxt "SettingsDialog|"
+msgid "Description"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:280
+msgctxt "SettingsDialog|"
+msgid "Extensions"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:282
+msgctxt "SettingsDialog|"
+msgid "Class color"
+msgstr ""
+
+#: ../src/ui/settings_dialog.cpp:291
+msgctxt "SettingsDialog|"
+msgid "New class"
+msgstr ""
+
+#: ../src/core/snapshot.cpp:70
+msgctxt "Snapshot|"
+msgid "This is no snapshot of Chrono Disk Map."
+msgstr ""
+
+#: ../src/core/snapshot.cpp:75
+msgctxt "Snapshot|"
+msgid "This snapshot was made by a newer version of Chrono Disk Map."
+msgstr ""
+
+#: ../src/core/snapshot.cpp:132
+msgctxt "Snapshot|"
+msgid "The snapshot is damaged."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:62
+msgctxt "StartDialog|"
+msgid "No path was given."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:65
+msgctxt "StartDialog|"
+msgid "The path does not exist."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:67
+msgctxt "StartDialog|"
+msgid "The path is not a folder."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:69
+msgctxt "StartDialog|"
+msgid "You have no permission to read this folder."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:81 ../src/ui/start_dialog.cpp:216
+#: ../src/ui/start_dialog.cpp:246
+msgctxt "StartDialog|"
+msgid "Choose your Space"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:82
+msgctxt "StartDialog|"
+msgid "Drives or Paths"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:83
+msgctxt "StartDialog|"
+msgid "Snapshots"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:84
+msgctxt "StartDialog|"
+msgid "A folder"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:85
+msgctxt "StartDialog|"
+msgid "Path:"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:86 ../src/ui/start_dialog.cpp:89
+msgctxt "StartDialog|"
+msgid "Start"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:87
+msgctxt "StartDialog|"
+msgid "Drop here a snapshot, or choose one"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:88
+msgctxt "StartDialog|"
+msgid "File:"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:202
+msgctxt "StartDialog|"
+msgid "Choose a folder to scan"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:217
+#, qt-format
+msgctxt "StartDialog|"
+msgid ""
+"Cannot scan \"%1\".\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:227
+msgctxt "StartDialog|"
+msgid "Choose a snapshot"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:229
+msgctxt "StartDialog|"
+msgid "Snapshots (*.cdmsnap)"
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:240
+msgctxt "StartDialog|"
+msgid "Please choose a snapshot file."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:242
+msgctxt "StartDialog|"
+msgid "The file does not exist."
+msgstr ""
+
+#: ../src/ui/start_dialog.cpp:247
+#, qt-format
+msgctxt "StartDialog|"
+msgid ""
+"\"%1\" cannot be opened.\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/view_manager.cpp:138
+#, qt-format
+msgctxt "ViewManager|"
+msgid ""
+"Cannot scan \"%1\".\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/view_manager.cpp:194
+#, qt-format
+msgctxt "ViewManager|"
+msgid ""
+"Cannot open the snapshot \"%1\".\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/view_manager.cpp:248
+#, qt-format
+msgctxt "ViewManager|"
+msgid ""
+"Cannot scan \"%1\" again.\n"
+"%2"
+msgstr ""
+
+#: ../src/ui/view_manager.cpp:334
+msgctxt "ViewManager|"
+msgid "Filtering..."
+msgstr ""
+
+#: ../src/ui/view_manager.cpp:334
+msgctxt "ViewManager|"
+msgid "Ready"
+msgstr ""
+
+#: ../src/ui/view_manager.cpp:340
+msgctxt "ViewManager|"
+msgid "Scanning..."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:129 ../src/ui/view_window.cpp:131
+msgctxt "ViewWindow|"
+msgid "Filter"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:130
+msgctxt "ViewWindow|"
+msgid "Look at \"Help/Filtering help\" to learn how to filter"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:132 ../src/ui/view_window.cpp:681
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "filtering %1%"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:305
+msgctxt "ViewWindow|"
+msgid "Tag Consistency Check"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:306
+msgctxt "ViewWindow|"
+msgid "Please wait the end of filtering process"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:336
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "%1 could not be started."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:341
+msgctxt "ViewWindow|"
+msgid "Open"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:344 ../src/ui/view_window.cpp:367
+msgctxt "ViewWindow|"
+msgid "Open with"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:357
+msgctxt "ViewWindow|"
+msgid "Other Application..."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:368
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Open \"%1\" with:"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:375
+msgctxt "ViewWindow|"
+msgid "Open containing folder"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:377
+msgctxt "ViewWindow|"
+msgid "Open Terminal Here"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:381
+msgctxt "ViewWindow|"
+msgid "The terminal"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:391
+msgctxt "ViewWindow|"
+msgid "Actions"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:403
+msgctxt "ViewWindow|"
+msgid "Compress"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:405
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Here (as %1)"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:411
+msgctxt "ViewWindow|"
+msgid "Compress..."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:417
+msgctxt "ViewWindow|"
+msgid "Extract Here"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:419
+msgctxt "ViewWindow|"
+msgid "The archive tool"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:424
+msgctxt "ViewWindow|"
+msgid "Send to device"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:428
+msgctxt "ViewWindow|"
+msgid "Looking for devices..."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:441 ../src/ui/view_window.cpp:454
+msgctxt "ViewWindow|"
+msgid "No device within reach"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:461
+msgctxt "ViewWindow|"
+msgid "Copy"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:463
+msgctxt "ViewWindow|"
+msgid "Cut"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:465
+msgctxt "ViewWindow|"
+msgid "Copy path"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:466
+msgctxt "ViewWindow|"
+msgid "Rename..."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:472
+msgctxt "ViewWindow|"
+msgid "Zoom in"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:476 ../src/ui/view_window.cpp:528
+#: ../src/ui/view_window.cpp:534
+msgctxt "ViewWindow|"
+msgid "Move to Trash"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:480
+msgctxt "ViewWindow|"
+msgid "Red"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:480
+msgctxt "ViewWindow|"
+msgid "Yellow"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:480
+msgctxt "ViewWindow|"
+msgid "Green"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:480
+msgctxt "ViewWindow|"
+msgid "Blue"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:488
+msgctxt "ViewWindow|"
+msgid "Remove tag"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:491
+msgctxt "ViewWindow|"
+msgid "Properties"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:507 ../src/ui/view_window.cpp:514
+msgctxt "ViewWindow|"
+msgid "Rename"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:508
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "New name for \"%1\":"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:514
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "%1 Nothing was changed."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:529
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Move \"%1\" (%2) to the Trash?"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:535
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "\"%1\" could not be moved to the Trash. Nothing was changed."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:683
+msgctxt "ViewWindow|"
+msgid "Snapshot"
+msgstr ""
+
+#: ../src/ui/view_window.cpp:684
+msgctxt "ViewWindow|"
+msgid "full scan..."
+msgstr ""
+
+#: ../src/ui/view_window.cpp:684
+msgctxt "ViewWindow|"
+msgid "Ready"
+msgstr ""
+
+#: ../src/app/main.cpp:69
+#, qt-format
+msgctxt "main|"
+msgid ""
+"The command line cannot be read.\n"
+"%1"
+msgstr ""

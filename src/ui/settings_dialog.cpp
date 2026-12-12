@@ -21,9 +21,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_dialog.cpp 1.0.28
+// settings_dialog.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr() (a modal window: built in the language in use)
 // v1.0.28: The theme's colours: no fixed colours, no style sheets (application-requirements.md 9.2)
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.23: "Popup log console on event" is gone: the log never opens by itself
@@ -69,13 +70,13 @@ QStringList splitExtensions(const QString& text)
 SettingsDialog::SettingsDialog(const AppSettings& settings, QWidget* parent)
     : QDialog(parent), m_settings(settings), m_fileClasses(settings.fileClasses)
 {
-    setWindowTitle(QStringLiteral("Chrono Disk Map Configuration"));
+    setWindowTitle(tr("Chrono Disk Map Configuration"));
     m_tabs = new QTabWidget(this);
-    m_tabs->addTab(createGeometryTab(), QIcon(QStringLiteral(":/icon-settings-geometry.svg")), QStringLiteral("Geometry"));
-    m_tabs->addTab(createAnimationTab(), QIcon(QStringLiteral(":/icon-settings-animation.svg")), QStringLiteral("Animation"));
-    m_tabs->addTab(createBehaviorTab(), QIcon(QStringLiteral(":/icon-settings-behavior.svg")), QStringLiteral("Behavior"));
-    m_tabs->addTab(createLookTab(), QIcon(QStringLiteral(":/icon-settings-look.svg")), QStringLiteral("Look"));
-    m_tabs->addTab(createStylesTab(), QIcon(QStringLiteral(":/icon-settings-styles.svg")), QStringLiteral("Styles"));
+    m_tabs->addTab(createGeometryTab(), QIcon(QStringLiteral(":/icon-settings-geometry.svg")), tr("Geometry"));
+    m_tabs->addTab(createAnimationTab(), QIcon(QStringLiteral(":/icon-settings-animation.svg")), tr("Animation"));
+    m_tabs->addTab(createBehaviorTab(), QIcon(QStringLiteral(":/icon-settings-behavior.svg")), tr("Behavior"));
+    m_tabs->addTab(createLookTab(), QIcon(QStringLiteral(":/icon-settings-look.svg")), tr("Look"));
+    m_tabs->addTab(createStylesTab(), QIcon(QStringLiteral(":/icon-settings-styles.svg")), tr("Styles"));
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -130,20 +131,20 @@ QWidget* SettingsDialog::createGeometryTab()
 {
     auto* page = new QWidget(this);
     auto* grid = new QGridLayout(page);
-    addSlider(grid, QStringLiteral("Element font size"), "elementFontSize", QStringLiteral("Small"), QStringLiteral("Big"),
+    addSlider(grid, tr("Element font size"), "elementFontSize", tr("Small"), tr("Big"),
               m_settings.elementFontSize);
-    addSlider(grid, QStringLiteral("Minimum element size (pixel)"), "minimumElementSize", QStringLiteral("Small"),
-              QStringLiteral("Big"), m_settings.minimumElementSize);
-    addSlider(grid, QStringLiteral("Element proportions"), "elementProportions", QStringLiteral("Tall"),
-              QStringLiteral("Wide"), m_settings.elementProportions);
-    addSlider(grid, QStringLiteral("Initial detail level"), "initialDetailLevel", QStringLiteral("1"), QStringLiteral("15"),
+    addSlider(grid, tr("Minimum element size (pixel)"), "minimumElementSize", tr("Small"),
+              tr("Big"), m_settings.minimumElementSize);
+    addSlider(grid, tr("Element proportions"), "elementProportions", tr("Tall"),
+              tr("Wide"), m_settings.elementProportions);
+    addSlider(grid, tr("Initial detail level"), "initialDetailLevel", QStringLiteral("1"), QStringLiteral("15"),
               m_settings.initialDetailLevel, 1, 15);
     const int row = grid->rowCount();
-    grid->addWidget(makeCheck(QStringLiteral("Show free space on new views"), "showFreeSpaceOnNewViews",
+    grid->addWidget(makeCheck(tr("Show free space on new views"), "showFreeSpaceOnNewViews",
                               m_settings.showFreeSpaceOnNewViews), row, 0, 1, 3);
-    grid->addWidget(makeCheck(QStringLiteral("Show unknown space on new views"), "showUnknownSpaceOnNewViews",
+    grid->addWidget(makeCheck(tr("Show unknown space on new views"), "showUnknownSpaceOnNewViews",
                               m_settings.showUnknownSpaceOnNewViews), row + 1, 0, 1, 3);
-    grid->addWidget(makeCheck(QStringLiteral("Sort items"), "sortItems", m_settings.sortItems), row + 2, 0, 1, 3);
+    grid->addWidget(makeCheck(tr("Sort items"), "sortItems", m_settings.sortItems), row + 2, 0, 1, 3);
     grid->setRowStretch(row + 3, 1);
     return page;
 }
@@ -152,15 +153,15 @@ QWidget* SettingsDialog::createAnimationTab()
 {
     auto* page = new QWidget(this);
     auto* grid = new QGridLayout(page);
-    addSlider(grid, QStringLiteral("Zoom animation duration"), "zoomAnimationDuration", QStringLiteral("Fast"),
-              QStringLiteral("Slow"), m_settings.zoomAnimationDuration);
+    addSlider(grid, tr("Zoom animation duration"), "zoomAnimationDuration", tr("Fast"),
+              tr("Slow"), m_settings.zoomAnimationDuration);
     int row = grid->rowCount();
-    grid->addWidget(makeCheck(QStringLiteral("DynaZoom (elements do arrange during zoom)"), "dynaZoom",
+    grid->addWidget(makeCheck(tr("DynaZoom (elements do arrange during zoom)"), "dynaZoom",
                               m_settings.dynaZoom), row, 0, 1, 3);
-    addSlider(grid, QStringLiteral("Animation smoothness (framerate)"), "animationSmoothness", QStringLiteral("Smooth"),
-              QStringLiteral("Jerky"), m_settings.animationSmoothness);
+    addSlider(grid, tr("Animation smoothness (framerate)"), "animationSmoothness", tr("Smooth"),
+              tr("Jerky"), m_settings.animationSmoothness);
     row = grid->rowCount();
-    grid->addWidget(makeCheck(QStringLiteral("DynaSmooth (framerate depends on user interaction)"), "dynaSmooth",
+    grid->addWidget(makeCheck(tr("DynaSmooth (framerate depends on user interaction)"), "dynaSmooth",
                               m_settings.dynaSmooth), row, 0, 1, 3);
     grid->setRowStretch(row + 1, 1);
     return page;
@@ -177,16 +178,16 @@ QWidget* SettingsDialog::createBehaviorTab()
             inner->addWidget(check);
         layout->addWidget(box);
     };
-    group(QStringLiteral("File System"),
-          {makeCheck(QStringLiteral("File system changes detection"), "changesDetection", m_settings.changesDetection)});
-    group(QStringLiteral("Main window"), {makeCheck(QStringLiteral("Flash window after scan if hidden"),
+    group(tr("File System"),
+          {makeCheck(tr("File system changes detection"), "changesDetection", m_settings.changesDetection)});
+    group(tr("Main window"), {makeCheck(tr("Flash window after scan if hidden"),
                                                     "flashWindowAfterScan", m_settings.flashWindowAfterScan)});
-    group(QStringLiteral("Element tooltip"),
-          {makeCheck(QStringLiteral("Keep open on change"), "tooltipKeepOpen", m_settings.tooltipKeepOpen),
-           makeCheck(QStringLiteral("Show file date and time"), "tooltipDateAndTime", m_settings.tooltipDateAndTime),
-           makeCheck(QStringLiteral("Show file age"), "tooltipAge", m_settings.tooltipAge)});
-    group(QStringLiteral("Log"),
-          {makeCheck(QStringLiteral("Log scan warnings"), "logScanWarnings", m_settings.logScanWarnings)});
+    group(tr("Element tooltip"),
+          {makeCheck(tr("Keep open on change"), "tooltipKeepOpen", m_settings.tooltipKeepOpen),
+           makeCheck(tr("Show file date and time"), "tooltipDateAndTime", m_settings.tooltipDateAndTime),
+           makeCheck(tr("Show file age"), "tooltipAge", m_settings.tooltipAge)});
+    group(tr("Log"),
+          {makeCheck(tr("Log scan warnings"), "logScanWarnings", m_settings.logScanWarnings)});
     layout->addStretch(1);
     return page;
 }
@@ -195,16 +196,16 @@ QWidget* SettingsDialog::createLookTab()
 {
     auto* page = new QWidget(this);
     auto* grid = new QGridLayout(page);
-    addSlider(grid, QStringLiteral("Level contrast"), "levelContrast", QStringLiteral("Flat"), QStringLiteral("Deep"),
+    addSlider(grid, tr("Level contrast"), "levelContrast", tr("Flat"), tr("Deep"),
               m_settings.levelContrast);
-    addSlider(grid, QStringLiteral("Border contrast"), "borderContrast", QStringLiteral("Smooth"), QStringLiteral("Hard"),
+    addSlider(grid, tr("Border contrast"), "borderContrast", tr("Smooth"), tr("Hard"),
               m_settings.borderContrast);
-    addSlider(grid, QStringLiteral("Hilight halo levels"), "haloLevels", QStringLiteral("Quiet"),
-              QStringLiteral("Psychedelic"), m_settings.haloLevels);
+    addSlider(grid, tr("Hilight halo levels"), "haloLevels", tr("Quiet"),
+              tr("Psychedelic"), m_settings.haloLevels);
     const int row = grid->rowCount();
     auto* checks = new QHBoxLayout;
-    checks->addWidget(makeCheck(QStringLiteral("Mouse hover"), "mouseHover", m_settings.mouseHover));
-    checks->addWidget(makeCheck(QStringLiteral("Drop shadow"), "dropShadow", m_settings.dropShadow));
+    checks->addWidget(makeCheck(tr("Mouse hover"), "mouseHover", m_settings.mouseHover));
+    checks->addWidget(makeCheck(tr("Drop shadow"), "dropShadow", m_settings.dropShadow));
     checks->addStretch(1);
     grid->addLayout(checks, row, 0, 1, 3);
     grid->setRowStretch(row + 1, 1);
@@ -216,25 +217,25 @@ QWidget* SettingsDialog::createStylesTab()
     auto* page = new QWidget(this);
     m_defaultStyle = new QComboBox(page);
     m_defaultStyle->setObjectName(QStringLiteral("defaultViewStyle"));
-    m_defaultStyle->addItems({QStringLiteral("Flat Colors"), QStringLiteral("File Classes")});
+    m_defaultStyle->addItems({tr("Flat Colors"), tr("File Classes")});
     m_defaultStyle->setCurrentIndex(std::clamp(m_settings.defaultViewStyle, 0, 1));
     auto* top = new QHBoxLayout;
     top->addStretch(1);
-    top->addWidget(new QLabel(QStringLiteral("Default view style"), page));
+    top->addWidget(new QLabel(tr("Default view style"), page));
     top->addWidget(m_defaultStyle);
 
     // Flat Colors: five swatches
     auto* flat = new QWidget(page);
     auto* flatGrid = new QGridLayout(flat);
     const std::tuple<const char*, const char*, QColor> swatches[] = {
-        {"Drive", "driveColour", m_settings.driveColour},
-        {"Folder", "folderColour", m_settings.folderColour},
-        {"File (default)", "fileColour", m_settings.fileColour},
-        {"Free space", "freeSpaceColour", m_settings.freeSpaceColour},
-        {"Unknown space", "unknownSpaceColour", m_settings.unknownSpaceColour}};
+        {QT_TR_NOOP("Drive"), "driveColour", m_settings.driveColour},
+        {QT_TR_NOOP("Folder"), "folderColour", m_settings.folderColour},
+        {QT_TR_NOOP("File (default)"), "fileColour", m_settings.fileColour},
+        {QT_TR_NOOP("Free space"), "freeSpaceColour", m_settings.freeSpaceColour},
+        {QT_TR_NOOP("Unknown space"), "unknownSpaceColour", m_settings.unknownSpaceColour}};
     int row = 0;
     for (const auto& [label, name, colour] : swatches) {
-        flatGrid->addWidget(new QLabel(QLatin1String(label), flat), row, 0);
+        flatGrid->addWidget(new QLabel(tr(label), flat), row, 0);
         flatGrid->addWidget(makeSwatch(name, colour), row, 1);
         ++row;
     }
@@ -247,7 +248,7 @@ QWidget* SettingsDialog::createStylesTab()
     auto* add = new QToolButton(classes);
     add->setObjectName(QStringLiteral("addClass"));
     add->setText(QStringLiteral("+"));
-    add->setToolTip(QStringLiteral("Add a class"));
+    add->setToolTip(tr("Add a class"));
     // The sign in the theme's text colour, bold; no colours or fonts in style sheets (application-requirements.md 9.2)
     QFont bold = add->font();
     bold.setBold(true);
@@ -255,7 +256,7 @@ QWidget* SettingsDialog::createStylesTab()
     auto* remove = new QToolButton(classes);
     remove->setObjectName(QStringLiteral("deleteClass"));
     remove->setText(QStringLiteral("x"));
-    remove->setToolTip(QStringLiteral("Delete the selected class"));
+    remove->setToolTip(tr("Delete the selected class"));
     remove->setFont(bold);
     QPalette danger = remove->palette();
     danger.setColor(QPalette::ButtonText, chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
@@ -274,11 +275,11 @@ QWidget* SettingsDialog::createStylesTab()
     listRow->addWidget(m_classes, 1);
     listRow->addLayout(listButtons);
     auto* fields = new QGridLayout;
-    fields->addWidget(new QLabel(QStringLiteral("Description"), classes), 0, 0);
+    fields->addWidget(new QLabel(tr("Description"), classes), 0, 0);
     fields->addWidget(m_classDescription, 0, 1);
-    fields->addWidget(new QLabel(QStringLiteral("Extensions"), classes), 1, 0);
+    fields->addWidget(new QLabel(tr("Extensions"), classes), 1, 0);
     fields->addWidget(m_classExtensions, 1, 1);
-    fields->addWidget(new QLabel(QStringLiteral("Class color"), classes), 2, 0);
+    fields->addWidget(new QLabel(tr("Class color"), classes), 2, 0);
     fields->addWidget(m_classColour, 2, 1, Qt::AlignLeft);
     auto* classLayout = new QVBoxLayout(classes);
     classLayout->addLayout(listRow, 1);
@@ -287,7 +288,7 @@ QWidget* SettingsDialog::createStylesTab()
     connect(m_classDescription, &QLineEdit::textEdited, this, &SettingsDialog::changeSelectedClass);
     connect(m_classExtensions, &QLineEdit::textEdited, this, &SettingsDialog::changeSelectedClass);
     connect(add, &QToolButton::clicked, this, [this] {
-        m_fileClasses.append({QStringLiteral("New class"), QColor(0xcc, 0xcc, 0xcc), {}, false});
+        m_fileClasses.append({tr("New class"), QColor(0xcc, 0xcc, 0xcc), {}, false});
         showClasses(static_cast<int>(m_fileClasses.size()) - 1);
         m_classDescription->setFocus();
         m_classDescription->selectAll();
@@ -302,8 +303,8 @@ QWidget* SettingsDialog::createStylesTab()
     showClasses(m_fileClasses.isEmpty() ? -1 : 0);
 
     auto* inner = new QTabWidget(page);
-    inner->addTab(flat, QStringLiteral("Flat Colors"));
-    inner->addTab(classes, QStringLiteral("File Classes"));
+    inner->addTab(flat, tr("Flat Colors"));
+    inner->addTab(classes, tr("File Classes"));
     auto* layout = new QVBoxLayout(page);
     layout->addLayout(top);
     layout->addWidget(inner, 1);

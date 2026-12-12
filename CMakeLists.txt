@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.28 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.29 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.28
+# CMakeLists.txt 1.0.29
 
 # --- Version history ----------------------------------------------------
+# v1.0.29: Every text translatable: the translations, the update_translations step, the language switch
 # v1.0.28: The program's own theme and fonts: the shared Chrono theme and style files, Noto Sans, the theme icons
 # v1.0.27: Version 1.0 (the owner): the rework into a true Chrono application starts with the documents
 # v0.3.26: Open containing folder selects the element in the file manager; an app description for Discover
@@ -38,7 +39,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS DBus Widgets)
+find_package(Qt6 REQUIRED COMPONENTS DBus Widgets LinguistTools)
+include(cmake/ChronoDiskMapTranslations.cmake)
 
 # The core: everything without windows (the tree in memory, the scan, the layout), tested without a screen
 add_library(chrono_disk_map_core STATIC
@@ -82,10 +84,14 @@ add_library(chrono_disk_map_core STATIC
     src/core/size_text.cpp
     src/core/snapshot.cpp
     src/core/snapshot.h
+    src/core/us_english.cpp
+    src/core/us_english.h
     src/core/size_text.h
 )
 target_include_directories(chrono_disk_map_core PUBLIC src)
 target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
+# The translations inside the core library, so the program and every test have the same US English plural forms
+chrono_disk_map_add_translations(chrono_disk_map_core)
 
 # The user interface: the windows, the map, the settings; the icons from art/ (G-51)
 add_library(chrono_disk_map_ui STATIC
@@ -120,6 +126,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/view_window.cpp
     src/ui/view_window.h
     src/ui/indented_menu_style.cpp
+    src/ui/language_switch.cpp
+    src/ui/language_switch.h
     src/ui/indented_menu_style.h
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h

@@ -3,9 +3,10 @@
 #include <QDialog>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.h 0.2.19
+// start_dialog.h 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The buttons and the folder item kept, for their texts in another language
 // v0.2.19: Opening a snapshot: chosen, typed or dropped
 // v0.0.7: Initial release
 
@@ -13,6 +14,7 @@ class MountTable;
 class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
+class QPushButton;
 class QTabWidget;
 
 // The start dialog "Choose your Space" (SPECIFICATION.md chapter 3): the real disk partitions, "/home" and "A
@@ -51,6 +53,11 @@ private:
     QLineEdit* m_path = nullptr;
     QLineEdit* m_snapshotFile = nullptr;
     QWidget* m_dropArea = nullptr;
+    QListWidgetItem* m_folderItem = nullptr;
+    QPushButton* m_pathButton = nullptr;
+    QPushButton* m_startPath = nullptr;
+    QPushButton* m_fileButton = nullptr;
+    QPushButton* m_startSnapshot = nullptr;
 };
 
 // Why a path cannot be scanned, or an empty text when it can.

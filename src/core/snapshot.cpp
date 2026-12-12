@@ -1,4 +1,5 @@
 #include "core/snapshot.h"
+#include <QCoreApplication>
 
 #include <QDataStream>
 #include <QFile>
@@ -6,9 +7,10 @@
 #include <deque>
 
 // --- Version ------------------------------------------------------------
-// snapshot.cpp 0.2.19
+// snapshot.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: The messages a person sees go through the translation call
 // v0.2.19: Initial release
 
 namespace {
@@ -65,12 +67,12 @@ bool readHeader(QDataStream& in, QString* error)
     in >> readMagic >> version;
     if (in.status() != QDataStream::Ok || readMagic != magic) {
         if (error)
-            *error = QStringLiteral("This is no snapshot of Chrono Disk Map.");
+            *error = QCoreApplication::translate("Snapshot", "This is no snapshot of Chrono Disk Map.");
         return false;
     }
     if (version != formatVersion) {
         if (error)
-            *error = QStringLiteral("This snapshot was made by a newer version of Chrono Disk Map.");
+            *error = QCoreApplication::translate("Snapshot", "This snapshot was made by a newer version of Chrono Disk Map.");
         return false;
     }
     return true;
@@ -127,7 +129,7 @@ std::unique_ptr<FileTree> readSnapshot(const QString& path, QString* error)
         return nullptr;
     auto damaged = [error] {
         if (error)
-            *error = QStringLiteral("The snapshot is damaged.");
+            *error = QCoreApplication::translate("Snapshot", "The snapshot is damaged.");
         return nullptr;
     };
     EntryData root;

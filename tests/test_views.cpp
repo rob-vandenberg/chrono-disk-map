@@ -1,6 +1,7 @@
 #include "core/launcher.h"
 #include "core/root_mode.h"
 #include "core/scanner.h"
+#include "core/us_english.h"
 #include "ui/settings/theme.h"
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
@@ -40,9 +41,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 1.0.28
+// test_views.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: US English installed, as in the program, for the plural forms
 // v1.0.28: A filter that cannot be read turns the theme's danger colour
 // v0.3.26: Open containing folder asks the file manager to show the element itself
 // v0.3.25: Every icon is our own and shows without a desktop theme
@@ -105,6 +107,7 @@ private:
 void TestViews::initTestCase()
 {
     QStandardPaths::setTestModeEnabled(true);
+    installUsEnglish();  // the plural forms, as the program has them
 }
 
 void TestViews::makePlace(const QTemporaryDir& place)

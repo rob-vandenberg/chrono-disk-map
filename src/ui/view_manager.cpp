@@ -9,6 +9,7 @@
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
 #include "ui/view_window.h"
+#include "ui/language_switch.h"
 
 #include <QAction>
 #include <QApplication>
@@ -21,9 +22,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.3.24
+// view_manager.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr(); the master status follows a change of language
 // v0.3.24: More detail stops at the deepest level; the level shows in the status bar
 // v0.3.23: The log never opens by itself
 // v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
@@ -49,6 +51,8 @@ ViewManager::ViewManager(MainWindow* window, AppSettings& settings)
             *opened = done;
     });
     connect(window->viewArea(), &QMdiArea::subWindowActivated, this, &ViewManager::updateActions);
+    // The master status is written again in the new language when the language changes (8.4)
+    chrono_disk_map::showTranslated(window, [this] { updateMasterStatus(); });
     m_statusTimer.setInterval(250);
     connect(&m_statusTimer, &QTimer::timeout, this, &ViewManager::updateMasterStatus);
     // The toolbar and the keys act on the active view (SPECIFICATION.md chapter 17)
@@ -131,7 +135,7 @@ ViewWindow* ViewManager::openView(const QString& path)
         auto created = std::make_unique<Scanner>(MountTable::readSystem());
         QString error;
         if (!created->start(place, &error)) {
-            warn(QStringLiteral("Cannot scan \"%1\".\n%2").arg(path, error));
+            warn(tr("Cannot scan \"%1\".\n%2").arg(path, error));
             return nullptr;
         }
         scanner = created.get();
@@ -187,7 +191,7 @@ ViewWindow* ViewManager::openSnapshot(const QString& file)
     const bool loaded = created->loadSnapshot(file, &error);
     QApplication::restoreOverrideCursor();
     if (!loaded) {
-        warn(QStringLiteral("Cannot open the snapshot \"%1\".\n%2").arg(file, error));
+        warn(tr("Cannot open the snapshot \"%1\".\n%2").arg(file, error));
         return nullptr;
     }
     Scanner* scanner = created.get();
@@ -241,7 +245,7 @@ void ViewManager::newMasterScan()
     QString error;
     if (!scanner->start(scanner->startPlace(), &error)) {
         QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
-                             QStringLiteral("Cannot scan \"%1\" again.\n%2")
+                             tr("Cannot scan \"%1\" again.\n%2")
                                  .arg(QFile::decodeName(scanner->startPlace()), error));
         return;
     }
@@ -327,13 +331,13 @@ void ViewManager::updateMasterStatus()
         m_views.removeAll(nullptr);
         for (const QPointer<ViewWindow>& view : m_views)
             filtering = filtering || view->isFiltering();
-        m_window->setMasterStatus(filtering ? QStringLiteral("Filtering...") : QStringLiteral("Ready"));
+        m_window->setMasterStatus(filtering ? tr("Filtering...") : tr("Ready"));
         return;
     }
     if (!m_statusTimer.isActive())
         m_statusTimer.start();
     const double progress = expected > 0 ? std::min(0.99, static_cast<double>(found) / expected) : -1;
-    m_window->setMasterStatus(QStringLiteral("Scanning..."), progress);
+    m_window->setMasterStatus(tr("Scanning..."), progress);
 }
 
 void ViewManager::updateActions()

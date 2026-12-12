@@ -2,6 +2,7 @@
 
 #include "core/size_text.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDialogButtonBox>
 #include <QFileInfo>
@@ -12,9 +13,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// properties_dialog.cpp 0.1.16
+// properties_dialog.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr(); the number of items with its plural form
 // v0.1.16: Initial release
 
 namespace {
@@ -37,7 +39,7 @@ QString permissionText(QFile::Permissions permissions)
 QString bytesText(qint64 bytes)
 {
     // "1.4MB (1,468,006 bytes)"
-    return sizeText(bytes) + QStringLiteral(" (") + QLocale().toString(bytes) + QStringLiteral(" bytes)");
+    return QCoreApplication::translate("PropertiesDialog", "%1 (%2 bytes)").arg(sizeText(bytes), QLocale().toString(bytes));
 }
 
 QString timeText(quint32 seconds)
@@ -54,38 +56,39 @@ PropertiesDialog::PropertiesDialog(const FileTree& tree, NodeIndex node, QWidget
     const QString path = tree.path(node);
     const QFileInfo info(path);
     const QString name = node == tree.root() ? path : tree.name(node);
-    setWindowTitle(QStringLiteral("Properties - ") + name);
+    setWindowTitle(tr("Properties - %1").arg(name));
 
     auto* form = new QFormLayout;
-    auto add = [this, form](const QString& label, const QString& value) {
+    // The label in the language in use; the field is known by the label's US English words, in every language
+    auto add = [this, form](const char* label, const QString& value) {
         auto* text = new QLabel(value, this);
-        text->setObjectName(label);
+        text->setObjectName(QString::fromLatin1(label));
         text->setTextFormat(Qt::PlainText);  // a name such as "<b>x</b>" is shown as it is
         text->setTextInteractionFlags(Qt::TextSelectableByMouse);
         text->setWordWrap(true);
-        form->addRow(label, text);
+        form->addRow(tr(label), text);
     };
-    add(QStringLiteral("Name:"), name);
-    add(QStringLiteral("Place:"), info.absolutePath());
+    add(QT_TR_NOOP("Name:"), name);
+    add(QT_TR_NOOP("Place:"), info.absolutePath());
     QString kind;
     if (item.flags & NodeFlag::symbolicLink)
-        kind = QStringLiteral("Link to ") + info.symLinkTarget();
+        kind = tr("Link to %1").arg(info.symLinkTarget());
     else
         kind = QMimeDatabase().mimeTypeForFile(path).comment();
-    add(QStringLiteral("Kind:"), kind);
-    add(QStringLiteral("Size:"), bytesText(item.size));
-    add(QStringLiteral("Size on disk:"), bytesText(item.diskSize));
+    add(QT_TR_NOOP("Kind:"), kind);
+    add(QT_TR_NOOP("Size:"), bytesText(item.size));
+    add(QT_TR_NOOP("Size on disk:"), bytesText(item.diskSize));
     if (item.isFolder())
-        add(QStringLiteral("Contains:"), QStringLiteral("%1 items").arg(QLocale().toString(item.itemCount)));
+        add(QT_TR_NOOP("Contains:"), tr("%Ln item(s)", nullptr, static_cast<int>(item.itemCount)));
     if (info.exists() || info.isSymLink()) {
-        add(QStringLiteral("Owner:"), info.owner() + QStringLiteral(" (group ") + info.group() + QLatin1Char(')'));
-        add(QStringLiteral("Permissions:"), permissionText(info.permissions()));
+        add(QT_TR_NOOP("Owner:"), tr("%1 (group %2)").arg(info.owner(), info.group()));
+        add(QT_TR_NOOP("Permissions:"), permissionText(info.permissions()));
     } else {
-        add(QStringLiteral("Owner:"), QStringLiteral("(no longer on the disk)"));
+        add(QT_TR_NOOP("Owner:"), tr("(no longer on the disk)"));
     }
-    add(QStringLiteral("Created:"), timeText(item.createTime));
-    add(QStringLiteral("Modified:"), timeText(item.modifyTime));
-    add(QStringLiteral("Accessed:"), timeText(item.accessTime));
+    add(QT_TR_NOOP("Created:"), timeText(item.createTime));
+    add(QT_TR_NOOP("Modified:"), timeText(item.modifyTime));
+    add(QT_TR_NOOP("Accessed:"), timeText(item.accessTime));
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);

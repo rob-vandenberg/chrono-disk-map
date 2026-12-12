@@ -6,6 +6,7 @@
 #include "ui/log_console.h"
 #include "ui/start_dialog.h"
 #include "ui/status_progress.h"
+#include "ui/language_switch.h"
 
 #include <QAction>
 #include <QApplication>
@@ -27,9 +28,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.3.25
+// main_window.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr(), set again on a change of language; the log count with a plural form
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.24: The detail level of the active view shows in the status bar; its signs are 24 by 24 pixels
 // v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
@@ -43,16 +45,14 @@
 
 namespace {
 
-QAction* makeAction(QObject* owner, const QString& text, const QString& icon = QString(),
-                    const QList<QKeySequence>& keys = {}, const QString& toolTip = QString())
+// An action without words: setTexts gives it its text and tooltip, in the language in use
+QAction* makeAction(QObject* owner, const QString& icon = QString(), const QList<QKeySequence>& keys = {})
 {
-    auto* action = new QAction(text, owner);
+    auto* action = new QAction(owner);
     if (!icon.isEmpty())
         action->setIcon(QIcon(QStringLiteral(":/") + icon + QStringLiteral(".svg")));
     if (!keys.isEmpty())
         action->setShortcuts(keys);
-    if (!toolTip.isEmpty())
-        action->setToolTip(toolTip);
     return action;
 }
 
@@ -75,7 +75,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_status = new StatusProgress(this);
     statusBar()->addWidget(m_status, 1);
     statusBar()->setSizeGripEnabled(true);
-    setMasterStatus(QStringLiteral("Ready"));
+    setMasterStatus(tr("Ready"));
     m_logConsole = new LogConsole(this);
     connect(showLogConsoleAction, &QAction::triggered, m_logConsole, [this] {
         m_logConsole->show();
@@ -101,32 +101,26 @@ MainWindow::MainWindow(QWidget* parent)
     m_detailSign->hide();
     statusBar()->addPermanentWidget(m_detailSign);
     connect(m_logSign, &QToolButton::clicked, showLogConsoleAction, &QAction::trigger);
-    connect(m_logConsole, &LogConsole::lineCountChanged, this, [this](int count) {
-        m_logSign->setVisible(count > 0);
-        m_logSign->setText(QString::number(count));
-        m_logSign->setToolTip(count == 1 ? QStringLiteral("1 message in the log console. Click to open.")
-                                         : QStringLiteral("%1 messages in the log console. Click to open.").arg(count));
-    });
+    connect(m_logConsole, &LogConsole::lineCountChanged, this, &MainWindow::showLogCount);
     connect(m_viewArea, &QMdiArea::subWindowActivated, this, &MainWindow::updateTitle);
-    updateTitle();
+    chrono_disk_map::showTranslated(this, [this] { setTexts(); });
     restoreWindowState();
 }
 
 void MainWindow::createActions()
 {
-    newViewAction = makeAction(this, QStringLiteral("New"), QStringLiteral("toolbar-new-view"),
-                               {QKeySequence(Qt::CTRL | Qt::Key_N)}, QStringLiteral("New view (Ctrl+N)"));
+    newViewAction = makeAction(this, QStringLiteral("toolbar-new-view"), {QKeySequence(Qt::CTRL | Qt::Key_N)});
     connect(newViewAction, &QAction::triggered, this, &MainWindow::showStartDialog);
-    exportAction = makeAction(this, QStringLiteral("Export to file"));
-    exitAction = makeAction(this, QStringLiteral("Exit"));
+    exportAction = makeAction(this);
+    exitAction = makeAction(this);
     connect(exitAction, &QAction::triggered, this, &QWidget::close);
-    configureAction = makeAction(this, QStringLiteral("Configure"));
-    showLogConsoleAction = makeAction(this, QStringLiteral("Show Log Console"));
-    tileHorizontallyAction = makeAction(this, QStringLiteral("Tile Horizontally"));
-    tileVerticallyAction = makeAction(this, QStringLiteral("Tile Vertically"));
-    cascadeAction = makeAction(this, QStringLiteral("Cascade"));
-    minimizeAllAction = makeAction(this, QStringLiteral("Minimize All"));
-    closeViewAction = makeAction(this, QStringLiteral("Close"));
+    configureAction = makeAction(this);
+    showLogConsoleAction = makeAction(this);
+    tileHorizontallyAction = makeAction(this);
+    tileVerticallyAction = makeAction(this);
+    cascadeAction = makeAction(this);
+    minimizeAllAction = makeAction(this);
+    closeViewAction = makeAction(this);
     connect(cascadeAction, &QAction::triggered, m_viewArea, &QMdiArea::cascadeSubWindows);
     connect(tileHorizontallyAction, &QAction::triggered, this, [this] { tileViews(true); });
     connect(tileVerticallyAction, &QAction::triggered, this, [this] { tileViews(false); });
@@ -136,48 +130,31 @@ void MainWindow::createActions()
             view->showMinimized();
     });
     // Help: no function yet (REQUIREMENTS.md R-18)
-    supportWebsiteAction = makeAction(this, QStringLiteral("Support website"));
-    checkForUpdatesAction = makeAction(this, QStringLiteral("Check for updates"));
-    aboutAction = makeAction(this, QStringLiteral("About"));
+    supportWebsiteAction = makeAction(this);
+    checkForUpdatesAction = makeAction(this);
+    aboutAction = makeAction(this);
 
-    backAction = makeAction(this, QStringLiteral("Go back"), QStringLiteral("toolbar-back"),
-                            {QKeySequence(Qt::Key_Backspace)}, QStringLiteral("Go back (Backspace)"));
-    forwardAction = makeAction(this, QStringLiteral("Go forward"), QStringLiteral("toolbar-forward"),
-                               {QKeySequence(Qt::SHIFT | Qt::Key_Backspace)},
-                               QStringLiteral("Go forward (Shift+Backspace)"));
-    upperLevelAction = makeAction(this, QStringLiteral("Upper level"), QStringLiteral("toolbar-upper-level"),
-                                  {QKeySequence(Qt::CTRL | Qt::Key_Up)}, QStringLiteral("Upper level (Ctrl+Up)"));
-    homeAction = makeAction(this, QStringLiteral("Home"), QStringLiteral("toolbar-home"),
-                            {QKeySequence(Qt::CTRL | Qt::Key_Home)}, QStringLiteral("Home (Ctrl+Home)"));
-    masterScanAction = makeAction(this, QStringLiteral("Perform a new master scan"),
-                                  QStringLiteral("toolbar-master-scan"), {},
-                                  QStringLiteral("Perform a new master scan"));
-    scanViewAction = makeAction(this, QStringLiteral("Scan entire view using master scan"),
-                                QStringLiteral("toolbar-scan-view"), {},
-                                QStringLiteral("Scan entire view using master scan"));
-    lessDetailAction = makeAction(this, QStringLiteral("Less detail"), QStringLiteral("toolbar-less-detail"),
-                                  {QKeySequence(Qt::CTRL | Qt::Key_Minus)}, QStringLiteral("Less detail (Ctrl -)"));
-    moreDetailAction = makeAction(this, QStringLiteral("More detail"), QStringLiteral("toolbar-more-detail"),
-                                  {QKeySequence(Qt::CTRL | Qt::Key_Plus), QKeySequence(Qt::CTRL | Qt::Key_Equal)},
-                                  QStringLiteral("More detail (Ctrl +)"));
-    fileClassesAction = makeAction(this, QStringLiteral("File Classes style"), QStringLiteral("toolbar-file-classes"),
-                                   {QKeySequence(Qt::CTRL | Qt::Key_T)},
-                                   QStringLiteral("File Classes style (Ctrl+T)"));
-    freeSpaceAction = makeAction(this, QStringLiteral("Show free space"), QStringLiteral("toolbar-free-space"),
-                                 {QKeySequence(Qt::CTRL | Qt::Key_F)}, QStringLiteral("Show free space (Ctrl+F)"));
-    unknownSpaceAction = makeAction(this, QStringLiteral("Show unaccessible space"),
-                                    QStringLiteral("toolbar-unknown-space"), {QKeySequence(Qt::CTRL | Qt::Key_U)},
-                                    QStringLiteral("Show unaccessible (or not yet scanned) space (Ctrl+U)"));
+    backAction = makeAction(this, QStringLiteral("toolbar-back"), {QKeySequence(Qt::Key_Backspace)});
+    forwardAction = makeAction(this, QStringLiteral("toolbar-forward"), {QKeySequence(Qt::SHIFT | Qt::Key_Backspace)});
+    upperLevelAction = makeAction(this, QStringLiteral("toolbar-upper-level"), {QKeySequence(Qt::CTRL | Qt::Key_Up)});
+    homeAction = makeAction(this, QStringLiteral("toolbar-home"), {QKeySequence(Qt::CTRL | Qt::Key_Home)});
+    masterScanAction = makeAction(this, QStringLiteral("toolbar-master-scan"));
+    scanViewAction = makeAction(this, QStringLiteral("toolbar-scan-view"));
+    lessDetailAction = makeAction(this, QStringLiteral("toolbar-less-detail"), {QKeySequence(Qt::CTRL | Qt::Key_Minus)});
+    moreDetailAction = makeAction(this, QStringLiteral("toolbar-more-detail"),
+                                  {QKeySequence(Qt::CTRL | Qt::Key_Plus), QKeySequence(Qt::CTRL | Qt::Key_Equal)});
+    fileClassesAction = makeAction(this, QStringLiteral("toolbar-file-classes"), {QKeySequence(Qt::CTRL | Qt::Key_T)});
+    freeSpaceAction = makeAction(this, QStringLiteral("toolbar-free-space"), {QKeySequence(Qt::CTRL | Qt::Key_F)});
+    unknownSpaceAction = makeAction(this, QStringLiteral("toolbar-unknown-space"), {QKeySequence(Qt::CTRL | Qt::Key_U)});
     for (QAction* toggle : {fileClassesAction, freeSpaceAction, unknownSpaceAction})
         toggle->setCheckable(true);
     // The tags have keys only, no menu item: Ctrl+1 to Ctrl+4, and 1 to 4 outside the filter field (9.1)
-    const char* colours[] = {"red", "yellow", "green", "blue"};
     for (int tag = 0; tag < 4; ++tag) {
-        tagActions[tag] = makeAction(this, QStringLiteral("Tag %1").arg(QLatin1String(colours[tag])), QString(),
+        tagActions[tag] = makeAction(this, QString(),
                                      {QKeySequence(Qt::CTRL | (Qt::Key_1 + tag)), QKeySequence(Qt::Key_1 + tag)});
         addAction(tagActions[tag]);
     }
-    removeTagsAction = makeAction(this, QStringLiteral("Remove all tags"), QString(),
+    removeTagsAction = makeAction(this, QString(),
                                   {QKeySequence(Qt::CTRL | Qt::Key_0), QKeySequence(Qt::Key_0)});
     addAction(removeTagsAction);
     // Everything but New needs a view (2.2.2, 2.1.6); the views enable them
@@ -218,26 +195,89 @@ void MainWindow::tileViews(bool horizontally)
 
 void MainWindow::createMenus()
 {
-    QMenu* file = menuBar()->addMenu(QStringLiteral("File"));
-    file->addAction(newViewAction);
-    file->addSeparator();
-    file->addAction(exportAction);
-    file->addSeparator();
-    file->addAction(exitAction);
-    QMenu* edit = menuBar()->addMenu(QStringLiteral("Edit"));
-    edit->addAction(configureAction);
-    m_windowsMenu = menuBar()->addMenu(QStringLiteral("Windows"));
+    m_fileMenu = menuBar()->addMenu(QString());
+    m_fileMenu->addAction(newViewAction);
+    m_fileMenu->addSeparator();
+    m_fileMenu->addAction(exportAction);
+    m_fileMenu->addSeparator();
+    m_fileMenu->addAction(exitAction);
+    m_editMenu = menuBar()->addMenu(QString());
+    m_editMenu->addAction(configureAction);
+    m_windowsMenu = menuBar()->addMenu(QString());
     m_windowsMenu->addAction(showLogConsoleAction);
     m_windowsMenu->addSeparator();
     m_windowsMenu->addActions({tileHorizontallyAction, tileVerticallyAction, cascadeAction, minimizeAllAction,
                                closeViewAction});
-    QMenu* help = menuBar()->addMenu(QStringLiteral("Help"));
-    help->addActions({supportWebsiteAction, checkForUpdatesAction, aboutAction});
+    m_helpMenu = menuBar()->addMenu(QString());
+    m_helpMenu->addActions({supportWebsiteAction, checkForUpdatesAction, aboutAction});
+}
+
+void MainWindow::setTexts()
+{
+    m_fileMenu->setTitle(tr("File"));
+    m_editMenu->setTitle(tr("Edit"));
+    m_windowsMenu->setTitle(tr("Windows"));
+    m_helpMenu->setTitle(tr("Help"));
+    m_toolBar->setWindowTitle(tr("Toolbar"));
+    newViewAction->setText(tr("New"));
+    newViewAction->setToolTip(tr("New view (Ctrl+N)"));
+    exportAction->setText(tr("Export to file"));
+    exitAction->setText(tr("Exit"));
+    configureAction->setText(tr("Configure"));
+    showLogConsoleAction->setText(tr("Show Log Console"));
+    tileHorizontallyAction->setText(tr("Tile Horizontally"));
+    tileVerticallyAction->setText(tr("Tile Vertically"));
+    cascadeAction->setText(tr("Cascade"));
+    minimizeAllAction->setText(tr("Minimize All"));
+    closeViewAction->setText(tr("Close"));
+    supportWebsiteAction->setText(tr("Support website"));
+    checkForUpdatesAction->setText(tr("Check for updates"));
+    aboutAction->setText(tr("About"));
+    backAction->setText(tr("Go back"));
+    backAction->setToolTip(tr("Go back (Backspace)"));
+    forwardAction->setText(tr("Go forward"));
+    forwardAction->setToolTip(tr("Go forward (Shift+Backspace)"));
+    upperLevelAction->setText(tr("Upper level"));
+    upperLevelAction->setToolTip(tr("Upper level (Ctrl+Up)"));
+    homeAction->setText(tr("Home"));
+    homeAction->setToolTip(tr("Home (Ctrl+Home)"));
+    masterScanAction->setText(tr("Perform a new master scan"));
+    masterScanAction->setToolTip(tr("Perform a new master scan"));
+    scanViewAction->setText(tr("Scan entire view using master scan"));
+    scanViewAction->setToolTip(tr("Scan entire view using master scan"));
+    lessDetailAction->setText(tr("Less detail"));
+    lessDetailAction->setToolTip(tr("Less detail (Ctrl -)"));
+    moreDetailAction->setText(tr("More detail"));
+    moreDetailAction->setToolTip(tr("More detail (Ctrl +)"));
+    fileClassesAction->setText(tr("File Classes style"));
+    fileClassesAction->setToolTip(tr("File Classes style (Ctrl+T)"));
+    freeSpaceAction->setText(tr("Show free space"));
+    freeSpaceAction->setToolTip(tr("Show free space (Ctrl+F)"));
+    unknownSpaceAction->setText(tr("Show unaccessible space"));
+    unknownSpaceAction->setToolTip(tr("Show unaccessible (or not yet scanned) space (Ctrl+U)"));
+    tagActions[0]->setText(tr("Tag red"));
+    tagActions[1]->setText(tr("Tag yellow"));
+    tagActions[2]->setText(tr("Tag green"));
+    tagActions[3]->setText(tr("Tag blue"));
+    removeTagsAction->setText(tr("Remove all tags"));
+    showLogCount(m_logCount);
+    if (m_detailLevel > 0)
+        showDetailLevel(m_detailLevel);
+    updateTitle();
+}
+
+void MainWindow::showLogCount(int count)
+{
+    m_logCount = count;
+    m_logSign->setVisible(count > 0);
+    m_logSign->setText(QString::number(count));
+    m_logSign->setToolTip(tr("%n message(s) in the log console. Click to open.", nullptr, count));
 }
 
 void MainWindow::createToolBar()
 {
-    QToolBar* bar = addToolBar(QStringLiteral("Toolbar"));
+    QToolBar* bar = addToolBar(QString());
+    m_toolBar = bar;
     bar->setObjectName(QStringLiteral("toolbar"));
     bar->setIconSize(QSize(32, 32));
     bar->setMovable(false);
@@ -272,9 +312,10 @@ void MainWindow::showStartDialog()
 
 void MainWindow::setMasterStatus(const QString& status, double progress)
 {
-    QString text = QStringLiteral("Master status: ") + status;
+    // The word of the state comes translated from the caller; the share is written after it, as "Scanning... 45%"
+    QString text = tr("Master status: %1").arg(status);
     if (progress >= 0)
-        text += QStringLiteral(" %1%").arg(static_cast<int>(progress * 100));
+        text = tr("Master status: %1 %2%").arg(status).arg(static_cast<int>(progress * 100));
     m_status->setStatus(text, progress);
 }
 
@@ -296,7 +337,7 @@ void MainWindow::dropEvent(QDropEvent* event)
             emit snapshotRequested(url.toLocalFile(), nullptr);
         else
             QMessageBox::warning(this, QStringLiteral("Chrono Disk Map"),
-                                 QStringLiteral("\"%1\" cannot be opened.\n%2").arg(url.toLocalFile(), error));
+                                 tr("\"%1\" cannot be opened.\n%2").arg(url.toLocalFile(), error));
     }
     event->acceptProposedAction();
 }
@@ -319,16 +360,18 @@ double MainWindow::masterStatusProgress() const
 
 void MainWindow::showDetailLevel(int level)
 {
+    m_detailLevel = level;
     m_detailSign->setVisible(level > 0);
     m_detailSign->setText(QString::number(level));
-    m_detailSign->setToolTip(QStringLiteral("Detail level %1 (Ctrl+- / Ctrl++)").arg(level));
+    m_detailSign->setToolTip(tr("Detail level %1 (Ctrl+- / Ctrl++)").arg(level));
 }
 
 void MainWindow::updateTitle()
 {
     // As root, the title says so at once, so the person always knows which of the two is open
-    QString title = (runsAsRoot() ? QStringLiteral("Chrono Disk Map (root) ") : QStringLiteral("Chrono Disk Map "))
-                    + QApplication::applicationVersion();
+    // The program's name stays as it is in every language; only "(root)" is a word
+    QString title = runsAsRoot() ? tr("Chrono Disk Map (root) %1").arg(QApplication::applicationVersion())
+                                 : QStringLiteral("Chrono Disk Map %1").arg(QApplication::applicationVersion());
     QMdiSubWindow* view = m_viewArea->activeSubWindow();
     if (view && view->isMaximized())
         title += QStringLiteral(" - [") + view->windowTitle() + QStringLiteral("]");

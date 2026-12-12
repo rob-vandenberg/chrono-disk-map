@@ -29,9 +29,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 1.0.28
+// export_window.cpp 1.0.29
 
 // --- Version history ----------------------------------------------------
+// v1.0.29: Every text through tr() (a modal window: built in the language in use)
 // v1.0.28: Noto Sans Mono for the preview and the template (application-requirements.md 14)
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.2.19: The snapshot is written as a binary file
@@ -113,7 +114,7 @@ QPair<QString, QString> splitExtension(const QString& extension)
 ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRun* filter, QWidget* parent)
     : QDialog(parent), m_tree(tree), m_focus(focus), m_filter(filter), m_configurations(loadExportConfigurations())
 {
-    setWindowTitle(QStringLiteral("Chrono Disk Map - Export current view focus"));
+    setWindowTitle(tr("Chrono Disk Map - Export current view focus"));
     setSizeGripEnabled(true);
     resize(760, 560);
 
@@ -123,23 +124,23 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
         action->setToolTip(text);
         return action;
     };
-    exportAction = addTool("export-save", QStringLiteral("Export to file"));
+    exportAction = addTool("export-save", tr("Export to file"));
     bar->addSeparator();
-    storeAction = addTool("export-store", QStringLiteral("Store configuration"));
-    deleteAction = addTool("export-delete", QStringLiteral("Delete configuration"));
+    storeAction = addTool("export-store", tr("Store configuration"));
+    deleteAction = addTool("export-delete", tr("Delete configuration"));
     bar->addSeparator();
-    importAction = addTool("export-import", QStringLiteral("Import configuration"));
-    exportConfigurationAction = addTool("export-export", QStringLiteral("Export configuration"));
+    importAction = addTool("export-import", tr("Import configuration"));
+    exportConfigurationAction = addTool("export-export", tr("Export configuration"));
 
     m_editButton = new QToolButton(this);
     m_editButton->setCheckable(true);
     m_editButton->setIcon(QIcon(QStringLiteral(":/icon-pencil.svg")));
-    m_editButton->setToolTip(QStringLiteral("Edit configuration"));
-    m_editButton->setText(QStringLiteral("Edit configuration"));
+    m_editButton->setToolTip(tr("Edit configuration"));
+    m_editButton->setText(tr("Edit configuration"));
     m_list = new QComboBox(this);
     m_list->setObjectName(QStringLiteral("configurations"));
     auto* row = new QHBoxLayout;
-    row->addWidget(new QLabel(QStringLiteral("Configuration"), this));
+    row->addWidget(new QLabel(tr("Configuration"), this));
     row->addWidget(m_editButton);
     row->addWidget(m_list, 1);
 
@@ -147,33 +148,33 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
     auto* global = new QWidget(this);
     m_fileName = new QLineEdit(global);
     m_fileExtension = new QLineEdit(global);
-    m_fileExtension->setPlaceholderText(QStringLiteral("Example: TextFile|*.txt"));
+    m_fileExtension->setPlaceholderText(tr("Example: TextFile|*.txt"));
     m_blockSorting = new QComboBox(global);
-    m_blockSorting->addItems({QStringLiteral("It doesn't matter"), QStringLiteral("Files first"), QStringLiteral("Folders first")});
+    m_blockSorting->addItems({tr("It doesn't matter"), tr("Files first"), tr("Folders first")});
     m_fineSorting = new QComboBox(global);
-    m_fineSorting->addItems({QStringLiteral("It doesn't matter"), QStringLiteral("Sort by size"), QStringLiteral("Sort by name")});
-    m_descending = new QCheckBox(QStringLiteral("Descending"), global);
+    m_fineSorting->addItems({tr("It doesn't matter"), tr("Sort by size"), tr("Sort by name")});
+    m_descending = new QCheckBox(tr("Descending"), global);
     auto* fine = new QHBoxLayout;
     fine->addWidget(m_fineSorting, 1);
     fine->addWidget(m_descending);
     auto* form = new QFormLayout(global);
-    form->addRow(QStringLiteral("Preferred file name"), m_fileName);
-    form->addRow(QStringLiteral("Preferred file extension"), m_fileExtension);
-    form->addRow(QStringLiteral("Block sorting"), m_blockSorting);
-    form->addRow(QStringLiteral("Fine sorting"), fine);
+    form->addRow(tr("Preferred file name"), m_fileName);
+    form->addRow(tr("Preferred file extension"), m_fileExtension);
+    form->addRow(tr("Block sorting"), m_blockSorting);
+    form->addRow(tr("Fine sorting"), fine);
 
     m_header = makeTemplateEditor();
     m_detail = makeTemplateEditor();
     m_footer = makeTemplateEditor();
     m_tabs = new QTabWidget(this);
-    m_tabs->addTab(global, QStringLiteral("Global parameters"));
-    m_tabs->addTab(m_header, QStringLiteral("Header"));
-    m_tabs->addTab(m_detail, QStringLiteral("Detail"));
-    m_tabs->addTab(m_footer, QStringLiteral("Footer"));
+    m_tabs->addTab(global, tr("Global parameters"));
+    m_tabs->addTab(m_header, tr("Header"));
+    m_tabs->addTab(m_detail, tr("Detail"));
+    m_tabs->addTab(m_footer, tr("Footer"));
 
-    m_binaryNote = new QLabel(QStringLiteral("This is a hard coded binary configuration, edit and preview not available"), this);
+    m_binaryNote = new QLabel(tr("This is a hard coded binary configuration, edit and preview not available"), this);
     m_binaryNote->setAlignment(Qt::AlignCenter);
-    m_previewLabel = new QLabel(QStringLiteral("Preview (may show partial data)"), this);
+    m_previewLabel = new QLabel(tr("Preview (may show partial data)"), this);
     m_preview = new QPlainTextEdit(this);
     m_preview->setReadOnly(true);
     m_preview->setLineWrapMode(QPlainTextEdit::NoWrap);
@@ -381,19 +382,19 @@ bool ExportWindow::exportToFile(const QString& path)
         QApplication::restoreOverrideCursor();
         if (written)
             return true;
-        QMessageBox::warning(this, QStringLiteral("Export to file"),
-                             QStringLiteral("\"%1\" could not be written.\n%2").arg(path, error));
+        QMessageBox::warning(this, tr("Export to file"),
+                             tr("\"%1\" could not be written.\n%2").arg(path, error));
         return false;
     }
     // The whole export, a part at a time, so the window shows how far it is and can be cancelled
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) {
-        QMessageBox::warning(this, QStringLiteral("Export to file"),
-                             QStringLiteral("\"%1\" cannot be written.\n%2").arg(path, file.errorString()));
+        QMessageBox::warning(this, tr("Export to file"),
+                             tr("\"%1\" cannot be written.\n%2").arg(path, file.errorString()));
         return false;
     }
     ExportGenerator generator(m_tree, m_focus, m_filter, currentConfiguration(), QDateTime::currentSecsSinceEpoch());
-    QProgressDialog progress(QStringLiteral("Exporting..."), QStringLiteral("Cancel"), 0, 1000, this);
+    QProgressDialog progress(tr("Exporting..."), tr("Cancel"), 0, 1000, this);
     progress.setWindowModality(Qt::WindowModal);
     progress.setMinimumDuration(500);
     QString part;
@@ -410,8 +411,8 @@ bool ExportWindow::exportToFile(const QString& path)
         }
     }
     if (!done || !file.commit()) {
-        QMessageBox::warning(this, QStringLiteral("Export to file"),
-                             QStringLiteral("\"%1\" could not be written.\n%2").arg(path, file.errorString()));
+        QMessageBox::warning(this, tr("Export to file"),
+                             tr("\"%1\" could not be written.\n%2").arg(path, file.errorString()));
         return false;
     }
     return true;
@@ -424,7 +425,7 @@ void ExportWindow::askExportToFile()
     QString name = configuration.fileName.isEmpty() ? QStringLiteral("export") : configuration.fileName;
     if (!suffix.isEmpty() && !name.endsWith(QLatin1Char('.') + suffix))
         name += QLatin1Char('.') + suffix;
-    QFileDialog dialog(this, QStringLiteral("Export to file"), QDir::home().filePath(name), filter);
+    QFileDialog dialog(this, tr("Export to file"), QDir::home().filePath(name), filter);
     dialog.setAcceptMode(QFileDialog::AcceptSave);
     if (!suffix.isEmpty())
         dialog.setDefaultSuffix(suffix);
@@ -453,7 +454,7 @@ void ExportWindow::storeConfiguration(const QString& name)
 void ExportWindow::askStoreConfiguration()
 {
     bool accepted = false;
-    const QString name = QInputDialog::getText(this, QStringLiteral("Store configuration"), QStringLiteral("Name:"),
+    const QString name = QInputDialog::getText(this, tr("Store configuration"), tr("Name:"),
                                                QLineEdit::Normal, m_list->currentText(), &accepted)
                              .trimmed();
     if (!accepted || name.isEmpty())
@@ -461,8 +462,8 @@ void ExportWindow::askStoreConfiguration()
     const auto same = std::find_if(m_configurations.begin(), m_configurations.end(),
                                    [&name](const ExportConfiguration& known) { return known.name == name; });
     if (same != m_configurations.end() && same->binary) {
-        QMessageBox::warning(this, QStringLiteral("Store configuration"),
-                             QStringLiteral("\"%1\" cannot be replaced. Please choose another name.").arg(name));
+        QMessageBox::warning(this, tr("Store configuration"),
+                             tr("\"%1\" cannot be replaced. Please choose another name.").arg(name));
         return;
     }
     storeConfiguration(name);
@@ -474,8 +475,8 @@ void ExportWindow::askDeleteConfiguration()
     if (index < 0 || m_configurations[static_cast<std::size_t>(index)].builtIn)
         return;
     const QString name = m_list->currentText();
-    QMessageBox question(QMessageBox::Question, QStringLiteral("Delete configuration"),
-                         QStringLiteral("Delete the configuration \"%1\"?").arg(name),
+    QMessageBox question(QMessageBox::Question, tr("Delete configuration"),
+                         tr("Delete the configuration \"%1\"?").arg(name),
                          QMessageBox::Yes | QMessageBox::Cancel, this);
     question.setDefaultButton(QMessageBox::Cancel);
     if (question.exec() != QMessageBox::Yes)
@@ -490,8 +491,8 @@ bool ExportWindow::importConfiguration(const QString& path)
     ExportConfiguration configuration;
     QString error;
     if (!readExportConfigurationFile(path, configuration, &error)) {
-        QMessageBox::warning(this, QStringLiteral("Import configuration"),
-                             QStringLiteral("\"%1\" cannot be imported.\n%2").arg(path, error));
+        QMessageBox::warning(this, tr("Import configuration"),
+                             tr("\"%1\" cannot be imported.\n%2").arg(path, error));
         return false;
     }
     // A name that is taken gets a number, so nothing the person has is replaced
@@ -511,8 +512,8 @@ bool ExportWindow::importConfiguration(const QString& path)
 
 void ExportWindow::askImportConfiguration()
 {
-    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Import configuration"), QDir::homePath(),
-                                                      QStringLiteral("Export configuration (*.cdmexport)"));
+    const QString path = QFileDialog::getOpenFileName(this, tr("Import configuration"), QDir::homePath(),
+                                                      tr("Export configuration (*.cdmexport)"));
     if (!path.isEmpty())
         importConfiguration(path);
 }
@@ -521,8 +522,8 @@ bool ExportWindow::exportConfiguration(const QString& path)
 {
     QString error;
     if (!writeExportConfigurationFile(path, currentConfiguration(), &error)) {
-        QMessageBox::warning(this, QStringLiteral("Export configuration"),
-                             QStringLiteral("\"%1\" cannot be written.\n%2").arg(path, error));
+        QMessageBox::warning(this, tr("Export configuration"),
+                             tr("\"%1\" cannot be written.\n%2").arg(path, error));
         return false;
     }
     return true;
@@ -530,9 +531,9 @@ bool ExportWindow::exportConfiguration(const QString& path)
 
 void ExportWindow::askExportConfiguration()
 {
-    QFileDialog dialog(this, QStringLiteral("Export configuration"),
+    QFileDialog dialog(this, tr("Export configuration"),
                        QDir::home().filePath(m_list->currentText() + QStringLiteral(".cdmexport")),
-                       QStringLiteral("Export configuration (*.cdmexport)"));
+                       tr("Export configuration (*.cdmexport)"));
     dialog.setAcceptMode(QFileDialog::AcceptSave);
     dialog.setDefaultSuffix(QStringLiteral("cdmexport"));
     if (dialog.exec() == QDialog::Accepted && !dialog.selectedFiles().isEmpty())
