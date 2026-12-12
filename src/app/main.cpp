@@ -4,6 +4,8 @@
 #include "ui/app_settings.h"
 #include "ui/command_runner.h"
 #include "ui/main_window.h"
+#include "ui/program_restart.h"
+#include "ui/updater.h"
 #include "ui/view_manager.h"
 #include "ui/settings/appearance.h"
 #include "ui/window_spacing.h"
@@ -15,9 +17,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 1.0.31
+// main.cpp 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: The Updater and the one restart after the event loop
 // v1.0.31: The theme and scale handed to the Settings window
 // v1.0.30: Qt's message boxes spaced and scaled
 // v1.0.29: The US English translator with the plural forms, before the first window
@@ -66,6 +69,10 @@ int main(int argc, char* argv[])
     MainWindow window;
     ViewManager views(&window, settings);
     views.setAppearance(&store, &appearance);
+    // The update check (application-requirements.md 11): by itself as General says, and by hand
+    chrono_disk_map::Updater updater(store);
+    views.setUpdater(&updater);
+    updater.startAutomaticChecks();
     CommandRunner runner(&window, &views);
     QObject::connect(&runner, &CommandRunner::finished, &application, [](int exitCode) { QApplication::exit(exitCode); });
     window.show();
@@ -77,5 +84,8 @@ int main(int argc, char* argv[])
     }
     if (!runner.run(commands) && !runner.isWaiting())
         window.showStartDialogWhenPlaced();
-    return application.exec();
+    const int exitCode = application.exec();
+    // A Restart (after an update) or a factory reset asked for: done here, after the event loop, and the process ends
+    chrono_disk_map::finishRestart(store);
+    return exitCode;
 }

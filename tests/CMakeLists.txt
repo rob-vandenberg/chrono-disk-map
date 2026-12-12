@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.31
+# tests/CMakeLists.txt 1.0.33
 
 # --- Version history ----------------------------------------------------
+# v1.0.33: test_update, test_release_check and test_program_restart with its probe
 # v1.0.31: The test of the Settings window replaces the test of the settings dialog
 # v1.0.30: The test of the UI scaling, on an offscreen screen of 1920 x 1080
 # v1.0.29: The test of the live language switch
@@ -63,6 +64,13 @@ add_ui_test(test_views)
 add_ui_test(test_export_window)
 add_ui_test(test_appearance)
 add_ui_test(test_settings_window)
+add_ui_test(test_update)
+add_core_test(test_release_check)
+# The restart: a probe program that is the old copy, and the test that runs it (application-requirements.md 11.5)
+qt_add_executable(restart_probe restart_probe.cpp)
+target_link_libraries(restart_probe PRIVATE chrono_disk_map_ui)
+add_ui_test(test_program_restart)
+add_dependencies(test_program_restart restart_probe)
 add_ui_test(test_language_switch)
 
 # The UI scaling, offscreen on a screen of 1920 x 1080, so 200% is never cut down to the screen

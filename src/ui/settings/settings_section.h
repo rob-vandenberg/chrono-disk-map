@@ -7,9 +7,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// settings_section.h 1.0.31
+// settings_section.h 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
 // v1.5.131: addHeading starts a framed group, addSeparator ends it (changelist CO)
 // v1.2.96: changed() and watchFields(), so Apply follows every change
@@ -25,6 +26,7 @@ struct AppSettings;
 namespace chrono_disk_map {
 
 class Appearance;
+class Updater;
 
 // What the sections of the settings window work on.
 struct SettingsContext
@@ -37,6 +39,8 @@ struct SettingsContext
     const AppSettings& savedMap;
     // Shows `map` in every open view, without saving it
     std::function<void()> showMap;
+    // Check Now on General asks it; none in tests that need no check
+    Updater* updater = nullptr;
 };
 
 // The content of one section of the settings window. Its constructor builds

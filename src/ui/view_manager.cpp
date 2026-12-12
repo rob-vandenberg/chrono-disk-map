@@ -7,6 +7,9 @@
 #include "ui/log_console.h"
 #include "ui/settings/appearance.h"
 #include "ui/settings/settings_window.h"
+#include "ui/program_restart.h"
+#include "ui/update_available_dialog.h"
+#include "ui/updater.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
 #include "ui/view_window.h"
@@ -25,9 +28,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 1.0.31
+// view_manager.cpp 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: The update offer, the Restart and the factory reset; Help > Check for updates checks by hand (Q59)
 // v1.0.31: Edit > Preferences... opens the Settings window; its changes are shown at once, saved by OK and Apply;
 //          closing the main window asks about unsaved settings first
 // v1.0.29: Every text through tr(); the master status follows a change of language
@@ -185,7 +189,10 @@ void ViewManager::showPreferences()
         }
         // A window, not a dialog box: the map stays in use while it is open, and shows every change at once
         // (application-requirements.md 2.2, 5.2)
-        m_preferences = new chrono_disk_map::SettingsWindow(*m_store, *m_appearance, m_settings, m_window);
+        m_preferences = new chrono_disk_map::SettingsWindow(*m_store, *m_appearance, m_settings, m_updater, m_window);
+        // Delete All Settings: the program starts again with no settings files, through the one restart (12.2)
+        connect(m_preferences, &chrono_disk_map::SettingsWindow::factoryResetRequested, this,
+                [] { chrono_disk_map::requestRestart(true); });
         m_preferences->setAttribute(Qt::WA_DeleteOnClose);
         connect(m_preferences, &chrono_disk_map::SettingsWindow::mapShown, this, &ViewManager::showSettings);
         // The window saved them already
@@ -194,6 +201,54 @@ void ViewManager::showPreferences()
     m_preferences->show();
     m_preferences->raise();
     m_preferences->activateWindow();
+}
+
+void ViewManager::setUpdater(chrono_disk_map::Updater* updater)
+{
+    m_updater = updater;
+    connect(updater, &chrono_disk_map::Updater::offered, this, &ViewManager::offerUpdate);
+    // Restart after the install, through the program's one restart (application-requirements.md 11.5): the event loop
+    // ends at once, without asking any window to close; a running scan ends with the program
+    connect(updater, &chrono_disk_map::Updater::quitRequested, this, [] { chrono_disk_map::requestRestart(false); });
+    // Help > Check for updates does what the About box's Check for Update does: a check by hand (the owner, Q59)
+    connect(m_window->checkForUpdatesAction, &QAction::triggered, updater, &chrono_disk_map::Updater::checkNow);
+}
+
+void ViewManager::offerUpdate(bool byHand)
+{
+    if (!m_updateDialog)
+        m_updateDialog = new chrono_disk_map::UpdateAvailableDialog(*m_updater, m_window);
+    if (byHand) {
+        m_updateWaiting = false;
+        m_updateDialog->show();
+        m_updateDialog->raise();
+        m_updateDialog->activateWindow();
+        return;
+    }
+    if (!m_updateDialog->isVisible()) {
+        m_updateWaiting = true;
+        offerWaitingUpdate();
+    }
+}
+
+void ViewManager::offerWaitingUpdate()
+{
+    // An update to offer, or one installed that waits for Restart: an automatic check brings that back too (11.4
+    // step 4 item 4)
+    const auto state = m_updater->state();
+    if (!m_updateWaiting
+        || (state != chrono_disk_map::Updater::State::Available && state != chrono_disk_map::Updater::State::Installed)) {
+        m_updateWaiting = false;
+        return;
+    }
+    // Only while the main window is on screen and no other dialog box waits for an answer (11.4 item 4)
+    if (!m_window->isVisible() || m_window->isMinimized() || QApplication::activeModalWidget() != nullptr) {
+        constexpr int lookAgainMilliseconds = 1000;
+        QTimer::singleShot(lookAgainMilliseconds, this, &ViewManager::offerWaitingUpdate);
+        return;
+    }
+    m_updateWaiting = false;
+    m_updateDialog->showQuietly();
 }
 
 bool ViewManager::eventFilter(QObject* watched, QEvent* event)

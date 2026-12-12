@@ -28,9 +28,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 1.0.32
+// test_settings_window.cpp 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: The factory reset warning
 // v1.0.32: Settings > General: Language, Theme and UI scaling
 // v1.0.31: Initial release: the Settings window of application-requirements.md, with the sections of Chrono Disk Map
 
@@ -82,6 +83,7 @@ private slots:
     void general_offers_us_english_the_three_themes_and_the_scale();
     void the_theme_and_scale_show_at_once_and_cancel_puts_them_back();
     void apply_stores_the_theme_and_scale_that_changed_only();
+    void the_factory_reset_asks_first_and_cancel_deletes_nothing();
 
 private:
     QTemporaryDir m_folder;
@@ -322,6 +324,39 @@ void TestSettingsWindow::apply_stores_the_theme_and_scale_that_changed_only()
     window.findChild<QSlider*>(QStringLiteral("scale"))->setValue(100);
     window.accept();
     AppSettings().save();
+}
+
+void TestSettingsWindow::the_factory_reset_asks_first_and_cancel_deletes_nothing()
+{
+    m_store->setValue(QStringLiteral("updates/frequency"), 2);
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    QSignalSpy reset(&window, &SettingsWindow::factoryResetRequested);
+    auto* erase = window.findChild<QPushButton*>(QStringLiteral("deleteAllSettings"));
+    QVERIFY(erase);
+    QCOMPARE(erase->text(), QStringLiteral("Delete All Settings"));
+    QString title;
+    QString text;
+    QStringList buttons;
+    QTimer::singleShot(0, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        QVERIFY(box);
+        title = box->windowTitle();
+        text = box->text();
+        for (QAbstractButton* button : box->buttons())
+            buttons << button->text();
+        box->button(QMessageBox::Cancel)->click();
+    });
+    erase->click();
+    QCOMPARE(title, QStringLiteral("Factory reset"));
+    QCOMPARE(text, QStringLiteral("Every profile, template and setting will be deleted. Backup your data first if you "
+                                  "want to keep them. A factory reset cannot be undone."));
+    QVERIFY(buttons.contains(QStringLiteral("Reset")));
+    QVERIFY(reset.isEmpty());
+    QCOMPARE(m_store->value(QStringLiteral("updates/frequency")).toInt(), 2);
+    answerNextBox(QStringLiteral("Reset"));
+    erase->click();
+    QCOMPARE(reset.count(), 1);
+    m_store->remove(QStringLiteral("updates"));
 }
 
 QTEST_MAIN(TestSettingsWindow)

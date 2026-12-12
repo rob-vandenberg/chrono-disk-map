@@ -10,9 +10,10 @@ class QKeyEvent;
 class QShowEvent;
 
 // --- Version ------------------------------------------------------------
-// settings_window.h 1.0.31
+// settings_window.h 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
 // v1.5.131: cancel() and closeEvent: the Unsaved changes warning (changelist CO)
 // v1.2.96: showApply: Apply greyed while no change is pending
@@ -38,7 +39,8 @@ class SettingsWindow : public QDialog
 
 public:
     // `map` is the map's settings in use; mapShown gives every change of them at once, mapSaved what OK or Apply saved.
-    SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, QWidget* parent = nullptr);
+    SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, Updater* updater = nullptr,
+                   QWidget* parent = nullptr);
 
     void showSection(const QString& id);
     QString currentSection() const;
@@ -61,6 +63,8 @@ signals:
     void mapShown(const AppSettings& map);
     // OK or Apply saved the map's settings.
     void mapSaved(const AppSettings& map);
+    // General > Delete All Settings was confirmed: every settings file goes and the program starts again (12)
+    void factoryResetRequested();
 
 protected:
     void done(int result) override;

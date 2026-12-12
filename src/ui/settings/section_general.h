@@ -4,21 +4,24 @@
 #include "settings/theme.h"
 
 // --- Version ------------------------------------------------------------
-// section_general.h 1.0.32
+// section_general.h 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: Check for updates and Factory reset (application-requirements.md 11.1 and 12.1)
 // v1.0.32: Language, Theme and UI scaling (application-requirements.md 3.5.1, 8, 9 and 10)
 // v1.0.31: Initial release: the first section, still without groups (they come in roadmap steps 24 and 25)
 
 class QComboBox;
 class QLabel;
+class QPushButton;
 class QRadioButton;
 class QSlider;
 
 namespace chrono_disk_map {
 
 // General, the first section and the page shown when the window opens (application-requirements.md 3.2 item 1, 7):
-// Language, Theme and UI scaling, each shown at once; Cancel puts back what was saved last
+// Language, Theme and UI scaling, each shown at once (Cancel puts back what was saved last), Check for updates and
+// Factory reset
 class GeneralSection : public SettingsSection
 {
     Q_OBJECT
@@ -31,7 +34,16 @@ public:
     void showDefaults() override;
     void revert() override;
 
+signals:
+    // Delete All Settings was confirmed: every settings file goes and the program starts again (section 12)
+    void factoryResetRequested();
+
 private:
+    void askFactoryReset();
+    // The Check for updates dropdown 30% wider than its longest item needs (section 11.1 item 2)
+    void fitUpdates();
+    // Check Now's answer beside it; Check Now greyed while a check runs (section 11.1 item 5)
+    void showUpdateAnswer();
     void showTheme(Theme theme);
     // The percentage beside the slider, and the scale in use once the slider is let go
     void showScale();
@@ -43,6 +55,9 @@ private:
     QRadioButton* m_system;
     QSlider* m_scale;
     QLabel* m_scaleText;
+    QComboBox* m_updates;
+    QPushButton* m_checkNow;
+    QLabel* m_updateAnswer;
     Theme m_themeBefore = Theme::System;
     int m_scaleBefore = 100;
 };

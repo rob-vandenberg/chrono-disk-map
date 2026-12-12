@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 1.0.31
+// view_manager.h 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: setUpdater, offerUpdate: the update check
 // v1.0.31: showSettings, setAppearance, showPreferences, eventFilter: the Settings window
 // v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
 // v0.2.20: Edit > Configure: the settings change, are stored and reach every view
@@ -35,6 +36,8 @@ class QSettings;
 namespace chrono_disk_map {
 class Appearance;
 class SettingsWindow;
+class UpdateAvailableDialog;
+class Updater;
 }
 
 class ViewManager : public QObject
@@ -51,6 +54,8 @@ public:
     void setAppearance(QSettings* store, chrono_disk_map::Appearance* appearance);
     // Edit > Preferences...: the Settings window, one at a time, in front
     void showPreferences();
+    // The update check (main() gives it): Check Now, Help > Check for updates, the offer and the Restart
+    void setUpdater(chrono_disk_map::Updater* updater);
     ~ViewManager() override;
 
     // Opens a view on a folder; returns nullptr (after telling the user why) when it cannot be scanned
@@ -94,6 +99,12 @@ private:
     std::unique_ptr<QSettings> m_ownStore;
     std::unique_ptr<chrono_disk_map::Appearance> m_ownAppearance;
     QPointer<chrono_disk_map::SettingsWindow> m_preferences;
+    chrono_disk_map::Updater* m_updater = nullptr;
+    QPointer<chrono_disk_map::UpdateAvailableDialog> m_updateDialog;
+    bool m_updateWaiting = false;  // an automatic check found an update that waits for the main window
+    // An update found: in front when asked for by hand, else once the main window is on screen (11.4 item 4)
+    void offerUpdate(bool byHand);
+    void offerWaitingUpdate();
     std::vector<MasterScan> m_scans;
     QList<QPointer<ViewWindow>> m_views;  // every open view; a closed one turns null
     QTimer m_statusTimer;  // updates the master status while a scan runs

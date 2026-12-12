@@ -300,3 +300,16 @@ system) and "UI scaling" (50% to 200% in steps of 5%, ticks every 25%, used when
 once and stored in `appearance` by OK and Apply; Cancel puts back what was saved. A theme asked with `--dark` or
 `--light` is stored only when the person picks one (`Appearance::saveTheme` and `saveScale`). Tests: three more in
 `test_settings_window`. Looked at 100% and 200% in both themes.
+
+## 1.0.33 (12 December 2026)
+
+Step 25, updates, restart and factory reset, copied from Chrono IP Scanner (`release_check`, `version`, `updater`,
+`update_available_dialog`, `program_restart`) and adapted: the releases of `rob-vandenberg/chrono-disk-map`, the
+`.deb` and `.rpm` from `/opt/chrono-disk-map`. Settings > General gets "Check for updates" (Daily to Never, Check
+Now with its answer) and "Factory reset" (Delete All Settings, which deletes `~/.config/chrono-disk-map/` and starts
+again). The automatic check runs 10 seconds after the start and every hour; the offer, download, PackageKit install
+and Restart follow `application-requirements.md` 11; the one restart ends the event loop and a `/bin/sh` helper
+starts the installed program once the old process is gone. Help > "Check for updates" checks by hand (Q59). Qt
+Network is linked and the package carries Qt's TLS plugin. Tests: `test_update`, `test_release_check`,
+`test_program_restart` (an old copy with a busy worker and a window that refuses to close ends, the new one starts),
+the factory reset warning in `test_settings_window`. Looked at 50%, 100% and 200% in both themes.

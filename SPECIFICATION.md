@@ -434,8 +434,17 @@ section (the owner, Q45).
 3. "UI scaling": a slider from 50% to 200% in steps of 5%, a tick every 25%, the percentage on its right; the new
    scale is used when the mouse button is let go (keys use it at once). Stored as `appearance/scale`.
 
-Cancel puts the theme and scale back as they were saved last. The two groups Check for updates and Factory reset come
-in roadmap step 25.
+4. "Check for updates": a dropdown with Daily, Weekly, Monthly, Quarterly and Never (one, seven, 30 and 90 days; the
+   default Daily), 30% wider than its longest item, and "Check Now" to its right with its answer beside it. The
+   check, the offer, the download with GitHub's SHA-256 fingerprint, the install through PackageKit and the Restart
+   follow section 11 of `application-requirements.md` exactly (the owner, Q46). The program looks for the releases
+   of `rob-vandenberg/chrono-disk-map` carrying a file ending in `-amd64.deb` or `-x86_64.rpm`; a copy not installed
+   from a package cannot update itself.
+5. "Factory reset": "Delete All Settings" asks with the warning of section 12.1, then deletes the program's settings
+   folder (`~/.config/chrono-disk-map/`) after the event loop has ended and starts the program again. Snapshots and
+   exports the person saved elsewhere are not touched.
+
+Cancel puts the theme and scale back as they were saved last.
 
 ### 14.1 Geometry
 
@@ -500,8 +509,8 @@ the sign disappear (the owner, 12 December 2026). The signs in the status bar ar
 The program has no help windows: the reference's filtering, tagging and command line help are left out (the
 owner, 11 December 2026). Help > "About" (and F1) opens the About window of
 the Chrono application requirements (`application-requirements.md`) section 16. Help > "Check for updates" stays in the menu (the
-owner, Q50); the check itself follows section 11 of that document exactly; what the menu entry shows is settled in
-roadmap step 25. "Support website" does nothing for now.
+owner, Q50) and does what the About window's "Check for Update" does: a check by hand, whose found update opens the
+offer at once (the owner, Q59). "Support website" does nothing for now.
 
 ### 15.3 Exit
 

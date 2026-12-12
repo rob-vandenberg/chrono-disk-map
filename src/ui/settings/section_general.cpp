@@ -4,19 +4,24 @@
 #include "settings/appearance.h"
 #include "settings/program_scale.h"
 #include "settings/scaled_sizes.h"
+#include "updater.h"
 
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
 #include <QSlider>
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_general.cpp 1.0.32
+// section_general.cpp 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: Check for updates (with Check Now) and Factory reset (Delete All Settings), as in Chrono IP Scanner
+//          (application-requirements.md 11.1 and 12.1)
 // v1.0.32: Language, Theme and UI scaling (application-requirements.md 3.5.1, 8, 9 and 10), from Chrono IP Scanner's
 //          General section without its update check, factory reset and table colours
 // v1.0.31: Initial release: the first section, still without groups (they come in roadmap steps 24 and 25)
@@ -28,6 +33,7 @@ namespace {
 constexpr int marksEvery = 25;
 constexpr int languageRows = 20;
 constexpr int standardScale = 100;
+constexpr double updatesWider = 1.3;
 constexpr QLatin1StringView languageKey("appearance/language");
 // The languages the program ships: US English only for now (the owner, Q48); each in its own words
 constexpr QLatin1StringView usEnglish("en_US");
@@ -42,6 +48,9 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     , m_system(new QRadioButton)
     , m_scale(new QSlider(Qt::Horizontal))
     , m_scaleText(new QLabel)
+    , m_updates(new QComboBox)
+    , m_checkNow(new QPushButton)
+    , m_updateAnswer(new QLabel)
 {
     // Each heading in the language in use, also after it changes
     const auto heading = [this](const char* text) {
@@ -82,7 +91,50 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     rows()->addLayout(scaleRow);
     addSeparator();
 
-    showTranslated(this, [this] {
+    // How often the program looks on GitHub by itself (section 11.1)
+    heading(QT_TR_NOOP("Check for updates"));
+    m_updates->setObjectName(QStringLiteral("updates"));
+    m_checkNow->setObjectName(QStringLiteral("checkNow"));
+    m_updateAnswer->setObjectName(QStringLiteral("updateAnswer"));
+    m_updates->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    for (const CheckFrequency each : {CheckFrequency::Daily, CheckFrequency::Weekly, CheckFrequency::Monthly,
+                                      CheckFrequency::Quarterly, CheckFrequency::Never})
+        m_updates->addItem({}, static_cast<int>(each));
+    // Check Now to the right of the dropdown, its answer to the right of it, wrapping when long (section 11.1)
+    m_updateAnswer->setWordWrap(true);
+    auto* updatesRow = new QHBoxLayout;
+    updatesRow->addWidget(m_updates);
+    updatesRow->addWidget(m_checkNow);
+    updatesRow->addWidget(m_updateAnswer, 1);
+    rows()->addLayout(updatesRow);
+    if (m_context.updater != nullptr) {
+        connect(m_checkNow, &QPushButton::clicked, m_context.updater, &Updater::checkNow);
+        connect(m_context.updater, &Updater::stateChanged, this, &GeneralSection::showUpdateAnswer);
+    }
+    // Measured again at every scale, once the new font is in use
+    whenScaled(m_updates, [this] { QMetaObject::invokeMethod(this, &GeneralSection::fitUpdates, Qt::QueuedConnection); });
+    addSeparator();
+
+    // Last in the section (section 12.1 item 1)
+    heading(QT_TR_NOOP("Factory reset"));
+    auto* erase = new QPushButton;
+    erase->setObjectName(QStringLiteral("deleteAllSettings"));
+    connect(erase, &QPushButton::clicked, this, &GeneralSection::askFactoryReset);
+    auto* eraseRow = new QHBoxLayout;
+    eraseRow->addWidget(erase);
+    eraseRow->addStretch(1);
+    rows()->addLayout(eraseRow);
+    addSeparator();
+
+    showTranslated(this, [this, erase] {
+        erase->setText(tr("Delete All Settings"));
+        m_checkNow->setText(tr("Check Now"));
+        const QString frequencies[] = {tr("Daily"), tr("Weekly"), tr("Monthly"), tr("Quarterly"), tr("Never")};
+        for (int index = 0; index < m_updates->count(); ++index)
+            m_updates->setItemText(index, frequencies[index]);
+        // Measured again when its words change: another language's are wider (section 11.1 item 2)
+        fitUpdates();
+        showUpdateAnswer();
         m_light->setText(tr("Light"));
         m_dark->setText(tr("Dark"));
         m_system->setText(tr("Follow the system"));
@@ -123,11 +175,15 @@ void GeneralSection::load()
     showTheme(m_themeBefore);
     m_scale->setValue(m_scaleBefore);
     showScale();
+    const int updates =
+        m_context.settings.value(update_settings::frequency, static_cast<int>(update_settings::defaultFrequency)).toInt();
+    m_updates->setCurrentIndex(qMax(0, m_updates->findData(updates)));
 }
 
 void GeneralSection::apply()
 {
     m_context.settings.setValue(languageKey, m_language->currentData());
+    m_context.settings.setValue(update_settings::frequency, m_updates->currentData().toInt());
     // Only what changed: a theme asked with --dark or --light for this run is not stored by an OK that left it alone
     if (m_context.appearance.theme() != m_themeBefore)
         m_context.appearance.saveTheme();
@@ -143,6 +199,41 @@ void GeneralSection::showDefaults()
     m_language->setCurrentIndex(qMax(0, m_language->findData(QString(usEnglish))));
     showTheme(Theme::System);
     m_scale->setValue(standardScale);
+    m_updates->setCurrentIndex(m_updates->findData(static_cast<int>(update_settings::defaultFrequency)));
+}
+
+void GeneralSection::askFactoryReset()
+{
+    // The warning first (section 12.1): Reset alone on the left, Cancel on the right; Cancel is what Enter and Esc
+    // choose
+    QMessageBox ask(QMessageBox::Warning, tr("Factory reset"),
+                    tr("Every profile, template and setting will be deleted. Backup your data first if you want to "
+                       "keep them. A factory reset cannot be undone."),
+                    QMessageBox::Cancel, this);
+    QPushButton* reset = ask.addButton(tr("Reset"), QMessageBox::ResetRole);
+    ask.setDefaultButton(QMessageBox::Cancel);
+    ask.setEscapeButton(QMessageBox::Cancel);
+    ask.exec();
+    if (ask.clickedButton() == reset)
+        emit factoryResetRequested();
+}
+
+void GeneralSection::fitUpdates()
+{
+    m_updates->setFixedWidth(qRound(m_updates->QComboBox::sizeHint().width() * updatesWider));
+}
+
+void GeneralSection::showUpdateAnswer()
+{
+    if (m_context.updater == nullptr)
+        return;
+    using State = Updater::State;
+    const State state = m_context.updater->state();
+    m_checkNow->setEnabled(state != State::Checking);
+    // A found update is offered in its own dialog box; the other answers stand here (section 11.1 item 5)
+    const bool own = state == State::Checking || state == State::Current || state == State::Unreachable
+                     || state == State::NotInstalled;
+    m_updateAnswer->setText(own ? m_context.updater->message() : QString());
 }
 
 void GeneralSection::revert()

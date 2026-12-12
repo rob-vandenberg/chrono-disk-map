@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.32 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.33 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.32
+# CMakeLists.txt 1.0.33
 
 # --- Version history ----------------------------------------------------
+# v1.0.33: The update check, the restart and the factory reset (Qt Network, release_check, updater)
 # v1.0.32: Settings > General: Language, Theme and UI scaling
 # v1.0.31: The Settings window (Edit > Preferences...) replaces the settings dialog
 # v1.0.30: UI scaling: every size, window and the map scale with it
@@ -42,11 +43,15 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS DBus Widgets LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS DBus Network Widgets LinguistTools)
 include(cmake/ChronoDiskMapTranslations.cmake)
 
 # The core: everything without windows (the tree in memory, the scan, the layout), tested without a screen
 add_library(chrono_disk_map_core STATIC
+    src/core/release_check.cpp
+    src/core/release_check.h
+    src/core/version.cpp
+    src/core/version.h
     src/core/age_text.cpp
     src/core/age_text.h
     src/core/applications.cpp
@@ -93,6 +98,7 @@ add_library(chrono_disk_map_core STATIC
 )
 target_include_directories(chrono_disk_map_core PUBLIC src)
 target_link_libraries(chrono_disk_map_core PUBLIC Qt6::Core)
+target_compile_definitions(chrono_disk_map_core PRIVATE CHRONO_DISK_MAP_VERSION="${PROJECT_VERSION}")
 # The translations inside the core library, so the program and every test have the same US English plural forms
 chrono_disk_map_add_translations(chrono_disk_map_core)
 
@@ -122,6 +128,12 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/start_dialog.h
     src/ui/status_progress.cpp
     src/ui/status_progress.h
+    src/ui/program_restart.cpp
+    src/ui/program_restart.h
+    src/ui/update_available_dialog.cpp
+    src/ui/update_available_dialog.h
+    src/ui/updater.cpp
+    src/ui/updater.h
     src/ui/view_manager.cpp
     src/ui/view_manager.h
     src/ui/view_window.cpp
@@ -167,7 +179,7 @@ add_library(chrono_disk_map_ui STATIC
 )
 # The shared Chrono files (src/ui/settings/, copied whole) include each other as "settings/..." from src/ui
 target_include_directories(chrono_disk_map_ui PUBLIC src/ui)
-target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::DBus Qt6::Widgets)
+target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::DBus Qt6::Network Qt6::Widgets)
 # The program's own fonts, Noto Sans and Noto Sans Mono (application-requirements.md 14)
 qt_add_resources(chrono_disk_map_ui "fonts" PREFIX "/fonts" BASE fonts FILES
     fonts/NotoSans-Regular.ttf

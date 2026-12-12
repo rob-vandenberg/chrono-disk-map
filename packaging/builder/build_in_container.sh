@@ -6,9 +6,10 @@
 # Copyright (C) 2026 Rob Vandenberg
 #
 # --- Version ------------------------------------------------------------
-# build_in_container.sh 1.0.29
+# build_in_container.sh 1.0.33
 #
 # --- Version history ----------------------------------------------------
+# v1.0.33: Qt's TLS plugin, for the update check on GitHub
 # v1.0.29: The translations and their build helper are copied in
 # v1.0.28: The program's own fonts (Noto Sans, Noto Sans Mono) are built in; their licence ships beside Qt's
 # v0.0.10: Initial release
@@ -59,6 +60,8 @@ copy_plugins platformthemes 'libqxdgdesktopportal.so'
 copy_plugins xcbglintegrations '*.so'
 copy_plugins imageformats 'libqsvg.so' 'libqico.so' 'libqjpeg.so'
 copy_plugins iconengines 'libqsvgicon.so'
+# HTTPS to GitHub for the update check (application-requirements.md 11)
+copy_plugins tls 'libqopensslbackend.so'
 for kind in "$QT"/plugins/wayland-*; do
     copy_plugins "$(basename "$kind")" '*.so'
 done

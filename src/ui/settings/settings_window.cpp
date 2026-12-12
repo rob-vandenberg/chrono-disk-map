@@ -5,6 +5,7 @@
 
 #include "fixed_dialog.h"
 #include "settings/appearance.h"
+#include "settings/section_general.h"
 #include "settings/settings_sections.h"
 
 #include "settings/program_scale.h"
@@ -31,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.31
+// settings_window.cpp 1.0.33
 
 // --- Version history ----------------------------------------------------
+// v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
 // v1.5.131: A window; its title without the version; the sidebar at least 160 px; the Restore defaults question and
 //           the Unsaved changes warning on Cancel, Esc and the close button (application-requirements.md, changelist CO)
@@ -66,12 +68,13 @@ constexpr double largestPartOfScreen = 0.9;
 
 } // namespace
 
-SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, QWidget* parent)
+SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, Updater* updater,
+                               QWidget* parent)
     : QDialog(parent)
     , m_map(map)
     , m_savedMap(map)
     , m_context{.settings = settings, .appearance = appearance, .map = m_map, .savedMap = m_savedMap,
-                .showMap = [this] { emit mapShown(m_map); }}
+                .showMap = [this] { emit mapShown(m_map); }, .updater = updater}
     , m_sidebar(new QListWidget)
     , m_pages(new QStackedWidget)
 {
@@ -84,6 +87,8 @@ SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, cons
         section->rememberFields();
         section->watchFields();
         connect(section, &SettingsSection::changed, this, [this, section] { sectionChanged(section); });
+        if (auto* general = qobject_cast<GeneralSection*>(section))
+            connect(general, &GeneralSection::factoryResetRequested, this, &SettingsWindow::factoryResetRequested);
         auto* area = new QScrollArea;
         area->setWidgetResizable(true);
         area->setFrameShape(QFrame::NoFrame);
