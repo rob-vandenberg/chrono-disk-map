@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.36 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.37 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.36
+# CMakeLists.txt 1.0.37
 
 # --- Version history ----------------------------------------------------
+# v1.0.37: Settings first and smallest 760 x 566, the exact fit of General
 # v1.0.36: Settings first and smallest 760 x 563, the content only
 # v1.0.35: The last check at 31 scales: message boxes, Properties and the colour squares follow the scale
 # v1.0.34: The About window; the program icon and the licence in the UI library

@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.36
+// settings_window.cpp 1.0.37
 
 // --- Version history ----------------------------------------------------
+// v1.0.37: First and smallest 760 x 566: General fits exactly, the Factory reset frame level with the sidebar
 // v1.0.36: First and smallest 760 x 563 at 100%, the content only, without the title bar
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
@@ -64,8 +65,8 @@ constexpr QLatin1StringView sizeKey("settings-window/size-at-full-scale");
 constexpr QLatin1StringView positionKey("settings-window/position");
 // At 100%, the window's content only, without the title bar (application-requirements.md 2.2 item 3: each program
 // chooses its own); General fits exactly, without a scroll bar (the owner, 12 December 2026).
-constexpr QSize firstSize(760, 563);
-constexpr QSize smallestSize(760, 563);
+constexpr QSize firstSize(760, 566);
+constexpr QSize smallestSize(760, 566);
 constexpr double largestPartOfScreen = 0.9;
 
 } // namespace

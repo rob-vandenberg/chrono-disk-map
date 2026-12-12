@@ -341,3 +341,9 @@ The Settings window's first and smallest size are 760 x 563 at 100%, the window'
 bar (the owner). The title bar is no longer measured and counted. Test: `test_settings_window`. Looked at Settings >
 General at 100% in both themes: at 563 the page shows a scroll bar and the bottom edge of the Factory reset frame is
 cut at the sidebar's bottom (open with the owner).
+
+## 1.0.37 (12 December 2026)
+
+The Settings window's first and smallest size are 760 x 566 at 100%, content only (the owner): at 563 General was
+3 pixels short and showed a scroll bar. Measured at 100% in both themes: no scroll bar, the Factory reset frame's
+bottom line on the sidebar's last row. Test: `test_settings_window`.
