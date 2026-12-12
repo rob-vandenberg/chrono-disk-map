@@ -230,7 +230,11 @@ From top to bottom inside a view window:
    starts at "Initial detail level" (default 3).
 2. A folder at the last drawn level is drawn as one closed block in the folder colour, with its name and size centred
    like a file, its content hidden.
-3. **More detail** (Ctrl++) adds one level, **Less detail** (Ctrl+-) takes one away; the map redraws at once.
+3. **More detail** (Ctrl++) adds one level, **Less detail** (Ctrl+-) takes one away; the map redraws at once. More
+   detail stops at the deepest level below the focus that holds anything, and its button is greyed out there; once the
+   scan is done, a focus that holds fewer levels brings the level down to them, so every Less detail changes the
+   picture (the owner, 12 December 2026). The status bar shows the active view's level at its right end: a magnifying
+   glass with the number, tooltip "Detail level N (Ctrl+- / Ctrl++)".
 4. When there is no room to draw a level's blocks with text, they are drawn as empty framed boxes.
 
 ## 8. The filter
@@ -454,7 +458,7 @@ it) and "Dismiss console" (closes it), and a read-only text with one line per ev
 a folder that could not be read and why, a watched file that vanished, the inotify limit reached. It never opens by
 itself: while the log holds lines, a yellow warning sign with their number shows at the right end of the status bar,
 with the tooltip "N messages in the log console. Click to open."; a click opens the console, and "Trash log" makes
-the sign disappear (the owner, 12 December 2026).
+the sign disappear (the owner, 12 December 2026). The signs in the status bar are drawn at 24 by 24 pixels.
 
 ### 15.2 Help
 

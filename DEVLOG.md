@@ -199,3 +199,10 @@ gone. A second menu entry "Chrono Disk Map (root)" starts the program as root th
 so and Rename and Move to Trash are off. The start dialog missed once under root: the code has a gap if the window is
 on screen before the program waits for it, but that could not be confirmed, so nothing was changed. Tests in
 `test_scanner`, `test_views` and `test_settings_dialog`.
+
+## 0.3.24 (12 December 2026)
+
+Every folder knows how many levels lie below it. More detail stops at the deepest level below the focus (up to 15
+while a scan runs) and is greyed out there; after the scan, a change on the disk or a move to a shallower focus, a
+higher level comes down, so every Less detail changes the picture. The status bar shows the detail level with a
+magnifying glass; its signs are 24 by 24 pixels. Tests in `test_file_tree` and `test_views`.

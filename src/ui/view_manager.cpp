@@ -21,9 +21,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.3.23
+// view_manager.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: More detail stops at the deepest level; the level shows in the status bar
 // v0.3.23: The log never opens by itself
 // v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
 // v0.2.20: Edit > Configure: the settings change, are stored and reach every view
@@ -357,7 +358,8 @@ void ViewManager::updateActions()
                             m_window->tagActions[3], m_window->removeTagsAction})
         action->setEnabled(view != nullptr);
     m_window->lessDetailAction->setEnabled(view && view->detailLevel() > 1);
-    m_window->moreDetailAction->setEnabled(view && view->detailLevel() < 15);
+    m_window->moreDetailAction->setEnabled(view && view->canAddDetail());
+    m_window->showDetailLevel(view ? view->detailLevel() : 0);
     // The toggles show the active view's own state, drawn pressed in when on (2.2.3)
     m_window->fileClassesAction->setEnabled(view);
     m_window->freeSpaceAction->setEnabled(view && !snapshot);

@@ -1,5 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <path d="M2.5 9.5h9l2.5 2.5h12.5v15h-24z" fill="#f2c14e" stroke="#b07f18"/>
-  <path d="M2.5 13.5h24v14h-24z" fill="#f7d77c" stroke="#b07f18"/>
-  <path d="M21 25V8M15.5 13.5 21 7.5l5.5 6" fill="none" stroke="#2e9e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="clip-path-1">
+      <path d="M26.5 8 L18.5 8 L15 10.5 L2.5 10.5 L3.5 27.5 L27.5 27.5 Z"/>
+    </clipPath>
+    <clipPath id="clip-path-2">
+      <path d="M6.5 14.5 L30.5 14.5 L27.5 27.5 L3.5 27.5 Z"/>
+    </clipPath>
+  </defs>
+  <title>toolbar-upper-level.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g>
+      <polygon points="26.5,8 18.5,8 15,10.5 2.5,10.5 3.5,27.5 27.5,27.5" fill="#f2c14e"/>
+      <polygon points="26.5,8 18.5,8 15,10.5 2.5,10.5 3.5,27.5 27.5,27.5" fill="none" stroke="#b07f18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#clip-path-1)"/>
+    </g>
+    <g>
+      <polygon points="6.5,14.5 30.5,14.5 27.5,27.5 3.5,27.5" fill="#f7d77c"/>
+      <polygon points="6.5,14.5 30.5,14.5 27.5,27.5 3.5,27.5" fill="none" stroke="#b07f18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#clip-path-2)"/>
+    </g>
+    <path d="M13 23 L13 6 M7.5 11.5 L13 5.5 L18.5 11.5" fill="none" stroke="#2e9e3e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>

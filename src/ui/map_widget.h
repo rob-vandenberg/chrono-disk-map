@@ -9,9 +9,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.2.20
+// map_widget.h 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.20: Changed settings reach an open map
 // v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
 // v0.1.15: A new scan's tree: the hover, selection and zoom start over
@@ -53,6 +54,12 @@ public:
     QString toolTipText(NodeIndex node) const;
     int detailLevel() const { return m_detailLevel; }
     void setDetailLevel(int level);
+    // The deepest level below the focus that has anything to draw (1 to 15): More detail stops there
+    int maximumDetailLevel() const;
+    bool canAddDetail() const { return m_detailLevel < maximumDetailLevel(); }
+    // Once the tree below the focus is complete, a level beyond what it holds comes down to it, so every Less detail
+    // changes the picture
+    void fitDetailLevel();
     const MapLayout& layout();
     // Draws again from the tree, after the tree or a setting changed
     void refresh();

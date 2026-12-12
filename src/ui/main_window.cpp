@@ -27,9 +27,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.3.23
+// main_window.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: The detail level of the active view shows in the status bar; its signs are 24 by 24 pixels
 // v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
 // v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
 // v0.2.17: The log console; asking for attention after a hidden scan
@@ -54,6 +55,10 @@ QAction* makeAction(QObject* owner, const QString& text, const QString& icon = Q
     return action;
 }
 
+}  // namespace
+
+namespace {
+constexpr int statusIconSize = 24;  // every sign in the status bar (the owner, 12 December 2026)
 }  // namespace
 
 MainWindow::MainWindow(QWidget* parent)
@@ -81,8 +86,19 @@ MainWindow::MainWindow(QWidget* parent)
     m_logSign->setAutoRaise(true);
     m_logSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_logSign->setIcon(QIcon::fromTheme(QStringLiteral("dialog-warning")));
+    m_logSign->setIconSize(QSize(statusIconSize, statusIconSize));
     m_logSign->hide();
     statusBar()->addPermanentWidget(m_logSign);
+    // The detail level of the active view, at the very right, where it never moves when the warning sign comes or goes
+    m_detailSign = new QToolButton(this);
+    m_detailSign->setObjectName(QStringLiteral("detailSign"));
+    m_detailSign->setAutoRaise(true);
+    m_detailSign->setFocusPolicy(Qt::NoFocus);
+    m_detailSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_detailSign->setIcon(QIcon::fromTheme(QStringLiteral("edit-find")));
+    m_detailSign->setIconSize(QSize(statusIconSize, statusIconSize));
+    m_detailSign->hide();
+    statusBar()->addPermanentWidget(m_detailSign);
     connect(m_logSign, &QToolButton::clicked, showLogConsoleAction, &QAction::trigger);
     connect(m_logConsole, &LogConsole::lineCountChanged, this, [this](int count) {
         m_logSign->setVisible(count > 0);
@@ -298,6 +314,13 @@ QString MainWindow::masterStatusText() const
 double MainWindow::masterStatusProgress() const
 {
     return m_status->progress();
+}
+
+void MainWindow::showDetailLevel(int level)
+{
+    m_detailSign->setVisible(level > 0);
+    m_detailSign->setText(QString::number(level));
+    m_detailSign->setToolTip(QStringLiteral("Detail level %1 (Ctrl+- / Ctrl++)").arg(level));
 }
 
 void MainWindow::updateTitle()

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.3.23 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.3.24 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.3.23
+# CMakeLists.txt 0.3.24
 
 # --- Version history ----------------------------------------------------
+# v0.3.24: The detail level stops at the deepest folder and shows in the status bar
 # v0.3.23: Quieter log with a status bar sign; running as root
 # v0.2.22: Autoclose waits for the scan
 # v0.2.21: The command line

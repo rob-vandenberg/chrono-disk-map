@@ -33,9 +33,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.3.23
+// test_views.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: More detail stops at the deepest level; the level shows in the status bar
 // v0.3.23: The log's sign in the status bar; the console never opens by itself
 // v0.2.21: Every key of chapter 17
 // v0.2.19: A snapshot opens as a view
@@ -74,6 +75,7 @@ private slots:
     void properties_show_the_element();
     void the_log_console_never_opens_by_itself_and_the_sign_counts_its_lines();
     void as_root_nothing_on_the_disk_is_changed();
+    void more_detail_stops_at_the_deepest_level_and_the_level_shows();
     void a_change_on_the_disk_shows_in_the_view_and_the_log();
     void a_filter_follows_changes_without_starting_over();
     void a_snapshot_opens_as_a_view_of_its_own();
@@ -230,10 +232,11 @@ void TestViews::upper_level_and_home_go_up_and_are_disabled_at_the_top()
 void TestViews::the_detail_level_has_its_limits()
 {
     QTemporaryDir place;
-    makePlace(place);
+    QDir(place.path()).mkpath(QStringLiteral("1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/20"));  // deeper than 15
     MainWindow window;
     ViewManager views(&window, m_settings);
     ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
     QCOMPARE(view->detailLevel(), 3);  // "Initial detail level"
     for (int press = 0; press < 20; ++press)
         window.moreDetailAction->trigger();
@@ -893,17 +896,20 @@ void TestViews::every_key_of_chapter_17_does_its_work()
         QTest::keyClick(map, static_cast<Qt::Key>(key), modifiers);
     };
     // Detail: Ctrl+- and Ctrl++, also Ctrl+= and the keypad
-    const int level = map->detailLevel();
+    // (the sample folder is three levels deep, and a view starts at 3: down to 1 first, so every key has room)
     press(Qt::Key_Minus, Qt::ControlModifier);
-    QCOMPARE(map->detailLevel(), level - 1);
+    press(Qt::Key_Minus, Qt::ControlModifier);
+    QCOMPARE(map->detailLevel(), 1);
     press(Qt::Key_Plus, Qt::ControlModifier);
-    QCOMPARE(map->detailLevel(), level);
+    QCOMPARE(map->detailLevel(), 2);
+    press(Qt::Key_Minus, Qt::ControlModifier);
+    QCOMPARE(map->detailLevel(), 1);
     press(Qt::Key_Equal, Qt::ControlModifier);
-    QCOMPARE(map->detailLevel(), level + 1);
+    QCOMPARE(map->detailLevel(), 2);
     press(Qt::Key_Minus, Qt::ControlModifier | Qt::KeypadModifier);
-    QCOMPARE(map->detailLevel(), level);
+    QCOMPARE(map->detailLevel(), 1);
     press(Qt::Key_Plus, Qt::ControlModifier | Qt::KeypadModifier);
-    QCOMPARE(map->detailLevel(), level + 1);
+    QCOMPARE(map->detailLevel(), 2);
     // Styles and spaces
     const bool classes = map->fileClassesStyle();
     press(Qt::Key_T, Qt::ControlModifier);
@@ -979,6 +985,53 @@ void TestViews::as_root_nothing_on_the_disk_is_changed()
     rootModeForTests() = false;
     window.updateTitle();
     QVERIFY(!window.windowTitle().contains(QStringLiteral("(root)")));
+}
+
+void TestViews::more_detail_stops_at_the_deepest_level_and_the_level_shows()
+{
+    QTemporaryDir place;
+    makePlace(place);  // three levels: photos, 2024, b.jpg
+    AppSettings settings;
+    settings.zoomAnimationDuration = 0;
+    settings.initialDetailLevel = 3;
+    MainWindow window;
+    ViewManager views(&window, settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    auto* detailSign = window.findChild<QToolButton*>(QStringLiteral("detailSign"));
+    QVERIFY(detailSign && detailSign->isVisible());
+    QCOMPARE(detailSign->text(), QStringLiteral("3"));
+    QCOMPARE(detailSign->iconSize(), QSize(24, 24));
+    QCOMPARE(window.findChild<QToolButton*>(QStringLiteral("logSign"))->iconSize(), QSize(24, 24));
+    // At the deepest level, More detail is greyed out and does nothing
+    QCOMPARE(view->map()->detailLevel(), 3);
+    QVERIFY(!window.moreDetailAction->isEnabled());
+    window.moreDetailAction->setEnabled(true);  // even when asked, it stays at the deepest level
+    window.moreDetailAction->trigger();
+    QCOMPARE(view->map()->detailLevel(), 3);
+    // So the first Less detail changes the picture at once, and the status bar follows
+    window.lessDetailAction->trigger();
+    QCOMPARE(view->map()->detailLevel(), 2);
+    QCOMPARE(detailSign->text(), QStringLiteral("2"));
+    QVERIFY(window.moreDetailAction->isEnabled());
+    // A shallower focus brings the level down to what it holds
+    const FileTree& tree = *view->scanner()->tree();
+    view->zoomInto(nodeNamed(tree, QStringLiteral("photos")));
+    view->zoomInto(nodeNamed(tree, QStringLiteral("2024")));
+    QCOMPARE(view->map()->detailLevel(), 1);
+    QCOMPARE(detailSign->text(), QStringLiteral("1"));
+    QVERIFY(!window.moreDetailAction->isEnabled());
+    // A deep folder removed on the disk takes its level with it at once
+    window.homeAction->trigger();
+    window.moreDetailAction->trigger();
+    window.moreDetailAction->trigger();
+    QCOMPARE(view->map()->detailLevel(), 3);
+    QTRY_VERIFY_WITH_TIMEOUT(view->scanner()->isWatched(nodeNamed(tree, QStringLiteral("2024"))), 5000);
+    QVERIFY(QDir(place.filePath(QStringLiteral("photos/2024"))).removeRecursively());
+    QTRY_COMPARE_WITH_TIMEOUT(view->map()->detailLevel(), 2, 5000);
+    QCOMPARE(detailSign->text(), QStringLiteral("2"));
+    QVERIFY(!window.moreDetailAction->isEnabled());
 }
 
 QTEST_MAIN(TestViews)

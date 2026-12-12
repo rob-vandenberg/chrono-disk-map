@@ -33,9 +33,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.3.23
+// view_window.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: The detail level stops at the deepest level below the focus
 // v0.3.23: As root, Rename and Move to Trash are off
 // v0.2.21: A filter from the command line
 // v0.2.20: Changed settings reach an open view: the map, and a filter that names a file class
@@ -81,6 +82,7 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     connect(scanner, &Scanner::finished, this, &ViewWindow::updateState);
     // The elements the scan adds in its last moments are filtered too
     connect(scanner, &Scanner::finished, this, &ViewWindow::startFilterWork);
+    connect(scanner, &Scanner::finished, this, &ViewWindow::detailMayHaveChanged);
     connect(m_filter, &QLineEdit::textChanged, this,
             [this](const QString& text) { m_filterButton->setEnabled(text != m_appliedFilter); });
     connect(m_filter, &QLineEdit::returnPressed, this, &ViewWindow::applyFilter);
@@ -92,6 +94,7 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     connect(m_map, &MapWidget::forwardRequested, this, &ViewWindow::goForward);
     connect(m_map, &MapWidget::menuRequested, this, &ViewWindow::showMenu);
     connect(scanner, &Scanner::elementRemoved, this, &ViewWindow::elementRemoved);
+    connect(scanner, &Scanner::elementRemoved, this, &ViewWindow::detailMayHaveChanged);
     connect(scanner, &Scanner::tagsChanged, this, &ViewWindow::tagsChanged);
     connect(scanner, &Scanner::elementRenamed, this, [this] {
         // A name filter may now show it or not; the title shows the new path
@@ -108,6 +111,7 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
             startFilterWork();
         }
         m_map->flashElements(changed);
+        detailMayHaveChanged();
         updateState();
     });
     connect(scanner, &Scanner::aboutToReplaceTree, this, &ViewWindow::aboutToReplaceTree);
@@ -212,8 +216,22 @@ void ViewWindow::lessDetail()
 
 void ViewWindow::moreDetail()
 {
+    if (!m_map->canAddDetail())  // nothing deeper to draw below the focus
+        return;
     m_map->setDetailLevel(m_map->detailLevel() + 1);
     emit navigationChanged();
+}
+
+void ViewWindow::detailMayHaveChanged()
+{
+    // The depth below the focus is known (scan done) or changed (on the disk): the level and its buttons follow
+    m_map->fitDetailLevel();
+    emit navigationChanged();
+}
+
+bool ViewWindow::canAddDetail() const
+{
+    return m_map->canAddDetail();
 }
 
 void ViewWindow::applyFilter()

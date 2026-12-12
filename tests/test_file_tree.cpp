@@ -3,9 +3,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_file_tree.cpp 0.1.14
+// test_file_tree.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: Every folder knows how many levels lie below it
 // v0.1.14: Taking one element out of the tree
 // v0.0.2: Initial release
 
@@ -19,6 +20,7 @@ private slots:
     void removing_children_takes_their_totals_away();
     void tags_and_flags_are_kept_apart();
     void removing_one_element_unlinks_it_and_takes_its_totals_away();
+    void every_folder_knows_how_many_levels_lie_below_it();
 
 private:
     static EntryData entry(const char* name, qint64 size, bool folder = false);
@@ -107,6 +109,26 @@ void TestFileTree::removing_one_element_unlinks_it_and_takes_its_totals_away()
     QVERIFY(tree.children(tree.root()).empty());
     QCOMPARE(tree.node(tree.root()).diskSize, rootDiskSize - folderDiskSize);
     QCOMPARE(tree.node(tree.root()).itemCount, quint32(0));
+}
+
+void TestFileTree::every_folder_knows_how_many_levels_lie_below_it()
+{
+    FileTree tree(entry("/", 0, true));
+    QCOMPARE(tree.node(tree.root()).levelsBelow, quint16(0));  // empty
+    const NodeIndex photos = tree.appendChildren(tree.root(), {entry("photos", 0, true), entry("notes.txt", 5)});
+    QCOMPARE(tree.node(tree.root()).levelsBelow, quint16(1));
+    const NodeIndex year = tree.appendChildren(photos, {entry("2024", 0, true), entry("a.jpg", 5)});
+    tree.appendChildren(year, {entry("b.jpg", 5)});
+    QCOMPARE(tree.node(year).levelsBelow, quint16(1));
+    QCOMPARE(tree.node(photos).levelsBelow, quint16(2));
+    QCOMPARE(tree.node(tree.root()).levelsBelow, quint16(3));
+    // A folder that goes away takes its depth with it
+    tree.removeNode(year);
+    QCOMPARE(tree.node(photos).levelsBelow, quint16(1));
+    QCOMPARE(tree.node(tree.root()).levelsBelow, quint16(2));
+    tree.removeChildren(photos);
+    QCOMPARE(tree.node(photos).levelsBelow, quint16(0));
+    QCOMPARE(tree.node(tree.root()).levelsBelow, quint16(1));
 }
 
 QTEST_GUILESS_MAIN(TestFileTree)

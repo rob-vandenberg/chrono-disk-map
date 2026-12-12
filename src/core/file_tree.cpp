@@ -4,9 +4,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// file_tree.cpp 0.2.17
+// file_tree.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: Every folder knows how many levels lie below it, for the limit of the detail level
 // v0.2.17: A file's sizes, times and attributes brought up to date after a change on the disk
 // v0.1.16: Renaming an element
 // v0.1.14: Taking one element out of the tree (Move to Trash)
@@ -108,7 +109,31 @@ NodeIndex FileTree::appendChildren(NodeIndex folder, const std::vector<EntryData
         m_nodes[last].nextSibling = first;
     }
     addToTotals(folder, sizeSum, diskSizeSum, itemSum);
+    raiseLevels(folder, 1);
     return first;
+}
+
+void FileTree::raiseLevels(NodeIndex folder, int levels)
+{
+    // Up the parents while the new depth is deeper than what they knew; stops at the first that already knew it
+    for (NodeIndex index = folder; index != noNode && m_nodes[index].levelsBelow < levels; index = m_nodes[index].parent) {
+        m_nodes[index].levelsBelow = static_cast<quint16>(std::min(levels, 0xffff));
+        ++levels;
+    }
+}
+
+void FileTree::recountLevels(NodeIndex folder)
+{
+    // After a removal: each parent counts its children again, while its depth changes
+    for (NodeIndex index = folder; index != noNode; index = m_nodes[index].parent) {
+        int levels = 0;
+        for (NodeIndex child = m_nodes[index].firstChild; child != noNode; child = m_nodes[child].nextSibling)
+            levels = std::max(levels, 1 + m_nodes[child].levelsBelow);
+        levels = std::min(levels, 0xffff);
+        if (levels == m_nodes[index].levelsBelow)
+            return;
+        m_nodes[index].levelsBelow = static_cast<quint16>(levels);
+    }
 }
 
 void FileTree::addToTotals(NodeIndex index, qint64 sizeChange, qint64 diskSizeChange, qint64 itemCountChange)
@@ -133,6 +158,7 @@ void FileTree::removeChildren(NodeIndex folder)
     const qint64 items = m_nodes[folder].itemCount;
     m_nodes[folder].firstChild = noNode;
     addToTotals(folder, -sizeSum, -diskSizeSum, -items);
+    recountLevels(folder);
 }
 
 void FileTree::setFlags(NodeIndex index, quint16 flags, bool on)
@@ -162,6 +188,7 @@ void FileTree::removeNode(NodeIndex index)
     }
     const Node& item = m_nodes[index];
     addToTotals(parent, -item.size, -item.diskSize, -(static_cast<qint64>(item.itemCount) + 1));
+    recountLevels(parent);
 }
 
 void FileTree::setName(NodeIndex index, const QByteArray& name)

@@ -19,9 +19,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 0.2.20
+// map_widget.cpp 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.20: Changed settings reach an open map; DynaSmooth: fewer frames while the person does nothing
 // v0.2.19: A snapshot shows no free or unknown space: the disk of today is not the snapshot's
 // v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
@@ -88,6 +89,23 @@ void MapWidget::setDetailLevel(int level)
 {
     m_detailLevel = std::clamp(level, 1, 15);
     refresh();
+}
+
+int MapWidget::maximumDetailLevel() const
+{
+    // While the scan runs the depth is not known yet: up to 15, as before; the scan's end fits the level
+    if (!m_scanner || !m_scanner->tree() || m_focus == noNode || m_scanner->isScanning())
+        return 15;
+    return std::clamp<int>(m_scanner->tree()->node(m_focus).levelsBelow, 1, 15);
+}
+
+void MapWidget::fitDetailLevel()
+{
+    // While the scan runs the depth below the focus still grows: the level is only brought down once it is known
+    if (m_scanner && !m_scanner->isScanning() && m_detailLevel > maximumDetailLevel()) {
+        m_detailLevel = maximumDetailLevel();
+        refresh();
+    }
 }
 
 void MapWidget::setFileClassesStyle(bool on)
@@ -512,6 +530,7 @@ void MapWidget::setFocusNode(NodeIndex focus, bool animate)
     m_hovered = noNode;
     if (m_zooming)
         m_zoomSettings = layoutSettingsWithSpace();  // of the new focus, for DynaZoom
+    fitDetailLevel();
     refresh();
 }
 

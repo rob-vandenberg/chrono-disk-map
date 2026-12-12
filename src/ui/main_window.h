@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.3.23
+// main_window.h 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: The detail level of the active view shows in the status bar
 // v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
 // v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
 // v0.2.17: The log console; asking for attention after a hidden scan
@@ -82,6 +83,8 @@ public:
     void tileViews(bool horizontally);
     QAction* removeTagsAction = nullptr;
     LogConsole* logConsole() const { return m_logConsole; }
+    // The active view's detail level at the right end of the status bar; 0 hides it (no view open)
+    void showDetailLevel(int level);
     // After a scan: the taskbar flashes when the window is minimized or behind other windows (4.8)
     void askAttentionIfHidden();
 
@@ -104,6 +107,7 @@ private:
     StatusProgress* m_status = nullptr;
     LogConsole* m_logConsole = nullptr;
     QToolButton* m_logSign = nullptr;  // the warning sign with the number of log lines (15.1)
+    QToolButton* m_detailSign = nullptr;  // a magnifying glass with the detail level
     QMenu* m_windowsMenu = nullptr;
     StartDialog* m_startDialog = nullptr;
     bool m_startDialogPending = false;

@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// file_tree.h 0.2.17
+// file_tree.h 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: Every folder knows how many levels lie below it, for the limit of the detail level
 // v0.2.17: A file's sizes, times and attributes brought up to date after a change on the disk
 // v0.1.16: Renaming an element
 // v0.1.14: Taking one element out of the tree (Move to Trash)
@@ -47,6 +48,7 @@ struct Node
     const char* name = "";          // the name's bytes as the file system gives them; the root holds its full path
     quint16 nameLength = 0;
     quint16 flags = 0;
+    quint16 levelsBelow = 0;        // a folder: the levels of entries below it (0: empty, 1: entries without content)
     qint64 size = 0;                // the length in bytes; a folder: the sum below it plus its own entry
     qint64 diskSize = 0;            // the space its blocks take; a folder: the sum below it plus its own entry
     quint32 modifyTime = 0;         // seconds since 1970
@@ -109,6 +111,8 @@ public:
 
 private:
     Node makeNode(const EntryData& entry);
+    void raiseLevels(NodeIndex folder, int levels);
+    void recountLevels(NodeIndex folder);
 
     std::deque<Node> m_nodes;
     NameStore m_names;

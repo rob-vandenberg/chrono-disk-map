@@ -8,9 +8,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.2.21
+// view_window.h 0.3.24
 
 // --- Version history ----------------------------------------------------
+// v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.21: A filter from the command line
 // v0.2.20: Changed settings reach an open view
 // v0.2.17: A removed file leaves the filter's counts on its own
@@ -55,6 +56,8 @@ public:
     void lessDetail();
     void moreDetail();
     bool canGoBack() const { return !m_back.isEmpty(); }
+    bool canAddDetail() const;
+    void detailMayHaveChanged();
     bool canGoForward() const { return !m_forward.isEmpty(); }
     bool canGoUp() const;
     int detailLevel() const;
