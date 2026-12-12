@@ -47,7 +47,7 @@ Conventions:
 2. **Edit**: "Preferences..." (chapter 14).
 3. **Windows**: "Show Log Console" / separator / "Tile Horizontally", "Tile Vertically", "Cascade", "Minimize All",
    "Close" / separator / one item per open view, named by its path, the active one checked.
-4. **Help**: "Support website", "Check for updates", "About" (chapter 15.2).
+4. **Help**: "Support website", "About" (chapter 15.2).
 5. When a view is maximized, its minimize, restore and close buttons sit at the right end of the menu bar.
 6. Items that need a view ("Export to file", the view items of Windows) are disabled when no view is open.
 
@@ -508,9 +508,9 @@ the sign disappear (the owner, 12 December 2026). The signs in the status bar ar
 
 The program has no help windows: the reference's filtering, tagging and command line help are left out (the
 owner, 11 December 2026). Help > "About" (and F1) opens the About window of
-the Chrono application requirements (`application-requirements.md`) section 16. Help > "Check for updates" stays in the menu (the
-owner, Q50) and does what the About window's "Check for Update" does: a check by hand, whose found update opens the
-offer at once (the owner, Q59). "Support website" does nothing for now.
+the Chrono application requirements (`application-requirements.md`) section 16. The About window's "Check for Update" checks by hand; the
+menu entry Help > "Check for updates" was removed once the About window came (the owner, Q60). The Help menu holds
+"Support website" and "About". "Support website" does nothing for now.
 
 ### 15.3 Exit
 
@@ -559,7 +559,7 @@ that names the package, so software centres such as Discover list the installed 
 8. "create" time is the birth time where the file system keeps it, otherwise the status change time.
 9. Filtering in the background, never freezing (the reference froze; rule G-2).
 10. Our own artwork, names and links (the owner; rule G-28).
-11. No Donate button and no help windows; the Help menu holds "Support website", "Check for updates" and "About"
+11. No Donate button and no help windows; the Help menu holds "Support website" and "About"
     (the owner, 11 December 2026).
 12. The scan's progress as a bar in the status bar (2.4): the reference program shows only "Scanning..." (the owner,
     11 December 2026).

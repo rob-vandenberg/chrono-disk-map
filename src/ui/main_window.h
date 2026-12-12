@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 1.0.29
+// main_window.h 1.0.34
 
 // --- Version history ----------------------------------------------------
+// v1.0.34: Help > Check for updates removed (Q60)
 // v1.0.29: setTexts: every text set again on a change of language
 // v0.3.24: The detail level of the active view shows in the status bar
 // v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
@@ -65,7 +66,6 @@ public:
     QAction* minimizeAllAction = nullptr;
     QAction* closeViewAction = nullptr;
     QAction* supportWebsiteAction = nullptr;
-    QAction* checkForUpdatesAction = nullptr;
     QAction* aboutAction = nullptr;
     QAction* backAction = nullptr;
     QAction* forwardAction = nullptr;

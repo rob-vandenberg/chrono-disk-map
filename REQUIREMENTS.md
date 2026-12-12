@@ -73,9 +73,8 @@ R-17. **Log console.** Scan warnings (a folder that cannot be read, a changed fi
       log console window; refusals that are normal on Linux are not. The console never opens by itself: a sign in the
       status bar shows that it holds lines, and opens it on a click (chapter 15).
 
-R-18. **Help.** The Help menu holds only "Support website", "Check for updates" and "About". "Check for updates"
-      checks by hand, as the About window's Check for Update does (the owner, Q59); the others get their function
-      later. There are no help windows and no Donate button (the owner, 11 December
+R-18. **Help.** The Help menu holds only "Support website" and "About". "About" (and F1) opens the About window,
+      whose "Check for Update" checks by hand (the owner, Q60); "Support website" gets its function later. There are no help windows and no Donate button (the owner, 11 December
       2026; chapter 15.2).
 
 R-19. **Command line.** The program accepts the commands scan, load, filter, export and autoclose (chapter 15.4).

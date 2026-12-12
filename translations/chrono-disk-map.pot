@@ -344,99 +344,94 @@ msgctxt "LogConsole|"
 msgid "Dismiss console"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:82
+#: ../src/ui/main_window.cpp:83
 msgctxt "MainWindow|"
 msgid "Ready"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:221
+#: ../src/ui/main_window.cpp:222
 msgctxt "MainWindow|"
 msgid "File"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:222
+#: ../src/ui/main_window.cpp:223
 msgctxt "MainWindow|"
 msgid "Edit"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:223
+#: ../src/ui/main_window.cpp:224
 msgctxt "MainWindow|"
 msgid "Windows"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:224
+#: ../src/ui/main_window.cpp:225
 msgctxt "MainWindow|"
 msgid "Help"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:225
+#: ../src/ui/main_window.cpp:226
 msgctxt "MainWindow|"
 msgid "Toolbar"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:226
+#: ../src/ui/main_window.cpp:227
 msgctxt "MainWindow|"
 msgid "New"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:227
+#: ../src/ui/main_window.cpp:228
 msgctxt "MainWindow|"
 msgid "New view (Ctrl+N)"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:228
+#: ../src/ui/main_window.cpp:229
 msgctxt "MainWindow|"
 msgid "Export to file"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:229
+#: ../src/ui/main_window.cpp:230
 msgctxt "MainWindow|"
 msgid "Exit"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:230
+#: ../src/ui/main_window.cpp:231
 msgctxt "MainWindow|"
 msgid "Preferences..."
 msgstr ""
 
-#: ../src/ui/main_window.cpp:231
+#: ../src/ui/main_window.cpp:232
 msgctxt "MainWindow|"
 msgid "Show Log Console"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:232
+#: ../src/ui/main_window.cpp:233
 msgctxt "MainWindow|"
 msgid "Tile Horizontally"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:233
+#: ../src/ui/main_window.cpp:234
 msgctxt "MainWindow|"
 msgid "Tile Vertically"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:234
+#: ../src/ui/main_window.cpp:235
 msgctxt "MainWindow|"
 msgid "Cascade"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:235
+#: ../src/ui/main_window.cpp:236
 msgctxt "MainWindow|"
 msgid "Minimize All"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:236
+#: ../src/ui/main_window.cpp:237
 msgctxt "MainWindow|"
 msgid "Close"
 msgstr ""
 
-#: ../src/ui/main_window.cpp:237
-msgctxt "MainWindow|"
-msgid "Support website"
-msgstr ""
-
 #: ../src/ui/main_window.cpp:238
 msgctxt "MainWindow|"
-msgid "Check for updates"
+msgid "Support website"
 msgstr ""
 
 #: ../src/ui/main_window.cpp:239
@@ -1122,7 +1117,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:144
+#: ../src/ui/view_manager.cpp:147
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1130,7 +1125,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:293
+#: ../src/ui/view_manager.cpp:321
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1138,7 +1133,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:347
+#: ../src/ui/view_manager.cpp:375
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1146,17 +1141,17 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:433
+#: ../src/ui/view_manager.cpp:461
 msgctxt "ViewManager|"
 msgid "Filtering..."
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:433
+#: ../src/ui/view_manager.cpp:461
 msgctxt "ViewManager|"
 msgid "Ready"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:439
+#: ../src/ui/view_manager.cpp:467
 msgctxt "ViewManager|"
 msgid "Scanning..."
 msgstr ""
@@ -1378,6 +1373,26 @@ msgstr ""
 #: ../src/ui/view_window.cpp:706
 msgctxt "ViewWindow|"
 msgid "Ready"
+msgstr ""
+
+#: ../src/ui/about_box.cpp:366
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "About Chrono Disk Map"
+msgstr ""
+
+#: ../src/ui/about_box.cpp:367
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Copyright © 2026 Rob Vandenberg"
+msgstr ""
+
+#: ../src/ui/about_box.cpp:368
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Check for Update"
+msgstr ""
+
+#: ../src/ui/about_box.cpp:369
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Close"
 msgstr ""
 
 #: ../src/ui/settings/section_general.cpp:60

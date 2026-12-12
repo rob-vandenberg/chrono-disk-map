@@ -7,6 +7,7 @@
 #include "ui/log_console.h"
 #include "ui/settings/appearance.h"
 #include "ui/settings/settings_window.h"
+#include "ui/about_box.h"
 #include "ui/program_restart.h"
 #include "ui/update_available_dialog.h"
 #include "ui/updater.h"
@@ -28,9 +29,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 1.0.33
+// view_manager.cpp 1.0.34
 
 // --- Version history ----------------------------------------------------
+// v1.0.34: showAbout: the About window; a found update closes it
 // v1.0.33: The update offer, the Restart and the factory reset; Help > Check for updates checks by hand (Q59)
 // v1.0.31: Edit > Preferences... opens the Settings window; its changes are shown at once, saved by OK and Apply;
 //          closing the main window asks about unsaved settings first
@@ -77,6 +79,7 @@ ViewManager::ViewManager(MainWindow* window, AppSettings& settings)
     }
     connect(window->masterScanAction, &QAction::triggered, this, &ViewManager::newMasterScan);
     connect(window->configureAction, &QAction::triggered, this, &ViewManager::showPreferences);
+    connect(window->aboutAction, &QAction::triggered, this, &ViewManager::showAbout);
     window->installEventFilter(this);
     connect(window->exportAction, &QAction::triggered, this, [this] {
         // The focus of the active view and everything below it, as its filter shows it (13.1.1)
@@ -210,8 +213,26 @@ void ViewManager::setUpdater(chrono_disk_map::Updater* updater)
     // Restart after the install, through the program's one restart (application-requirements.md 11.5): the event loop
     // ends at once, without asking any window to close; a running scan ends with the program
     connect(updater, &chrono_disk_map::Updater::quitRequested, this, [] { chrono_disk_map::requestRestart(false); });
-    // Help > Check for updates does what the About box's Check for Update does: a check by hand (the owner, Q59)
-    connect(m_window->checkForUpdatesAction, &QAction::triggered, updater, &chrono_disk_map::Updater::checkNow);
+}
+
+void ViewManager::showAbout()
+{
+    if (!m_about) {
+        if (!m_store) {
+            m_ownStore = std::make_unique<QSettings>();
+            m_store = m_ownStore.get();
+        }
+        if (!m_updater) {
+            m_ownUpdater = std::make_unique<chrono_disk_map::Updater>(*m_store);
+            setUpdater(m_ownUpdater.get());
+        }
+        // A window, not a dialog box: it holds the licence, can be resized and keeps its size and place (16)
+        m_about = new chrono_disk_map::AboutBox(*m_store, *m_updater, m_window);
+        m_about->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    m_about->show();
+    m_about->raise();
+    m_about->activateWindow();
 }
 
 void ViewManager::offerUpdate(bool byHand)
@@ -219,6 +240,9 @@ void ViewManager::offerUpdate(bool byHand)
     if (!m_updateDialog)
         m_updateDialog = new chrono_disk_map::UpdateAvailableDialog(*m_updater, m_window);
     if (byHand) {
+        // Asked for in the About window: it closes and the update comes forward (11.6 item 3)
+        if (m_about)
+            m_about->close();
         m_updateWaiting = false;
         m_updateDialog->show();
         m_updateDialog->raise();

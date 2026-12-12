@@ -313,3 +313,12 @@ starts the installed program once the old process is gone. Help > "Check for upd
 Network is linked and the package carries Qt's TLS plugin. Tests: `test_update`, `test_release_check`,
 `test_program_restart` (an old copy with a busy worker and a window that refuses to close ends, the new one starts),
 the factory reset warning in `test_settings_window`. Looked at 50%, 100% and 200% in both themes.
+
+## 1.0.34 (12 December 2026)
+
+Step 26, the About window (`about_box`, copied from Chrono IP Scanner): Help > "About" and F1 open "About Chrono
+Disk Map", a window of 640 x 480 at 100% that can be enlarged and keeps its size and place, with the measures,
+fonts, colours and keyboard of `application-requirements.md` 16. The licence field shows the project's `LICENSE`,
+now without hard breaks inside its sentences (the same AGPL-3.0 text, the file the package installs). Check for
+Update checks by hand and answers beside itself; a found update closes the window and opens the offer. Help > "Check
+for updates" is removed (Q60). Test: `test_about_box`. Looked at 50%, 100% and 200% in both themes.

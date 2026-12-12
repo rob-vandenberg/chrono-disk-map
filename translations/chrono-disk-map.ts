@@ -356,7 +356,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/main_window.cpp" line="+82"/>
+        <location filename="../src/ui/main_window.cpp" line="+83"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
@@ -443,11 +443,6 @@
     <message>
         <location line="+1"/>
         <source>Support website</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Check for updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1148,13 +1143,13 @@
 <context>
     <name>ViewManager</name>
     <message>
-        <location filename="../src/ui/view_manager.cpp" line="+144"/>
+        <location filename="../src/ui/view_manager.cpp" line="+147"/>
         <source>Cannot scan &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+174"/>
         <source>Cannot open the snapshot &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
@@ -1398,6 +1393,29 @@
     <message>
         <location line="+0"/>
         <source>Ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>chrono_disk_map::AboutBox</name>
+    <message>
+        <location filename="../src/ui/about_box.cpp" line="+366"/>
+        <source>About Chrono Disk Map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copyright © 2026 Rob Vandenberg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Check for Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -30,9 +30,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.31
+// main_window.cpp 1.0.34
 
 // --- Version history ----------------------------------------------------
+// v1.0.34: F1 opens About; Help > Check for updates removed (Q60)
 // v1.0.31: Edit > Preferences...
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), set again on a change of language; the log count with a plural form
@@ -133,10 +134,9 @@ void MainWindow::createActions()
         for (QMdiSubWindow* view : m_viewArea->subWindowList())
             view->showMinimized();
     });
-    // Help: no function yet (REQUIREMENTS.md R-18)
+    // Help: Support website has no function yet (REQUIREMENTS.md R-18); About and F1 open the About window (16)
     supportWebsiteAction = makeAction(this);
-    checkForUpdatesAction = makeAction(this);
-    aboutAction = makeAction(this);
+    aboutAction = makeAction(this, QString(), {QKeySequence(Qt::Key_F1)});
 
     backAction = makeAction(this, QStringLiteral("toolbar-back"), {QKeySequence(Qt::Key_Backspace)});
     forwardAction = makeAction(this, QStringLiteral("toolbar-forward"), {QKeySequence(Qt::SHIFT | Qt::Key_Backspace)});
@@ -213,7 +213,8 @@ void MainWindow::createMenus()
     m_windowsMenu->addActions({tileHorizontallyAction, tileVerticallyAction, cascadeAction, minimizeAllAction,
                                closeViewAction});
     m_helpMenu = menuBar()->addMenu(QString());
-    m_helpMenu->addActions({supportWebsiteAction, checkForUpdatesAction, aboutAction});
+    // The About window's Check for Update took the place of Help > Check for updates (the owner, Q60)
+    m_helpMenu->addActions({supportWebsiteAction, aboutAction});
 }
 
 void MainWindow::setTexts()
@@ -235,7 +236,6 @@ void MainWindow::setTexts()
     minimizeAllAction->setText(tr("Minimize All"));
     closeViewAction->setText(tr("Close"));
     supportWebsiteAction->setText(tr("Support website"));
-    checkForUpdatesAction->setText(tr("Check for updates"));
     aboutAction->setText(tr("About"));
     backAction->setText(tr("Go back"));
     backAction->setToolTip(tr("Go back (Backspace)"));

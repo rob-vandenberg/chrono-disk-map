@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 1.0.33
+// view_manager.h 1.0.34
 
 // --- Version history ----------------------------------------------------
+// v1.0.34: showAbout
 // v1.0.33: setUpdater, offerUpdate: the update check
 // v1.0.31: showSettings, setAppearance, showPreferences, eventFilter: the Settings window
 // v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
@@ -36,6 +37,7 @@ class QSettings;
 namespace chrono_disk_map {
 class Appearance;
 class SettingsWindow;
+class AboutBox;
 class UpdateAvailableDialog;
 class Updater;
 }
@@ -54,8 +56,10 @@ public:
     void setAppearance(QSettings* store, chrono_disk_map::Appearance* appearance);
     // Edit > Preferences...: the Settings window, one at a time, in front
     void showPreferences();
-    // The update check (main() gives it): Check Now, Help > Check for updates, the offer and the Restart
+    // The update check (main() gives it): Check Now, the About window's Check for Update, the offer and the Restart
     void setUpdater(chrono_disk_map::Updater* updater);
+    // Help > About and F1: the About window, one at a time, in front (application-requirements.md 16)
+    void showAbout();
     ~ViewManager() override;
 
     // Opens a view on a folder; returns nullptr (after telling the user why) when it cannot be scanned
@@ -100,6 +104,8 @@ private:
     std::unique_ptr<chrono_disk_map::Appearance> m_ownAppearance;
     QPointer<chrono_disk_map::SettingsWindow> m_preferences;
     chrono_disk_map::Updater* m_updater = nullptr;
+    std::unique_ptr<chrono_disk_map::Updater> m_ownUpdater;  // without main()'s, as in a test
+    QPointer<chrono_disk_map::AboutBox> m_about;
     QPointer<chrono_disk_map::UpdateAvailableDialog> m_updateDialog;
     bool m_updateWaiting = false;  // an automatic check found an update that waits for the main window
     // An update found: in front when asked for by hand, else once the main window is on screen (11.4 item 4)

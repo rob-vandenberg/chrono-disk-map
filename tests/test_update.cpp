@@ -22,9 +22,10 @@
 #include <QtTest>
 
 // --- Version ------------------------------------------------------------
-// test_update.cpp 1.0.33
+// test_update.cpp 1.0.34
 
 // --- Version history ----------------------------------------------------
+// v1.0.34: Help > Check for updates is gone (Q60): its test with it
 // v1.0.33: Copied from Chrono IP Scanner 1.5.132 for Chrono Disk Map: the offer through the view manager, General
 //          in the Settings window, Help > Check for updates (Q59)
 // v1.5.131: The texts and buttons of application-requirements.md 11.4 and 11.7; Quarterly (changelist CO)
@@ -269,19 +270,6 @@ private slots:
         QCOMPARE(window.findChild<QLabel*>(QStringLiteral("updateAnswer"))->text(),
                  QStringLiteral("This copy was not installed from a package, so it cannot update itself. It is version %1.")
                      .arg(programVersion()));
-    }
-
-    void help_check_for_updates_checks_by_hand_as_check_for_update_does()
-    {
-        QTemporaryDir folder;
-        QSettings settings(folder.filePath(QStringLiteral("test.conf")), QSettings::IniFormat);
-        AppSettings map;
-        MainWindow window;
-        ViewManager views(&window, map);
-        Updater updater(settings);
-        views.setUpdater(&updater);
-        window.checkForUpdatesAction->trigger();
-        QTRY_COMPARE(updater.state(), Updater::State::NotInstalled);
     }
 };
 

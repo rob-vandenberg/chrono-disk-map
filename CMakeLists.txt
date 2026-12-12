@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.33 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.34 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.33
+# CMakeLists.txt 1.0.34
 
 # --- Version history ----------------------------------------------------
+# v1.0.34: The About window; the program icon and the licence in the UI library
 # v1.0.33: The update check, the restart and the factory reset (Qt Network, release_check, updater)
 # v1.0.32: Settings > General: Language, Theme and UI scaling
 # v1.0.31: The Settings window (Edit > Preferences...) replaces the settings dialog
@@ -146,6 +147,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/window_spacing.h
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h
+    src/ui/about_box.cpp
+    src/ui/about_box.h
     src/ui/fixed_dialog.cpp
     src/ui/fixed_dialog.h
     src/ui/window_place.cpp
@@ -244,7 +247,9 @@ qt_add_executable(chrono-disk-map src/app/main.cpp)
 target_link_libraries(chrono-disk-map PRIVATE chrono_disk_map_app chrono_disk_map_ui Qt6::Widgets)
 target_compile_definitions(chrono-disk-map PRIVATE CHRONO_DISK_MAP_VERSION="${PROJECT_VERSION}")
 # The application icon is taken from art/ only (G-51)
-qt_add_resources(chrono-disk-map "art" PREFIX "/" BASE art FILES art/chrono-disk-map.svg)
+qt_add_resources(chrono_disk_map_ui "art" PREFIX "/" BASE art FILES art/chrono-disk-map.svg)
+# The licence the About window shows: the file the package installs, without hard breaks (application-requirements.md 16)
+qt_add_resources(chrono_disk_map_ui "licence" PREFIX "/" FILES LICENSE)
 
 install(TARGETS chrono-disk-map RUNTIME DESTINATION .)
 
