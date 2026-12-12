@@ -1,12 +1,15 @@
 #include "ui/status_progress.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 
 #include <QPainter>
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// status_progress.cpp 0.1.13
+// status_progress.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v0.1.13: The text's alignment, for the view's status (filtering)
 // v0.0.12: Initial release
 
@@ -33,7 +36,8 @@ void StatusProgress::setAlignment(Qt::Alignment alignment)
 
 QSize StatusProgress::sizeHint() const
 {
-    return QSize(fontMetrics().horizontalAdvance(m_text) + 8, fontMetrics().height() + 2);
+    return QSize(fontMetrics().horizontalAdvance(m_text) + chrono_disk_map::scaledSize(8),
+                 fontMetrics().height() + chrono_disk_map::scaledSize(2));
 }
 
 void StatusProgress::paintEvent(QPaintEvent*)

@@ -1,4 +1,6 @@
 #include "ui/properties_dialog.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 
 #include "core/size_text.h"
 
@@ -13,9 +15,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// properties_dialog.cpp 1.0.29
+// properties_dialog.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(); the number of items with its plural form
 // v0.1.16: Initial release
 
@@ -95,7 +98,7 @@ PropertiesDialog::PropertiesDialog(const FileTree& tree, NodeIndex node, QWidget
     auto* layout = new QVBoxLayout(this);
     layout->addLayout(form);
     layout->addWidget(buttons);
-    setMinimumWidth(420);
+    chrono_disk_map::setScaledMinimumWidth(this, 420);
 }
 
 QString PropertiesDialog::valueOf(const QString& label) const

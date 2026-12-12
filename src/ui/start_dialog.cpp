@@ -1,4 +1,6 @@
 #include "ui/start_dialog.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 
 #include "core/mount_table.h"
 #include "core/snapshot.h"
@@ -25,9 +27,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 1.0.29
+// start_dialog.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), set again on a change of language
 // v1.0.28: The drop area has the theme's base colour (application-requirements.md 9.2)
 // v0.2.19: Opening a snapshot: chosen, typed or dropped; a file that is no snapshot is refused
@@ -89,11 +92,11 @@ StartDialog::StartDialog(const MountTable& mounts, QWidget* parent)
         m_startSnapshot->setText(tr("Start"));
     });
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(4, 4, 4, 0);
+    chrono_disk_map::setScaledMargins(layout, QMargins(4, 4, 4, 0));
     layout->addWidget(m_tabs);
     auto* grip = new QSizeGrip(this);
     layout->addWidget(grip, 0, Qt::AlignRight | Qt::AlignBottom);
-    resize(330, 275);
+    chrono_disk_map::setScaledWindowSize(this, QSize(520, 350));  // the owner, Q55: its size at 100%, kept and scaled
     // Enter in a field starts what that field holds, once: no button reacts to Enter by itself
     for (QPushButton* button : findChildren<QPushButton*>()) {
         button->setAutoDefault(false);
@@ -106,8 +109,10 @@ QWidget* StartDialog::createPlacesTab(const MountTable& mounts)
     auto* page = new QWidget(this);
     m_places = new QListWidget(page);
     m_places->setViewMode(QListView::IconMode);
-    m_places->setIconSize(QSize(32, 32));
-    m_places->setGridSize(QSize(70, 70));  // four in a row in the dialog's 330 pixels (3.1.1)
+    chrono_disk_map::whenScaled(m_places, [this] {
+        m_places->setIconSize(QSize(chrono_disk_map::scaledSize(32), chrono_disk_map::scaledSize(32)));
+        m_places->setGridSize(QSize(chrono_disk_map::scaledSize(70), chrono_disk_map::scaledSize(70)));
+    });
     m_places->setResizeMode(QListView::Adjust);
     m_places->setMovement(QListView::Static);
     m_places->setWordWrap(true);
@@ -144,7 +149,7 @@ QWidget* StartDialog::createPlacesTab(const MountTable& mounts)
     row->addWidget(m_path, 1);
     row->addWidget(start);
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(2, 2, 2, 2);
+    chrono_disk_map::setScaledMargins(layout, QMargins(2, 2, 2, 2));
     layout->addWidget(m_places, 1);
     layout->addLayout(row);
     return page;
@@ -175,7 +180,7 @@ QWidget* StartDialog::createSnapshotsTab()
     row->addWidget(m_snapshotFile, 1);
     row->addWidget(start);
     auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(2, 2, 2, 2);
+    chrono_disk_map::setScaledMargins(layout, QMargins(2, 2, 2, 2));
     layout->addWidget(area, 1);
     layout->addLayout(row);
     return page;

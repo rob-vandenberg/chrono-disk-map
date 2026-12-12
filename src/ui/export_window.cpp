@@ -1,4 +1,6 @@
 #include "ui/export_window.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 #include "ui/settings/appearance.h"
 
 #include "core/export_configurations.h"
@@ -29,9 +31,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 1.0.29
+// export_window.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr() (a modal window: built in the language in use)
 // v1.0.28: Noto Sans Mono for the preview and the template (application-requirements.md 14)
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
@@ -116,7 +119,7 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
 {
     setWindowTitle(tr("Chrono Disk Map - Export current view focus"));
     setSizeGripEnabled(true);
-    resize(760, 560);
+    chrono_disk_map::setScaledWindowSize(this, QSize(760, 560));  // its size at 100%, kept and scaled (10.5 item 8)
 
     auto* bar = new QToolBar(this);
     auto addTool = [bar](const char* icon, const QString& text) {
@@ -181,7 +184,7 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
     m_preview->setFont(chrono_disk_map::monospacedFont());
 
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(4, 0, 4, 4);
+    chrono_disk_map::setScaledMargins(layout, QMargins(4, 0, 4, 4));
     layout->addWidget(bar);
     layout->addLayout(row);
     layout->addWidget(m_tabs, 1);

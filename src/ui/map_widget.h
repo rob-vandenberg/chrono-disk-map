@@ -9,9 +9,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// map_widget.h 0.3.24
+// map_widget.h 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: The bar's width, the element font and the lines in the UI scaling in use
 // v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.20: Changed settings reach an open map
 // v0.2.17: Elements changed on the disk are drawn briefly in the hover colour
@@ -72,7 +73,9 @@ public:
     // Draws these elements briefly in the hover colour: they changed on the disk (SPECIFICATION.md 4.6)
     void flashElements(const QList<NodeIndex>& nodes);
 
-    static constexpr int barWidth = 6;
+    static constexpr int barWidthAtFullSize = 6;
+    // The bar's width in the UI scaling in use (application-requirements.md 10)
+    int barWidth() const;
 
 signals:
     void zoomRequested(NodeIndex folder);
@@ -92,6 +95,13 @@ protected:
     void leaveEvent(QEvent* event) override;
 
 private:
+    // A size at 100% in the UI scaling in use, unrounded, for the map's own drawing
+    static double atScale(double size);
+    // The element font: the "Element font size" setting at 100%, scaled exactly
+    QFont elementFont() const;
+    // The width of the map's lines, and a rectangle's frame drawn inside it with that width
+    static int lineWidth();
+    static QRectF frameOf(const QRectF& rect);
     void checkForChanges();
     void renderMap();
     void drawBlocks(QPainter& painter, const MapLayout& layout) const;

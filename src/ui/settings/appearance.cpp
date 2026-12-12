@@ -1,4 +1,5 @@
 #include "settings/appearance.h"
+#include "settings/program_scale.h"
 #include "settings/scaled_style.h"
 
 #include <QApplication>
@@ -11,9 +12,10 @@
 #include <QStyleHints>
 
 // --- Version ------------------------------------------------------------
-// appearance.cpp 1.0.28
+// appearance.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: The UI scaling: read at the start, shown at once, stored as appearance/scale
 // v1.0.28: Initial release: the theme part of Chrono IP Scanner's Appearance (application-requirements.md 9),
 //          --dark and --light, Noto Sans 10pt and Noto Sans Mono
 
@@ -24,6 +26,8 @@ namespace {
 // The group "appearance", never "general": Qt writes that one as [%General] and reads it back as "General", so the
 // program would never find its own values (application-requirements.md 8.5 item 5).
 const QString themeKey = QStringLiteral("appearance/theme");
+const QString scaleKey = QStringLiteral("appearance/scale");
+constexpr int standardScale = 100;
 constexpr double programPoints = 10.0;
 
 } // namespace
@@ -36,6 +40,10 @@ Appearance::Appearance(QSettings& settings, std::optional<Theme> asked, QObject*
     // Fusion always, never the platform's own style, with the program's style on top (9.3.1)
     if (qobject_cast<ScaledStyle*>(QApplication::style()) == nullptr)
         QApplication::setStyle(new ScaledStyle(QStyleFactory::create(QStringLiteral("Fusion"))));
+    // A stored value that is not a number gives the standard size, never the smallest (10.5 item 10)
+    bool isNumber = false;
+    const int scale = settings.value(scaleKey, standardScale).toInt(&isNumber);
+    setProgramScale(isNumber ? scale : standardScale);
     showTheme();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
         if (m_theme == Theme::System)
@@ -67,9 +75,23 @@ void Appearance::setTheme(Theme theme)
     }
 }
 
+int Appearance::scale() const
+{
+    return programScale();
+}
+
+void Appearance::setScale(int percent)
+{
+    if (validProgramScale(percent) != programScale()) {
+        setProgramScale(percent);
+        emit scaleChanged();
+    }
+}
+
 void Appearance::save()
 {
     m_settings.setValue(themeKey, themeName(m_theme));
+    m_settings.setValue(scaleKey, scale());
 }
 
 std::optional<Theme> themeAsked(const QStringList& arguments)
@@ -104,10 +126,11 @@ void useProgramFont()
 
 QFont monospacedFont()
 {
+    // 10pt at 100%, in the scale in use, exact at every step of 5% (10.5 item 5)
     QFont font(QStringLiteral("Noto Sans Mono"));
     font.setStyleHint(QFont::Monospace);
     font.setPointSizeF(programPoints);
-    return font;
+    return scaledFont(font);
 }
 
 } // namespace chrono_disk_map

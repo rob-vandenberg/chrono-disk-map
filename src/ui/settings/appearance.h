@@ -8,9 +8,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// appearance.h 1.0.28
+// appearance.h 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: The UI scaling, stored as appearance/scale
 // v1.0.28: Initial release: the theme part of Chrono IP Scanner's Appearance (application-requirements.md 9);
 //          the scale and the language follow in roadmap steps 22 and 24
 
@@ -19,7 +20,7 @@ class QSettings;
 
 namespace chrono_disk_map {
 
-// The theme the program is shown in. What is chosen is shown at once, and kept only when it is saved.
+// The theme and the scale the program is shown in. What is chosen is shown at once, and kept only when it is saved.
 class Appearance : public QObject
 {
     Q_OBJECT
@@ -31,11 +32,15 @@ public:
 
     Theme theme() const { return m_theme; }
     void setTheme(Theme theme);
+    // The UI scaling, a whole percentage from 50 to 200 in steps of 5 (application-requirements.md 10)
+    int scale() const;
+    void setScale(int percent);
     void save();
 
 signals:
     // The colours or the theme changed; what keeps colours of its own makes them again.
     void themeChanged();
+    void scaleChanged();
 
 private:
     void showTheme();

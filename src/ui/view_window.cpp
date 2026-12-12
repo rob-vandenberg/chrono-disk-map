@@ -1,4 +1,6 @@
 #include "ui/view_window.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 
 #include "core/desktop_entry.h"
 #include "core/launcher.h"
@@ -36,9 +38,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 1.0.29
+// view_window.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), the filter row and the status set again on a change of language
 // v1.0.28: A filter that cannot be read turns the theme's danger colour
 // v0.3.26: Open containing folder selects the element in the file manager
@@ -68,8 +71,8 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     m_status = new StatusProgress(this);
     m_status->setAlignment(Qt::AlignCenter);
     auto* row = new QHBoxLayout;
-    row->setContentsMargins(2, 1, 2, 1);
-    row->setSpacing(4);
+    chrono_disk_map::setScaledMargins(row, QMargins(2, 1, 2, 1));
+    chrono_disk_map::setScaledSpacing(row, 4);
     row->addWidget(filterLabel);
     row->addWidget(m_filter, 1);
     row->addWidget(m_filterButton);
@@ -129,9 +132,16 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
         filterLabel->setText(tr("Filter"));
         m_filter->setToolTip(tr("Look at \"Help/Filtering help\" to learn how to filter"));
         m_filterButton->setText(tr("Filter"));
-        m_status->setFixedWidth(m_status->fontMetrics().horizontalAdvance(tr("filtering %1%").arg(100)) + 12);
         updateState();
     });
+    // The status is as wide as its longest text in the language and the font in use, after a change of scale too
+    // (10.5 item 6); a change of language measures it again as well
+    const auto measureStatus = [this] {
+        m_status->setFixedWidth(m_status->fontMetrics().horizontalAdvance(tr("filtering %1%").arg(100))
+                                + chrono_disk_map::scaledSize(12));
+    };
+    chrono_disk_map::whenScaled(m_status, measureStatus);
+    chrono_disk_map::showTranslated(m_status, measureStatus);
 }
 
 bool ViewWindow::canGoUp() const

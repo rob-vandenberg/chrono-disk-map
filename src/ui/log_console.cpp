@@ -1,4 +1,6 @@
 #include "ui/log_console.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 #include "ui/language_switch.h"
 
 #include <QAction>
@@ -10,9 +12,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// log_console.cpp 1.0.29
+// log_console.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: The window's words through tr(), set again on a change of language; the lines stay as written
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.23: The console never opens by itself; it tells how many lines it holds
@@ -45,7 +48,7 @@ LogConsole::LogConsole(QWidget* parent)
     layout->setSpacing(0);
     layout->addWidget(bar);
     layout->addWidget(m_text, 1);
-    resize(640, 280);
+    chrono_disk_map::setScaledWindowSize(this, QSize(640, 280));  // its size at 100%, kept and scaled (10.5 item 8)
     connect(trashAction, &QAction::triggered, this, [this] {
         m_text->clear();
         emit lineCountChanged(0);

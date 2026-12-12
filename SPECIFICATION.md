@@ -7,7 +7,8 @@ written on 11 December 2026 from 113 captures of the reference program (version 
 Conventions:
 
 1. "The program" is Chrono Disk Map. Texts in quotes are shown to the user exactly like that.
-2. Sizes in pixels are measured at 100 % scaling on a 1280 x 646 window; they scale with the desktop's scaling.
+2. Sizes in pixels are sizes at 100 % UI scaling; everything, the map included, scales with the UI scaling (the owner,
+   Q54). The start dialog is 520 x 350 at 100 % (the owner, Q55).
 3. Colours are given as `#rrggbb`. A colour marked "about" was measured from a capture and may be tuned by eye.
 4. **[Interpretation]** marks behaviour the captures do not show directly; it is the builder's reading of the
    reference program, taken under the owner's "Proceed", and listed in `HANDOVER.md` for his review.

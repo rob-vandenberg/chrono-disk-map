@@ -268,3 +268,14 @@ forms, built into the core library and installed at start by `installUsEnglish()
 through `tr()` or `QCoreApplication::translate`; counts have plural forms (ages, items, log messages); the main
 window, start dialog, views, log console, map and master status set their texts again on a change of language.
 Tests: `test_language_switch`; `test_age_text` and `test_views` install US English. Two reviewers: nothing real.
+
+## 1.0.30 (12 December 2026)
+
+Step 22, UI scaling. The shared scaling files are put to work: the scale is read at the start from
+`appearance/scale` (100% by default, also for a value that is not a number), kept in `Appearance`, and every fixed
+size in the windows goes through `scaledSize` and `whenScaled`. The start dialog (520 x 350 at 100%, the owner), the
+export window and the log console keep their size at 100% and grow and shrink with the scale; the toolbar icons
+(32 px) and status signs (24 px) are drawn again at every scale. Everything on the map scales: the element font
+(exact at every 5%), headers, padding, minimum element size, the bar, text insets, shadow, tag triangles and lines.
+Qt's message boxes are spaced and scaled (`window_spacing`, copied whole). Test: `test_ui_scaling`, offscreen on a
+1920 x 1080 screen; looked at 50%, 100% and 200% in both themes. Two reviewers: nothing real.

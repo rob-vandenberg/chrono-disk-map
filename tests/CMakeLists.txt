@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.29
+# tests/CMakeLists.txt 1.0.30
 
 # --- Version history ----------------------------------------------------
+# v1.0.30: The test of the UI scaling, on an offscreen screen of 1920 x 1080
 # v1.0.29: The test of the live language switch
 # v1.0.28: The test of the theme and the fonts
 # v0.2.21: The tests of the command line
@@ -62,4 +63,12 @@ add_ui_test(test_export_window)
 add_ui_test(test_settings_dialog)
 add_ui_test(test_appearance)
 add_ui_test(test_language_switch)
+
+# The UI scaling, offscreen on a screen of 1920 x 1080, so 200% is never cut down to the screen
+# (application-requirements.md 10.8 trap 19)
+qt_add_executable(test_ui_scaling test_ui_scaling.cpp)
+target_link_libraries(test_ui_scaling PRIVATE chrono_disk_map_ui Qt6::Test)
+add_test(NAME test_ui_scaling COMMAND test_ui_scaling)
+set_tests_properties(test_ui_scaling PROPERTIES TIMEOUT 60
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/offscreen_1920x1080.json")
 add_ui_test(test_command_runner)

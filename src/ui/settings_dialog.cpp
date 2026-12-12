@@ -1,5 +1,6 @@
 #include "ui/settings_dialog.h"
 #include "ui/settings/theme.h"
+#include "ui/settings/program_scale.h"
 
 #include <QCheckBox>
 #include <QColorDialog>
@@ -21,9 +22,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_dialog.cpp 1.0.29
+// settings_dialog.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr() (a modal window: built in the language in use)
 // v1.0.28: The theme's colours: no fixed colours, no style sheets (application-requirements.md 9.2)
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
@@ -33,11 +35,13 @@
 namespace {
 QIcon colourIcon(const QColor& colour)
 {
-    QPixmap square(14, 14);
+    // 14 px at 100%, in the scale in use (application-requirements.md 10)
+    const int side = chrono_disk_map::scaledSize(14);
+    QPixmap square(side, side);
     square.fill(colour);
     QPainter painter(&square);
     painter.setPen(chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::FieldBorder));
-    painter.drawRect(0, 0, 13, 13);
+    painter.drawRect(0, 0, side - 1, side - 1);
     return QIcon(square);
 }
 

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.29 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.30 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.29
+# CMakeLists.txt 1.0.30
 
 # --- Version history ----------------------------------------------------
+# v1.0.30: UI scaling: every size, window and the map scale with it
 # v1.0.29: Every text translatable: the translations, the update_translations step, the language switch
 # v1.0.28: The program's own theme and fonts: the shared Chrono theme and style files, Noto Sans, the theme icons
 # v1.0.27: Version 1.0 (the owner): the rework into a true Chrono application starts with the documents
@@ -129,6 +130,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/language_switch.cpp
     src/ui/language_switch.h
     src/ui/indented_menu_style.h
+    src/ui/window_spacing.cpp
+    src/ui/window_spacing.h
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h
     src/ui/settings/appearance.cpp

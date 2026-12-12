@@ -1,4 +1,6 @@
 #include "ui/main_window.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 
 #include "core/mount_table.h"
 #include "core/root_mode.h"
@@ -28,9 +30,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.29
+// main_window.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), set again on a change of language; the log count with a plural form
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.24: The detail level of the active view shows in the status bar; its signs are 24 by 24 pixels
@@ -87,7 +90,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_logSign->setAutoRaise(true);
     m_logSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_logSign->setIcon(QIcon(QStringLiteral(":/icon-status-warning.svg")));
-    m_logSign->setIconSize(QSize(statusIconSize, statusIconSize));
+    chrono_disk_map::setScaledIconSize(m_logSign, statusIconSize);
     m_logSign->hide();
     statusBar()->addPermanentWidget(m_logSign);
     // The detail level of the active view, at the very right, where it never moves when the warning sign comes or goes
@@ -97,7 +100,7 @@ MainWindow::MainWindow(QWidget* parent)
     m_detailSign->setFocusPolicy(Qt::NoFocus);
     m_detailSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_detailSign->setIcon(QIcon(QStringLiteral(":/icon-status-detail.svg")));
-    m_detailSign->setIconSize(QSize(statusIconSize, statusIconSize));
+    chrono_disk_map::setScaledIconSize(m_detailSign, statusIconSize);
     m_detailSign->hide();
     statusBar()->addPermanentWidget(m_detailSign);
     connect(m_logSign, &QToolButton::clicked, showLogConsoleAction, &QAction::trigger);
@@ -279,7 +282,7 @@ void MainWindow::createToolBar()
     QToolBar* bar = addToolBar(QString());
     m_toolBar = bar;
     bar->setObjectName(QStringLiteral("toolbar"));
-    bar->setIconSize(QSize(32, 32));
+    chrono_disk_map::setScaledIconSize(bar, 32);  // 32 px at 100% (the owner, Q47), drawn again sharp at every scale
     bar->setMovable(false);
     bar->setFloatable(false);
     bar->setContextMenuPolicy(Qt::PreventContextMenu);

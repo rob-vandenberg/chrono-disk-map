@@ -1,5 +1,8 @@
 #include "ui/map_widget.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/scaled_sizes.h"
 #include "ui/language_switch.h"
+#include "ui/settings/program_scale.h"
 
 #include "core/age_text.h"
 #include "core/filter_run.h"
@@ -20,9 +23,10 @@
 #include <QResizeEvent>
 
 // --- Version ------------------------------------------------------------
-// map_widget.cpp 1.0.29
+// map_widget.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Everything on the map scales with the UI scaling: font, headers, padding, minimum size, bar, lines (the owner, Q54)
 // v1.0.29: Every text through tr(); the number of items with its plural form; redrawn on a change of language
 // v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.20: Changed settings reach an open map; DynaSmooth: fewer frames while the person does nothing
@@ -55,8 +59,11 @@ MapWidget::MapWidget(const AppSettings& settings, QWidget* parent)
 {
     setAttribute(Qt::WA_OpaquePaintEvent);
     // The words drawn on the map ("Free space") are drawn again in the new language
-    chrono_disk_map::showTranslated(this, [this] { update(); });
-    setMinimumSize(40, 40);
+    chrono_disk_map::showTranslated(this, [this] { refresh(); });
+    // Everything on the map scales with the UI scaling: laid out and drawn again at a change of scale (the owner, Q54)
+    chrono_disk_map::whenScaled(this, [this] { refresh(); });
+    chrono_disk_map::setScaledMinimumWidth(this, 40);
+    chrono_disk_map::setScaledMinimumHeight(this, 40);
     setMouseTracking(true);
     m_fileClassesStyle = settings.defaultViewStyle == 1;
     m_showFreeSpace = settings.showFreeSpaceOnNewViews;
@@ -186,15 +193,44 @@ qint64 MapWidget::shownSize(NodeIndex node) const
     return m_scanner->tree()->node(node).diskSize;
 }
 
+int MapWidget::barWidth() const
+{
+    return chrono_disk_map::scaledSize(barWidthAtFullSize);
+}
+
+double MapWidget::atScale(double size)
+{
+    return size * chrono_disk_map::programScale() / 100.0;
+}
+
+QFont MapWidget::elementFont() const
+{
+    QFont font = chrono_disk_map::programFontAtFullSize();
+    font.setPointSizeF(m_settings.fontPointSize());
+    return chrono_disk_map::scaledFont(font);
+}
+
+int MapWidget::lineWidth()
+{
+    return chrono_disk_map::scaledSize(1);
+}
+
+QRectF MapWidget::frameOf(const QRectF& rect)
+{
+    // A line of width w is drawn half on each side of its place: moved in so the whole line stays inside the block
+    const int width = lineWidth();
+    return rect.adjusted(width / 2, width / 2, -(width + 1) / 2, -(width + 1) / 2);
+}
+
 LayoutSettings MapWidget::layoutSettings() const
 {
     LayoutSettings settings;
     settings.detailLevel = m_detailLevel;
-    settings.minimumSize = m_settings.minimumPixels();
+    settings.minimumSize = atScale(m_settings.minimumPixels());
     settings.proportion = m_settings.proportion();
     settings.sortItems = m_settings.sortItems;
     settings.headerHeight = QFontMetricsF(font()).height() + 1;
-    settings.padding = 2;
+    settings.padding = atScale(2);
     if (m_filterRun)
         settings.shownSizes = m_filterRun->shownSizes();
     return settings;
@@ -222,7 +258,7 @@ const MapLayout& MapWidget::layout()
 {
     if (!m_layoutValid) {
         const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
-        const QRectF area(barWidth, 0, width() - barWidth, height());
+        const QRectF area(barWidth(), 0, width() - barWidth(), height());
         m_layout = tree ? layoutMap(*tree, m_focus, area, layoutSettingsWithSpace()) : MapLayout{};
         m_drawnRevision = tree ? tree->revision() : 0;
         m_drawnFilterRevision = m_filterRun ? m_filterRun->revision() : 0;
@@ -297,17 +333,16 @@ void MapWidget::renderMap()
     m_picture.setDevicePixelRatio(ratio);
     m_picture.fill(palette().window().color());
     QPainter painter(&m_picture);
-    QFont small = font();
-    small.setPointSizeF(m_settings.fontPointSize());
+    QFont small = elementFont();
     painter.setFont(small);
 
     // The bar at the left: how much of the whole scan the focus holds (5.1.2)
-    painter.fillRect(QRect(0, 0, barWidth, height()), barBackground);
+    painter.fillRect(QRect(0, 0, barWidth(), height()), barBackground);
     const FileTree* tree = m_scanner ? m_scanner->tree() : nullptr;
     if (tree && m_focus != noNode && shownSize(tree->root()) > 0) {
         const double share = static_cast<double>(shownSize(m_focus)) / static_cast<double>(shownSize(tree->root()));
         const int filled = static_cast<int>(height() * std::clamp(share, 0.0, 1.0) + 0.5);
-        painter.fillRect(QRect(0, height() - filled, barWidth, filled), barColour);
+        painter.fillRect(QRect(0, height() - filled, barWidth(), filled), barColour);
     }
     if (!tree)
         return;
@@ -345,8 +380,8 @@ void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double light
         const BlockColours colours = fileColours(free ? m_settings.freeSpaceColour : m_settings.unknownSpaceColour,
                                                  block.level, m_settings.levelContrast, m_settings.borderContrast);
         painter.fillRect(rect, colours.fill);
-        painter.setPen(colours.border);
-        painter.drawRect(rect.adjusted(0, 0, -1, -1));
+        painter.setPen(QPen(colours.border, lineWidth()));
+        painter.drawRect(frameOf(rect));
         painter.setPen(free ? Qt::white : Qt::black);
         drawCentredLines(painter, rect, free ? tr("Free space") : tr("Unknown space"),
                          sizeText(block.size));
@@ -373,17 +408,17 @@ void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double light
                                  colours.fill);
                 painter.fillRect(QRectF(rect.left(), inside.bottom(), rect.width(), rect.bottom() - inside.bottom()),
                                  colours.fill);
-                painter.setPen(colours.border);
-                painter.drawRect(inside.adjusted(-1, -1, 0, 0));
+                painter.setPen(QPen(colours.border, lineWidth()));
+                painter.drawRect(inside.adjusted(-1, -1, lineWidth() / 2, lineWidth() / 2));
             }
         }
         painter.fillRect(header, colours.fill);
         if (block.level > 0) {
-            painter.setPen(colours.border);
-            painter.drawRect(rect.adjusted(0, 0, -1, -1));
+            painter.setPen(QPen(colours.border, lineWidth()));
+            painter.drawRect(frameOf(rect));
         }
         painter.setPen(Qt::black);
-        const QRectF textRect = header.adjusted(3, 0, -3, 0);
+        const QRectF textRect = header.adjusted(atScale(3), 0, -atScale(3), 0);
         // A folder that meets a folder condition of the filter has a bold header (8.6.7)
         const bool bold = m_filterRun && m_filterRun->isActive() && m_filterRun->isMatchingFolder(block.node);
         painter.save();
@@ -399,8 +434,8 @@ void MapWidget::drawBlock(QPainter& painter, const MapBlock& block, double light
         painter.restore();
     } else {
         painter.fillRect(rect, colours.fill);
-        painter.setPen(colours.border);
-        painter.drawRect(rect.adjusted(0, 0, -1, -1));
+        painter.setPen(QPen(colours.border, lineWidth()));
+        painter.drawRect(frameOf(rect));
         painter.setPen(Qt::black);
         drawCentredText(painter, rect, block.node);
     }
@@ -434,7 +469,7 @@ void MapWidget::flashElements(const QList<NodeIndex>& nodes)
 
 QRectF MapWidget::mapArea() const
 {
-    return QRectF(barWidth, 0, width() - barWidth, height());
+    return QRectF(barWidth(), 0, width() - barWidth(), height());
 }
 
 int MapWidget::blockIndexOf(NodeIndex node)
@@ -459,8 +494,7 @@ void MapWidget::drawHoverAndSelection(QPainter& painter)
 {
     if (!m_scanner || !m_scanner->tree())
         return;
-    QFont small = font();
-    small.setPointSizeF(m_settings.fontPointSize());
+    QFont small = elementFont();
     painter.setFont(small);
     const MapLayout& current = layout();
     // Elements just changed on the disk: in the hover colour for a moment (4.6)
@@ -489,17 +523,17 @@ void MapWidget::drawHoverAndSelection(QPainter& painter)
         QRectF rect = block.rect;
         if (block.kind == MapBlock::Kind::openFolder) {
             rect.setHeight(layoutSettings().headerHeight);  // a folder: a white header and frame, its content unchanged
-            painter.setPen(selectionFrame);
-            painter.drawRect(block.rect.adjusted(0, 0, -1, -1));
+            painter.setPen(QPen(selectionFrame, lineWidth()));
+            painter.drawRect(frameOf(block.rect));
         } else if (m_settings.dropShadow) {
-            painter.fillRect(rect.translated(3, 3), QColor(0, 0, 0, 80));
+            painter.fillRect(rect.translated(atScale(3), atScale(3)), QColor(0, 0, 0, 80));
         }
         painter.fillRect(rect, Qt::white);
-        painter.setPen(selectionFrame);
-        painter.drawRect(rect.adjusted(0, 0, -1, -1));
+        painter.setPen(QPen(selectionFrame, lineWidth()));
+        painter.drawRect(frameOf(rect));
         painter.setPen(Qt::black);
         if (block.kind == MapBlock::Kind::openFolder) {
-            const QRectF textRect = rect.adjusted(3, 0, -3, 0);
+            const QRectF textRect = rect.adjusted(atScale(3), 0, -atScale(3), 0);
             painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
                              QFontMetricsF(small).elidedText(headerText(block.node, false), Qt::ElideRight,
                                                              textRect.width()));
@@ -550,8 +584,7 @@ void MapWidget::drawZoom(QPainter& painter)
     painter.drawPixmap(0, 0, m_zoomFrom);
     if (m_settings.dynaZoom && m_scanner && m_scanner->tree()) {
         // DynaZoom: the blocks are laid out again in the growing rectangle, so they re-arrange as it grows
-        QFont small = font();
-        small.setPointSizeF(m_settings.fontPointSize());
+        QFont small = elementFont();
         painter.setFont(small);
         painter.setClipRect(now);
         drawBlocks(painter, layoutMap(*m_scanner->tree(), m_focus, now, m_zoomSettings));
@@ -690,7 +723,7 @@ void MapWidget::drawTag(QPainter& painter, const QRectF& rect, int tag) const
     // A small triangle in the top-left corner, in the tag's colour fading towards the block's middle (9.3)
     static const QColor colours[] = {QColor(230, 30, 30), QColor(245, 215, 0), QColor(30, 180, 40),
                                      QColor(30, 90, 230)};
-    const double side = std::min({14.0, rect.width(), rect.height()});
+    const double side = std::min({atScale(14), rect.width(), rect.height()});
     if (tag < 1 || tag > 4 || side < 3)
         return;
     const QColor colour = colours[tag - 1];

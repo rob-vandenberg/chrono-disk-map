@@ -6,6 +6,7 @@
 #include "ui/main_window.h"
 #include "ui/view_manager.h"
 #include "ui/settings/appearance.h"
+#include "ui/window_spacing.h"
 
 #include <QApplication>
 #include <QIcon>
@@ -14,9 +15,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 1.0.29
+// main.cpp 1.0.30
 
 // --- Version history ----------------------------------------------------
+// v1.0.30: Qt's message boxes spaced and scaled
 // v1.0.29: The US English translator with the plural forms, before the first window
 // v1.0.28: Noto Sans 10pt and the program's own theme before the first window; --dark and --light
 // v0.2.21: The command line: scan, load, filter, export, autoclose
@@ -38,6 +40,8 @@ int main(int argc, char* argv[])
 
     QApplication::setOrganizationName(QStringLiteral("chrono-disk-map"));  // settings in ~/.config/chrono-disk-map/
     chrono_disk_map::useProgramFont();
+    // Qt's message boxes keep the spacing standard and scale with the program
+    chrono_disk_map::spaceMessageBoxes();
     installUsEnglish();
 
     // The program's own commands come from its original arguments, never from what Qt was given (L-9)
