@@ -18,9 +18,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// command_runner.cpp 0.2.22
+// command_runner.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: The log never opens by itself
 // v0.2.22: Autoclose waits until every scan and filter of the command line has finished
 // v0.2.21: Initial release
 
@@ -121,7 +122,7 @@ void CommandRunner::cancel()
         if (pending->output)
             pending->output->cancelWriting();
     if (!m_exports.empty())
-        m_window->logConsole()->addLine(QStringLiteral("The automatic export was cancelled."), false);
+        m_window->logConsole()->addLine(QStringLiteral("The automatic export was cancelled."));
     m_exports.clear();
     m_autoclose = false;
     m_timer.stop();
@@ -132,7 +133,7 @@ void CommandRunner::fail(const QString& text)
 {
     ++m_failures;
     std::fprintf(stderr, "%s\n", text.toLocal8Bit().constData());
-    m_window->logConsole()->addLine(text, true);
+    m_window->logConsole()->addLine(text);
 }
 
 void CommandRunner::check()
@@ -182,7 +183,7 @@ bool CommandRunner::exportSome(PendingExport& pending)
             if (!writeSnapshot(pending.file, tree, view->map()->focus(), &error))
                 fail(QStringLiteral("\"%1\" could not be written: %2").arg(pending.file, error));
             else
-                m_window->logConsole()->addLine(QStringLiteral("Exported to \"%1\".").arg(pending.file), false);
+                m_window->logConsole()->addLine(QStringLiteral("Exported to \"%1\".").arg(pending.file));
             return true;
         }
         pending.output = std::make_unique<QSaveFile>(pending.file);
@@ -202,6 +203,6 @@ bool CommandRunner::exportSome(PendingExport& pending)
         return true;
     }
     if (done)
-        m_window->logConsole()->addLine(QStringLiteral("Exported to \"%1\".").arg(pending.file), false);
+        m_window->logConsole()->addLine(QStringLiteral("Exported to \"%1\".").arg(pending.file));
     return done;
 }

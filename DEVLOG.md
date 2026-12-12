@@ -189,3 +189,13 @@ the log console and the terminal. The Help menu items stay as they are. A test p
 
 Autoclose waits until every scan and filter the command line started has finished, also without an export (the
 owner). Test: `autoclose_without_an_export_waits_for_the_scan` in `test_command_runner`.
+
+## 0.3.23 (12 December 2026)
+
+The log: refusals that are normal on Linux (folders of root or another user, mounts only their owner may open) are no
+longer logged; an entry that cannot be looked at is named itself, and its folder counts as read. The log console never
+opens by itself: a warning sign with the number of lines in the status bar opens it; "Popup log console on event" is
+gone. A second menu entry "Chrono Disk Map (root)" starts the program as root through pkexec; as root the title says
+so and Rename and Move to Trash are off. The start dialog missed once under root: the code has a gap if the window is
+on screen before the program waits for it, but that could not be confirmed, so nothing was changed. Tests in
+`test_scanner`, `test_views` and `test_settings_dialog`.

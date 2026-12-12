@@ -2,6 +2,7 @@
 
 #include "core/desktop_entry.h"
 #include "core/launcher.h"
+#include "core/root_mode.h"
 #include "core/scanner.h"
 #include "core/service_menus.h"
 #include "core/size_text.h"
@@ -32,9 +33,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.2.21
+// view_window.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: As root, Rename and Move to Trash are off
 // v0.2.21: A filter from the command line
 // v0.2.20: Changed settings reach an open view: the map, and a filter that names a file class
 // v0.2.19: A snapshot's title and status say "Snapshot"; it offers no Rename or Move to Trash
@@ -437,7 +439,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     QAction* rename = menu.addAction(QIcon::fromTheme(QStringLiteral("edit-rename")), QStringLiteral("Rename..."),
                                      this, [this, node] { renameElement(node); });
     // The place of the scan itself keeps its name; a snapshot is a picture of the past and never changes today's files
-    rename->setEnabled(node != tree.root() && !m_scanner->isSnapshot());
+    rename->setEnabled(node != tree.root() && !m_scanner->isSnapshot() && !runsAsRoot());
     if (folder) {
         menu.addSeparator();
         QAction* zoom = menu.addAction(QStringLiteral("Zoom in"), this, [this, node] { zoomInto(node); });
@@ -446,7 +448,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     menu.addSeparator();
     QAction* trash = menu.addAction(QIcon::fromTheme(QStringLiteral("user-trash")), QStringLiteral("Move to Trash"),
                                     this, [this, node] { moveToTrash(node); });
-    trash->setEnabled(node != tree.root() && !m_scanner->isSnapshot());  // the place of the scan itself stays
+    trash->setEnabled(node != tree.root() && !m_scanner->isSnapshot() && !runsAsRoot());  // the place of the scan itself stays
     menu.addSeparator();
     const char* colours[] = {"Red", "Yellow", "Green", "Blue"};
     const int current = tree.node(node).tag();
@@ -468,6 +470,8 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
 
 void ViewWindow::renameElement(NodeIndex node)
 {
+    if (runsAsRoot())  // as root nothing on the disk is changed
+        return;
     const FileTree& tree = *m_scanner->tree();
     if (node == tree.root() || tree.node(node).flags & NodeFlag::removed)
         return;
@@ -485,6 +489,8 @@ void ViewWindow::renameElement(NodeIndex node)
 
 void ViewWindow::moveToTrash(NodeIndex node)
 {
+    if (runsAsRoot())  // as root nothing on the disk is changed
+        return;
     const FileTree& tree = *m_scanner->tree();
     if (node == tree.root() || tree.node(node).flags & NodeFlag::removed)
         return;

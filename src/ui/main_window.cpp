@@ -1,6 +1,7 @@
 #include "ui/main_window.h"
 
 #include "core/mount_table.h"
+#include "core/root_mode.h"
 #include "core/snapshot.h"
 #include "ui/log_console.h"
 #include "ui/start_dialog.h"
@@ -21,13 +22,15 @@
 #include <QSettings>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QToolButton>
 #include <QUrl>
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 0.2.19
+// main_window.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
 // v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
 // v0.2.17: The log console; asking for attention after a hidden scan
 // v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
@@ -71,6 +74,21 @@ MainWindow::MainWindow(QWidget* parent)
     connect(showLogConsoleAction, &QAction::triggered, m_logConsole, [this] {
         m_logConsole->show();
         m_logConsole->raise();
+    });
+    // The log never jumps up by itself: a sign at the right end of the status bar says it holds lines (15.1)
+    m_logSign = new QToolButton(this);
+    m_logSign->setObjectName(QStringLiteral("logSign"));
+    m_logSign->setAutoRaise(true);
+    m_logSign->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_logSign->setIcon(QIcon::fromTheme(QStringLiteral("dialog-warning")));
+    m_logSign->hide();
+    statusBar()->addPermanentWidget(m_logSign);
+    connect(m_logSign, &QToolButton::clicked, showLogConsoleAction, &QAction::trigger);
+    connect(m_logConsole, &LogConsole::lineCountChanged, this, [this](int count) {
+        m_logSign->setVisible(count > 0);
+        m_logSign->setText(QString::number(count));
+        m_logSign->setToolTip(count == 1 ? QStringLiteral("1 message in the log console. Click to open.")
+                                         : QStringLiteral("%1 messages in the log console. Click to open.").arg(count));
     });
     connect(m_viewArea, &QMdiArea::subWindowActivated, this, &MainWindow::updateTitle);
     updateTitle();
@@ -284,7 +302,9 @@ double MainWindow::masterStatusProgress() const
 
 void MainWindow::updateTitle()
 {
-    QString title = QStringLiteral("Chrono Disk Map ") + QApplication::applicationVersion();
+    // As root, the title says so at once, so the person always knows which of the two is open
+    QString title = (runsAsRoot() ? QStringLiteral("Chrono Disk Map (root) ") : QStringLiteral("Chrono Disk Map "))
+                    + QApplication::applicationVersion();
     QMdiSubWindow* view = m_viewArea->activeSubWindow();
     if (view && view->isMaximized())
         title += QStringLiteral(" - [") + view->windowTitle() + QStringLiteral("]");

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.2.22 LANGUAGES CXX)
+project(chrono-disk-map VERSION 0.3.23 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.2.22
+# CMakeLists.txt 0.3.23
 
 # --- Version history ----------------------------------------------------
+# v0.3.23: Quieter log with a status bar sign; running as root
 # v0.2.22: Autoclose waits for the scan
 # v0.2.21: The command line
 # v0.2.20: Edit > Configure
@@ -50,6 +51,7 @@ add_library(chrono_disk_map_core STATIC
     src/core/change_watcher.h
     src/core/command_line.cpp
     src/core/command_line.h
+    src/core/root_mode.h
     src/core/export_configurations.cpp
     src/core/export_configurations.h
     src/core/export_template.cpp

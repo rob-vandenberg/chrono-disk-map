@@ -3,9 +3,10 @@
 #include <QMainWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.h 0.2.19
+// main_window.h 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: A sign in the status bar tells the log holds lines; the title says when it runs as root
 // v0.2.19: A snapshot dropped on the window, or started in the start dialog, opens
 // v0.2.17: The log console; asking for attention after a hidden scan
 // v0.1.15: Tile Horizontally and Tile Vertically; the Windows menu for the list of views
@@ -17,6 +18,7 @@
 class QAction;
 class QLabel;
 class LogConsole;
+class QToolButton;
 class StatusProgress;
 class QMdiArea;
 class QMenu;
@@ -101,6 +103,7 @@ private:
     QMdiArea* m_viewArea = nullptr;
     StatusProgress* m_status = nullptr;
     LogConsole* m_logConsole = nullptr;
+    QToolButton* m_logSign = nullptr;  // the warning sign with the number of log lines (15.1)
     QMenu* m_windowsMenu = nullptr;
     StartDialog* m_startDialog = nullptr;
     bool m_startDialogPending = false;

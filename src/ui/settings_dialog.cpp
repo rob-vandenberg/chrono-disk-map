@@ -20,9 +20,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_dialog.cpp 0.2.20
+// settings_dialog.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: "Popup log console on event" is gone: the log never opens by itself
 // v0.2.20: Initial release
 
 namespace {
@@ -182,8 +183,7 @@ QWidget* SettingsDialog::createBehaviorTab()
            makeCheck(QStringLiteral("Show file date and time"), "tooltipDateAndTime", m_settings.tooltipDateAndTime),
            makeCheck(QStringLiteral("Show file age"), "tooltipAge", m_settings.tooltipAge)});
     group(QStringLiteral("Log"),
-          {makeCheck(QStringLiteral("Popup log console on event"), "popupLogConsole", m_settings.popupLogConsole),
-           makeCheck(QStringLiteral("Log scan warnings"), "logScanWarnings", m_settings.logScanWarnings)});
+          {makeCheck(QStringLiteral("Log scan warnings"), "logScanWarnings", m_settings.logScanWarnings)});
     layout->addStretch(1);
     return page;
 }
@@ -363,7 +363,6 @@ AppSettings SettingsDialog::settings() const
     result.tooltipKeepOpen = check("tooltipKeepOpen");
     result.tooltipDateAndTime = check("tooltipDateAndTime");
     result.tooltipAge = check("tooltipAge");
-    result.popupLogConsole = check("popupLogConsole");
     result.logScanWarnings = check("logScanWarnings");
     result.levelContrast = slider("levelContrast");
     result.borderContrast = slider("borderContrast");

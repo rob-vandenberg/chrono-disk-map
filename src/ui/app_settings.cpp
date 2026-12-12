@@ -4,9 +4,10 @@
 #include <cmath>
 
 // --- Version ------------------------------------------------------------
-// app_settings.cpp 0.0.6
+// app_settings.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: "Popup log console on event" is gone: the log never opens by itself
 // v0.0.6: Initial release
 
 QList<FileClass> AppSettings::defaultFileClasses()
@@ -56,7 +57,6 @@ AppSettings AppSettings::load()
     settings.tooltipKeepOpen = store.value(QStringLiteral("tooltipKeepOpen"), true).toBool();
     settings.tooltipDateAndTime = store.value(QStringLiteral("tooltipDateAndTime"), false).toBool();
     settings.tooltipAge = store.value(QStringLiteral("tooltipAge"), true).toBool();
-    settings.popupLogConsole = store.value(QStringLiteral("popupLogConsole"), true).toBool();
     settings.logScanWarnings = store.value(QStringLiteral("logScanWarnings"), true).toBool();
     store.endGroup();
     store.beginGroup(QStringLiteral("Look"));
@@ -118,7 +118,7 @@ void AppSettings::save() const
     store.setValue(QStringLiteral("tooltipKeepOpen"), tooltipKeepOpen);
     store.setValue(QStringLiteral("tooltipDateAndTime"), tooltipDateAndTime);
     store.setValue(QStringLiteral("tooltipAge"), tooltipAge);
-    store.setValue(QStringLiteral("popupLogConsole"), popupLogConsole);
+    store.remove(QStringLiteral("popupLogConsole"));  // a setting of earlier versions
     store.setValue(QStringLiteral("logScanWarnings"), logScanWarnings);
     store.endGroup();
     store.beginGroup(QStringLiteral("Look"));

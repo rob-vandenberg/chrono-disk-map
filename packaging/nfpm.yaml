@@ -4,9 +4,10 @@
 # Copyright (C) 2026 Rob Vandenberg
 #
 # --- Version ------------------------------------------------------------
-# nfpm.yaml 0.0.10
+# nfpm.yaml 0.3.23
 #
 # --- Version history ----------------------------------------------------
+# v0.3.23: The root menu entry and its starter; pkexec recommended for it
 # v0.0.10: Initial release
 #
 # The .deb and the .rpm of Chrono Disk Map, made by build.sh from the program folder the builder image made. Paths are
@@ -34,6 +35,12 @@ contents:
     type: symlink
   - src: packaging/chrono-disk-map.desktop
     dst: /usr/share/applications/chrono-disk-map.desktop
+  - src: packaging/chrono-disk-map-root.desktop
+    dst: /usr/share/applications/chrono-disk-map-root.desktop
+  - src: packaging/chrono-disk-map-root
+    dst: /usr/bin/chrono-disk-map-root
+    file_info:
+      mode: 0755
   - src: art/chrono-disk-map.svg
     dst: /usr/share/icons/hicolor/scalable/apps/chrono-disk-map.svg
   - src: LICENSE
@@ -75,6 +82,8 @@ overrides:
       - libssl3 | libssl1.1
       - libexpat1
       - zlib1g
+    recommends:
+      - pkexec | policykit-1
   rpm:
     depends:
       - libgssapi_krb5.so.2()(64bit)
@@ -111,3 +120,5 @@ overrides:
       - libssl.so.3()(64bit)
       - libexpat.so.1()(64bit)
       - libz.so.1()(64bit)
+    recommends:
+      - polkit

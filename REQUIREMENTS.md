@@ -70,7 +70,8 @@ R-16. **Settings.** Edit > Configure offers the five pages Geometry, Animation, 
       setting of chapter 14; the settings are kept between runs.
 
 R-17. **Log console.** Scan warnings (a folder that cannot be read, a changed file that disappeared) are written to a
-      log console window, which can pop up by itself (chapter 15).
+      log console window; refusals that are normal on Linux are not. The console never opens by itself: a sign in the
+      status bar shows that it holds lines, and opens it on a click (chapter 15).
 
 R-18. **Help.** The Help menu holds only "Support website", "Check for updates" and "About", which do nothing for
       now; their function is given later. There are no help windows and no Donate button (the owner, 11 December
@@ -92,3 +93,7 @@ R-23. **What must be identical, and what may differ** (the owner, 11 December 20
       in look and behaviour. Dialogs that pop up must offer the same functions, but need not look 100 % identical.
       The settings window will be completely reworked after the initial version; until then its look does not
       matter, only that every setting works.
+
+R-24. **Running as root** (the owner, 12 December 2026). A second menu entry, "Chrono Disk Map (root)", starts the
+      program as root through the desktop's password window, so the folders only root may read are measured too. As
+      root it shows "(root)" in its title and never renames or trashes anything (chapter 15.5).

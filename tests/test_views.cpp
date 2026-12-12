@@ -1,4 +1,5 @@
 #include "core/launcher.h"
+#include "core/root_mode.h"
 #include "core/scanner.h"
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
@@ -29,11 +30,13 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.2.21
+// test_views.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: The log's sign in the status bar; the console never opens by itself
 // v0.2.21: Every key of chapter 17
 // v0.2.19: A snapshot opens as a view
 // v0.2.17: The log console, changes on the disk in a view
@@ -69,7 +72,8 @@ private slots:
     void rename_changes_the_name_on_the_disk_and_in_the_map_or_refuses();
     void copy_and_cut_put_the_element_on_the_clipboard_for_file_managers();
     void properties_show_the_element();
-    void the_log_console_keeps_lines_and_opens_on_an_event();
+    void the_log_console_never_opens_by_itself_and_the_sign_counts_its_lines();
+    void as_root_nothing_on_the_disk_is_changed();
     void a_change_on_the_disk_shows_in_the_view_and_the_log();
     void a_filter_follows_changes_without_starting_over();
     void a_snapshot_opens_as_a_view_of_its_own();
@@ -695,21 +699,29 @@ void TestViews::properties_show_the_element()
     QCOMPARE(properties.valueOf(QStringLiteral("Permissions:")).size(), 9);
 }
 
-void TestViews::the_log_console_keeps_lines_and_opens_on_an_event()
+void TestViews::the_log_console_never_opens_by_itself_and_the_sign_counts_its_lines()
 {
     MainWindow window;
     window.show();
     LogConsole* console = window.logConsole();
     QVERIFY(!console->isVisible());
     QCOMPARE(console->windowTitle(), QStringLiteral("Chrono Disk Map Log Console"));
-    console->addLine(QStringLiteral("quiet"), false);
-    QVERIFY(!console->isVisible());
-    console->addLine(QStringLiteral("loud"), true);
-    QVERIFY(console->isVisible());
+    auto* sign = window.findChild<QToolButton*>(QStringLiteral("logSign"));
+    QVERIFY(sign);
+    QVERIFY(!sign->isVisible());
+    console->addLine(QStringLiteral("first"));
+    console->addLine(QStringLiteral("second"));
+    QVERIFY(!console->isVisible());  // never in the person's face (15.1)
     QCOMPARE(console->lines().size(), 2);
-    QVERIFY(console->lines().last().endsWith(QStringLiteral("  loud")));  // newest last, after its time
+    QVERIFY(console->lines().last().endsWith(QStringLiteral("  second")));  // newest last, after its time
+    QVERIFY(sign->isVisible());
+    QCOMPARE(sign->text(), QStringLiteral("2"));
+    QVERIFY(sign->toolTip().startsWith(QStringLiteral("2 messages")));
+    sign->click();
+    QVERIFY(console->isVisible());
     console->trashAction->trigger();
     QVERIFY(console->lines().isEmpty());
+    QVERIFY(!sign->isVisible());
     console->dismissAction->trigger();
     QVERIFY(!console->isVisible());
     window.showLogConsoleAction->trigger();
@@ -730,8 +742,9 @@ void TestViews::a_change_on_the_disk_shows_in_the_view_and_the_log()
     const FileTree& tree = *scanner->tree();
     QVERIFY(QFile::remove(place.filePath(QStringLiteral("notes.txt"))));
     QTRY_COMPARE_WITH_TIMEOUT(nodeNamed(tree, QStringLiteral("notes.txt")), noNode, 5000);
-    // The vanished file is logged, and the console opens by itself; the view stays "Ready"
-    QTRY_VERIFY_WITH_TIMEOUT(window.logConsole()->isVisible(), 5000);
+    // The vanished file is logged, the console stays closed and the sign shows; the view stays "Ready"
+    QTRY_VERIFY_WITH_TIMEOUT(window.logConsole()->lineCount() > 0, 5000);
+    QVERIFY(!window.logConsole()->isVisible());
     QVERIFY(window.logConsole()->lines().last().contains(QStringLiteral("notes.txt")));
     QCOMPARE(view->statusText(), QStringLiteral("Ready"));
 }
@@ -935,6 +948,37 @@ void TestViews::every_key_of_chapter_17_does_its_work()
     // Ctrl+N: the start dialog
     press(Qt::Key_N, Qt::ControlModifier);
     QTRY_VERIFY_WITH_TIMEOUT(window.findChild<StartDialog*>() && window.findChild<StartDialog*>()->isVisible(), 2000);
+}
+
+void TestViews::as_root_nothing_on_the_disk_is_changed()
+{
+    QTemporaryDir place;
+    makePlace(place);
+    AppSettings settings;
+    MainWindow window;
+    ViewManager views(&window, settings);
+    window.show();
+    ViewWindow* view = views.openView(place.path());
+    waitUntilReady(view);
+    const FileTree& tree = *view->scanner()->tree();
+    const NodeIndex notes = nodeNamed(tree, QStringLiteral("notes.txt"));
+    rootModeForTests() = true;
+    window.updateTitle();
+    QVERIFY(window.windowTitle().startsWith(QStringLiteral("Chrono Disk Map (root) ")));
+    QMenu menu;
+    view->fillMenu(menu, notes);
+    int switchedOff = 0;
+    for (QAction* action : menu.actions())
+        if (action->text() == QStringLiteral("Rename...") || action->text() == QStringLiteral("Move to Trash")) {
+            QVERIFY(!action->isEnabled());
+            ++switchedOff;
+        }
+    QCOMPARE(switchedOff, 2);
+    view->moveToTrash(notes);  // even when asked directly, the file stays
+    QVERIFY(QFile::exists(place.filePath(QStringLiteral("notes.txt"))));
+    rootModeForTests() = false;
+    window.updateTitle();
+    QVERIFY(!window.windowTitle().contains(QStringLiteral("(root)")));
 }
 
 QTEST_MAIN(TestViews)

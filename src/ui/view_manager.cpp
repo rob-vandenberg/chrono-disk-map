@@ -21,9 +21,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 0.2.21
+// view_manager.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: The log never opens by itself
 // v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
 // v0.2.20: Edit > Configure: the settings change, are stored and reach every view
 // v0.2.19: Opening a snapshot; the scan actions are off on a snapshot
@@ -144,10 +145,10 @@ ViewWindow* ViewManager::openView(const QString& path)
         });
         connect(scanner, &Scanner::warning, this, [this](const QString& text) {
             if (m_settings.logScanWarnings)
-                m_window->logConsole()->addLine(text, m_settings.popupLogConsole);
+                m_window->logConsole()->addLine(text);
         });
         connect(scanner, &Scanner::notice, this, [this](const QString& text) {
-            m_window->logConsole()->addLine(text, m_settings.popupLogConsole);
+            m_window->logConsole()->addLine(text);
         });
         m_scans.push_back({std::move(created), 1});
     }
@@ -173,7 +174,7 @@ void ViewManager::warn(const QString& text)
         return;
     }
     std::fprintf(stderr, "%s\n", text.toLocal8Bit().constData());
-    m_window->logConsole()->addLine(QString(text).replace(QLatin1Char('\n'), QLatin1Char(' ')), true);
+    m_window->logConsole()->addLine(QString(text).replace(QLatin1Char('\n'), QLatin1Char(' ')));
 }
 
 ViewWindow* ViewManager::openSnapshot(const QString& file)

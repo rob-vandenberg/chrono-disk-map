@@ -7,9 +7,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// folder_reader.h 0.2.17
+// folder_reader.h 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: An entry that cannot be looked at is named itself; a refusal that is expected on Linux is marked
 // v0.2.17: A listing read again because the folder changed on the disk
 // v0.0.4: Initial release
 
@@ -24,6 +25,16 @@ struct FolderListing
     bool refresh = false;                // read again because the folder changed on the disk
     bool unreadable = false;
     QString error;                       // why the folder could not be read
+    bool refusalExpected = false;        // refused because it belongs to root or another user: normal on Linux
+    // An entry the folder lists but that cannot be looked at (a mount only its owner may open); the folder itself
+    // was read
+    struct EntryProblem
+    {
+        QByteArray name;
+        QString error;
+        bool expected = false;           // a mount, or an entry of root or another user, that refuses us
+    };
+    std::vector<EntryProblem> entryProblems;
     std::vector<EntryData> entries;
     std::vector<quint64> devices;        // per entry: the device it lies on (for a folder: the one it opens)
     std::vector<quint64> hardLinkKeys;   // per entry: the inode of a file with several links, else 0

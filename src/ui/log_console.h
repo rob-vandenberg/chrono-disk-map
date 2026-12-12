@@ -3,9 +3,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// log_console.h 0.2.17
+// log_console.h 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: The console never opens by itself; it tells how many lines it holds
 // v0.2.17: Initial release
 
 class QAction;
@@ -20,9 +21,15 @@ class LogConsole : public QWidget
 public:
     explicit LogConsole(QWidget* parent = nullptr);
 
-    // Adds a line; with popUp, a hidden console opens ("Popup log console on event", 14.3)
-    void addLine(const QString& text, bool popUp);
+    // Adds a line; the console never opens by itself: the sign in the status bar tells there is something to read
+    void addLine(const QString& text);
     QStringList lines() const;
+    int lineCount() const;
+
+signals:
+    void lineCountChanged(int count);
+
+public:
     QAction* trashAction = nullptr;
     QAction* dismissAction = nullptr;
 

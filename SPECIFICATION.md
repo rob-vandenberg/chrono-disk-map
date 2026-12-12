@@ -129,7 +129,10 @@ folder or a folder above it), the view uses it and shows at once; otherwise a ne
    is briefly drawn in the hover colour. If the system's limit on watches is reached, a warning goes to the log
    console and the rest of the tree is not watched. The status bar may show "Scanning..." while it processes changes.
 7. A folder that cannot be read is counted as unaccessible space (chapter 11) and logged when "Log scan warnings" is
-   on.
+   on. A refusal that is normal on Linux is not logged: a folder of root or another user, or a mount only its owner
+   may open (such as a cloud drive). A refusal of the person's own folder is logged, and so is every other error. When
+   one entry of a folder cannot be looked at but the folder itself was read, the log names that entry, and the folder
+   counts as read.
 8. When a scan ends while the main window is minimized or behind other windows, and "Flash window after scan if
    hidden" is on, the window asks for attention (taskbar flash).
 9. "Perform a new master scan" throws the master scan away and scans its start place again; every view on it
@@ -421,7 +424,7 @@ and stores; Cancel forgets every change. Settings live in the user's configurati
    Streams" does not exist on Linux and is left out.
 2. Group "Main window": "Flash window after scan if hidden" (on).
 3. Group "Element tooltip": "Keep open on change" (on), "Show file date and time" (off), "Show file age" (on).
-4. Group "Log": "Popup log console on event" (on), "Log scan warnings" (on).
+4. Group "Log": "Log scan warnings" (on).
 
 ### 14.4 Look
 
@@ -448,8 +451,10 @@ and stores; Cancel forgets every change. Settings live in the user's configurati
 
 Windows > Show Log Console opens a tool window "Chrono Disk Map Log Console": a toolbar with "Trash log" (empties
 it) and "Dismiss console" (closes it), and a read-only text with one line per event, newest last, each with its time:
-a folder that could not be read and why, a watched file that vanished, the inotify limit reached. With "Popup log
-console on event" on, it opens by itself at the first new line.
+a folder that could not be read and why, a watched file that vanished, the inotify limit reached. It never opens by
+itself: while the log holds lines, a yellow warning sign with their number shows at the right end of the status bar,
+with the tooltip "N messages in the log console. Click to open."; a click opens the console, and "Trash log" makes
+the sign disappear (the owner, 12 December 2026).
 
 ### 15.2 Help
 
@@ -478,6 +483,13 @@ File > Exit and closing the main window quit at once, without a question; runnin
    filter the command line started has finished; any action by the user cancels it.
 
 Example: `chrono-disk-map scan "/home" filter ">1gb" export "Simple file list" "big-files.txt" autoclose`.
+
+### 15.5 Running as root
+
+The package installs a second menu entry, "Chrono Disk Map (root)", which starts the program as root through
+`pkexec` (the desktop asks the password), so it reads the folders only root may read. As root the window title
+starts with "Chrono Disk Map (root)", Rename and Move to Trash are off, and the program uses root's own settings
+(the owner, 12 December 2026).
 
 ## 16. Differences from the reference program, and why
 

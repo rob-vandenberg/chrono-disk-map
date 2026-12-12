@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Chrono Disk Map (root)
+GenericName=Disk Space Map (root)
+Comment=See where the space on a disk goes, also in the folders only root may read
+Exec=chrono-disk-map-root
+Icon=chrono-disk-map
+Terminal=false
+Categories=Utility;System;Filesystem;
+Keywords=disk;space;usage;treemap;size;folder;root;administrator;

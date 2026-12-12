@@ -1,0 +1,20 @@
+#!/bin/sh
+# --- Version ------------------------------------------------------------
+# chrono-disk-map-root 0.3.23
+
+# --- Version history ----------------------------------------------------
+# v0.3.23: Initial release
+
+# Starts Chrono Disk Map as root, for the menu entry "Chrono Disk Map (root)": pkexec asks the password in the
+# desktop's own window. The program gets the person's display and its access key; when XAUTHORITY is empty (as on
+# some desktops) the key is the one in the home folder. As root the program reads every folder and changes nothing.
+if ! command -v pkexec >/dev/null 2>&1; then
+    message="Chrono Disk Map (root) needs pkexec, which is not installed."
+    command -v notify-send >/dev/null 2>&1 && notify-send "Chrono Disk Map" "$message"
+    echo "$message" >&2
+    exit 1
+fi
+# pkexec starts in root's home folder: env --chdir keeps the person's folder, so a relative path on the command line
+# ("scan Downloads") means what the person meant
+exec pkexec env --chdir="$PWD" DISPLAY="$DISPLAY" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}" \
+    /usr/bin/chrono-disk-map "$@"

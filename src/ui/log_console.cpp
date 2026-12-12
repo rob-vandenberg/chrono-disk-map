@@ -3,14 +3,16 @@
 #include <QAction>
 #include <QIcon>
 #include <QPlainTextEdit>
+#include <QTextDocument>
 #include <QTime>
 #include <QToolBar>
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// log_console.cpp 0.2.17
+// log_console.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: The console never opens by itself; it tells how many lines it holds
 // v0.2.17: Initial release
 
 LogConsole::LogConsole(QWidget* parent)
@@ -34,15 +36,22 @@ LogConsole::LogConsole(QWidget* parent)
     layout->addWidget(bar);
     layout->addWidget(m_text, 1);
     resize(640, 280);
-    connect(trashAction, &QAction::triggered, m_text, &QPlainTextEdit::clear);
+    connect(trashAction, &QAction::triggered, this, [this] {
+        m_text->clear();
+        emit lineCountChanged(0);
+    });
     connect(dismissAction, &QAction::triggered, this, &QWidget::close);
 }
 
-void LogConsole::addLine(const QString& text, bool popUp)
+void LogConsole::addLine(const QString& text)
 {
     m_text->appendPlainText(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")) + QStringLiteral("  ") + text);
-    if (popUp && !isVisible())
-        show();
+    emit lineCountChanged(lineCount());
+}
+
+int LogConsole::lineCount() const
+{
+    return m_text->document()->isEmpty() ? 0 : m_text->blockCount();
 }
 
 QStringList LogConsole::lines() const

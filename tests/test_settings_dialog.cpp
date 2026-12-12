@@ -25,9 +25,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_settings_dialog.cpp 0.2.20
+// test_settings_dialog.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: "Popup log console on event" is gone
 // v0.2.20: Initial release
 
 // Edit > Configure (SPECIFICATION.md chapter 14): the five tabs, OK and Cancel, the file classes, kept between runs
@@ -74,6 +75,9 @@ void TestSettingsDialog::the_dialog_shows_the_settings_and_hands_back_its_change
     QCOMPARE(dialog.findChild<QSlider*>(QStringLiteral("levelContrast"))->value(), 70);
     QCOMPARE(dialog.findChild<QSlider*>(QStringLiteral("initialDetailLevel"))->maximum(), 15);
     QVERIFY(dialog.findChild<QCheckBox*>(QStringLiteral("changesDetection"))->isChecked());
+    // The log never opens by itself, so its old setting is gone (15.1)
+    QVERIFY(!dialog.findChild<QCheckBox*>(QStringLiteral("popupLogConsole")));
+    QVERIFY(dialog.findChild<QCheckBox*>(QStringLiteral("logScanWarnings")));
     // Unchanged, it hands back what it got
     QCOMPARE(dialog.settings().levelContrast, 70);
     QCOMPARE(dialog.settings().fileClasses.size(), settings.fileClasses.size());

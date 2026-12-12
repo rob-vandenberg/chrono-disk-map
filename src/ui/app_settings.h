@@ -6,9 +6,10 @@
 #include <QStringList>
 
 // --- Version ------------------------------------------------------------
-// app_settings.h 0.0.6
+// app_settings.h 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: "Popup log console on event" is gone: the log never opens by itself
 // v0.0.6: Initial release
 
 // One file class of the File Classes style (SPECIFICATION.md chapter 10).
@@ -44,7 +45,6 @@ struct AppSettings
     bool tooltipKeepOpen = true;
     bool tooltipDateAndTime = false;
     bool tooltipAge = true;
-    bool popupLogConsole = true;
     bool logScanWarnings = true;
     // Look
     int levelContrast = 20;

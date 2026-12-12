@@ -1,17 +1,20 @@
 #include "core/partition_space.h"
+#include "core/folder_reader.h"
 #include "core/scanner.h"
 
 #include <QDir>
 #include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QFileInfo>
 #include <QTest>
 #include <unistd.h>
 
 // --- Version ------------------------------------------------------------
-// test_scanner.cpp 0.2.17
+// test_scanner.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: A refusal of a folder of root is expected; one of an own folder is not
 // v0.2.17: File system changes detection
 // v0.0.12: The progress of a partition's scan; a plain folder's is unknown
 // v0.0.4: Initial release: the scan of SPECIFICATION.md chapter 4
@@ -30,6 +33,7 @@ private slots:
     void a_place_that_is_no_folder_cannot_be_scanned();
     void a_failed_start_leaves_the_running_scan_alone();
     void a_folder_that_can_be_listed_but_not_entered_is_unreadable();
+    void a_refusal_of_a_folder_of_root_is_expected_and_not_logged();
     void a_start_place_that_is_a_symbolic_link_is_scanned();
     void a_partition_scan_knows_its_total_and_a_folder_scan_does_not();
     void changes_on_the_disk_reach_the_tree();
@@ -215,6 +219,25 @@ void TestScanner::a_folder_that_can_be_listed_but_not_entered_is_unreadable()
     const FileTree& tree = *scanner.tree();
     QVERIFY(tree.node(find(tree, tree.root(), QStringLiteral("listonly"))).flags & NodeFlag::unreadable);
     QCOMPARE(scanner.warnings().size(), qsizetype(1));
+}
+
+void TestScanner::a_refusal_of_a_folder_of_root_is_expected_and_not_logged()
+{
+    // /root belongs to root and is closed to everyone else on every Linux system
+    if (geteuid() == 0 || access("/root", R_OK) == 0 || !QFileInfo::exists(QStringLiteral("/root")))
+        QSKIP("/root can be read here");
+    const FolderListing listing = readFolder(noNode, QByteArrayLiteral("/root"), MountTable{}, false);
+    QVERIFY(listing.unreadable);
+    QVERIFY(listing.refusalExpected);
+    // A refusal of one's own folder is news, and stays logged
+    QTemporaryDir place;
+    QDir(place.path()).mkpath(QStringLiteral("locked"));
+    QFile::setPermissions(place.filePath(QStringLiteral("locked")), QFileDevice::Permissions());
+    const FolderListing own = readFolder(noNode, QFile::encodeName(place.filePath(QStringLiteral("locked"))), MountTable{}, false);
+    QFile::setPermissions(place.filePath(QStringLiteral("locked")), QFileDevice::ReadOwner | QFileDevice::WriteOwner
+                                                                         | QFileDevice::ExeOwner);
+    QVERIFY(own.unreadable);
+    QVERIFY(!own.refusalExpected);
 }
 
 void TestScanner::a_failed_start_leaves_the_running_scan_alone()

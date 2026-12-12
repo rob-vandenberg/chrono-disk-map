@@ -15,9 +15,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// scanner.cpp 0.2.19
+// scanner.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: The log names the entry that refused; refusals that are normal on Linux are not logged
 // v0.2.19: A snapshot instead of a scan
 // v0.2.17: File system changes detection: watching the scanned folders, bringing changed folders up to date
 // v0.1.16: Renaming an element on the disk and in the tree
@@ -410,8 +411,20 @@ void Scanner::insertListing(FolderListing& listing)
     m_tree->setFlags(folder, NodeFlag::scanned, true);
     if (listing.unreadable) {
         m_tree->setFlags(folder, NodeFlag::unreadable, true);
-        const QString text = QStringLiteral("Cannot read folder \"%1\": %2")
-                                 .arg(QFile::decodeName(listing.path), listing.error);
+        // A refusal of a folder of root or another user is normal on Linux: its space shows as unknown space, but it
+        // is no news for the log
+        if (!listing.refusalExpected) {
+            const QString text = QStringLiteral("Cannot read folder \"%1\": %2")
+                                     .arg(QFile::decodeName(listing.path), listing.error);
+            m_warnings << text;
+            emit warning(text);
+        }
+    }
+    const QByteArray prefix = listing.path.endsWith('/') ? listing.path : listing.path + '/';
+    for (const FolderListing::EntryProblem& problem : listing.entryProblems) {
+        if (problem.expected)
+            continue;
+        const QString text = QStringLiteral("Cannot read \"%1\": %2").arg(QFile::decodeName(prefix + problem.name), problem.error);
         m_warnings << text;
         emit warning(text);
     }

@@ -14,9 +14,10 @@
 #include <unistd.h>
 
 // --- Version ------------------------------------------------------------
-// folder_reader.cpp 0.0.4
+// folder_reader.cpp 0.3.23
 
 // --- Version history ----------------------------------------------------
+// v0.3.23: An entry that cannot be looked at is named itself; a refusal that is expected on Linux is marked
 // v0.0.4: Initial release
 
 namespace {
@@ -75,6 +76,21 @@ void fillEntry(const struct statx& status, const char* name, EntryData& entry)
 constexpr unsigned statxMask = STATX_BASIC_STATS | STATX_BTIME;
 constexpr int statxFlags = AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT | AT_STATX_DONT_SYNC;
 
+bool isRefusal(int error)
+{
+    return error == EACCES || error == EPERM;
+}
+
+// A refusal of something that belongs to root or another user is what Linux does; only a refusal of what is the
+// person's own is news
+bool belongsToSomeoneElse(int folder, const char* name)
+{
+    struct statx status {};
+    if (statx(folder, name, AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT, STATX_UID, &status) != 0)
+        return false;
+    return status.stx_uid != geteuid();
+}
+
 }  // namespace
 
 quint64 deviceNumber(unsigned major, unsigned minor)
@@ -115,8 +131,10 @@ FolderListing readFolder(NodeIndex folder, const QByteArray& path, const MountTa
     // The start place may be reached through a symbolic link (on some systems "/home" is one); no folder below it is
     const int descriptor = open(path.constData(), O_RDONLY | O_DIRECTORY | O_CLOEXEC | (startPlace ? 0 : O_NOFOLLOW));
     if (descriptor < 0) {
+        const int error = errno;
         listing.unreadable = true;
-        listing.error = QString::fromLocal8Bit(std::strerror(errno));
+        listing.error = QString::fromLocal8Bit(std::strerror(error));
+        listing.refusalExpected = isRefusal(error) && belongsToSomeoneElse(AT_FDCWD, path.constData());
         return listing;
     }
     DIR* stream = fdopendir(descriptor);
@@ -129,6 +147,7 @@ FolderListing readFolder(NodeIndex folder, const QByteArray& path, const MountTa
     const QByteArray prefix = path.endsWith('/') ? path : path + '/';
     int readError = 0;
     int entryError = 0;
+    const bool searchable = faccessat(AT_FDCWD, path.constData(), X_OK, AT_EACCESS) == 0;
     for (;;) {
         errno = 0;  // readdir leaves errno alone at the end of the folder, and sets it only on a failure
         const dirent* item = readdir(stream);
@@ -141,10 +160,21 @@ FolderListing readFolder(NodeIndex folder, const QByteArray& path, const MountTa
             continue;
         struct statx status {};
         if (statx(descriptor, name, statxFlags, statxMask, &status) != 0) {
-            // An entry that vanished while the folder was read is simply gone; any other failure (a folder that may
-            // be listed but not entered) means the folder could not be read
-            if (errno != ENOENT && entryError == 0)
-                entryError = errno;
+            const int error = errno;
+            // An entry that vanished while the folder was read is simply gone
+            if (error == ENOENT)
+                continue;
+            // A folder that may be listed but not entered cannot be read; otherwise the entry itself refuses us
+            // (a mount only its owner may open, such as a cloud drive), and the folder was read
+            if (!searchable) {
+                if (entryError == 0)
+                    entryError = error;
+                continue;
+            }
+            const QByteArray entryPath = prefix + name;
+            const bool expected = isRefusal(error)
+                                  && (mounts.mountAt(entryPath) != nullptr || belongsToSomeoneElse(descriptor, name));
+            listing.entryProblems.push_back({QByteArray(name), QString::fromLocal8Bit(std::strerror(error)), expected});
             continue;
         }
         EntryData entry;
@@ -161,6 +191,7 @@ FolderListing readFolder(NodeIndex folder, const QByteArray& path, const MountTa
     if (readError != 0) {  // the folder could be opened but not read to its end
         listing.unreadable = true;
         listing.error = QString::fromLocal8Bit(std::strerror(readError));
+        listing.refusalExpected = isRefusal(readError) && belongsToSomeoneElse(AT_FDCWD, path.constData());
     }
     closedir(stream);
     return listing;
