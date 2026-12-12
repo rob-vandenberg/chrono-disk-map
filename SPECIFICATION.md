@@ -412,7 +412,9 @@ sidebar of sections on the left, the page of the chosen section on the right, an
 Cancel below the page. Every change takes effect at once; OK and Apply store it, Cancel undoes it (with the "Unsaved
 changes" warning), Enter never presses OK and Esc is Cancel. A page is a column of groups, each a heading with a frame
 under it; the controls inside a frame do not repeat its heading. Every text is in sentence case. Settings live in
-the user's configuration folder (`QSettings`).
+the user's configuration folder (`QSettings`). The window opens the first time at 760 x 560 pixels at 100%, is never
+smaller than 600 x 420 and scales with the UI scaling; its size and place are remembered between runs. A page taller
+than the window scrolls.
 
 The sidebar holds six sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look
 and Styles. The sidebar has no icons. **[Interpretation]** The grouping of the settings into frames below is the
@@ -468,7 +470,8 @@ One page with three groups, without inner tabs:
    opens the colour picker.
 3. "File classes": a list of classes, each a colour square and its description; "+" adds a class and "x" deletes the
    selected one; below: "Description" (text), "Extensions" (text, separated by ";") and "Class color" (a swatch).
-   Changing the fields changes the selected class.
+   Changing the fields changes the selected class. The list takes the height the window leaves, at least four
+   classes.
 
 ## 15. Log console, Help menu and command line
 
@@ -491,7 +494,9 @@ roadmap step 25. "Support website" does nothing for now.
 
 ### 15.3 Exit
 
-File > Exit and closing the main window quit at once, without a question; running scans stop.
+File > Exit and closing the main window quit at once, without a question; running scans stop. The one exception: while
+the Settings window holds changes that are not saved, its "Unsaved changes" question comes first, and its Cancel
+keeps the program open.
 
 ### 15.4 Command line
 

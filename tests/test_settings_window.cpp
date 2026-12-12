@@ -1,0 +1,263 @@
+#include "core/scanner.h"
+#include "core/us_english.h"
+#include "ui/app_settings.h"
+#include "ui/main_window.h"
+#include "ui/view_manager.h"
+#include "ui/view_window.h"
+#include "ui/settings/appearance.h"
+#include "ui/settings/settings_sections.h"
+#include "ui/settings/settings_window.h"
+#include "ui/settings/theme.h"
+
+#include <QAbstractButton>
+#include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QFile>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSettings>
+#include <QSignalSpy>
+#include <QSlider>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QTimer>
+
+// --- Version ------------------------------------------------------------
+// test_settings_window.cpp 1.0.31
+
+// --- Version history ----------------------------------------------------
+// v1.0.31: Initial release: the Settings window of application-requirements.md, with the sections of Chrono Disk Map
+
+using namespace chrono_disk_map;
+
+namespace {
+
+// Clicks the button with these words in the message box that opens next
+void answerNextBox(const QString& words)
+{
+    QTimer::singleShot(0, [words] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        QVERIFY(box);
+        for (QAbstractButton* button : box->buttons())
+            if (button->text() == words) {
+                button->click();
+                return;
+            }
+        QFAIL(qPrintable(QStringLiteral("No button \"%1\"").arg(words)));
+    });
+}
+
+QPushButton* buttonNamed(const QWidget& window, const QString& words)
+{
+    for (QPushButton* button : window.findChildren<QPushButton*>())
+        if (button->text() == words)
+            return button;
+    return nullptr;
+}
+
+} // namespace
+
+class TestSettingsWindow : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void initTestCase();
+    void the_sections_stand_in_their_order_and_general_opens_first();
+    void a_change_is_shown_at_once_and_apply_saves_it();
+    void a_change_set_back_by_hand_greys_apply_again();
+    void cancel_asks_first_and_discard_puts_back_what_was_saved();
+    void cancel_with_save_keeps_the_changes();
+    void restore_defaults_touches_the_active_section_only();
+    void enter_never_presses_ok_and_esc_is_cancel();
+    void the_map_colours_count_as_changes();
+    void a_red_filter_takes_the_new_theme_s_danger_colour();
+    void closing_the_main_window_asks_about_unsaved_settings_first();
+
+private:
+    QTemporaryDir m_folder;
+    std::unique_ptr<QSettings> m_store;
+    std::unique_ptr<Appearance> m_appearance;
+};
+
+void TestSettingsWindow::initTestCase()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    installUsEnglish();
+    useProgramFont();
+    QVERIFY(m_folder.isValid());
+    m_store = std::make_unique<QSettings>(m_folder.filePath(QStringLiteral("settings.conf")), QSettings::IniFormat);
+    m_appearance = std::make_unique<Appearance>(*m_store, Theme::Light);
+}
+
+void TestSettingsWindow::the_sections_stand_in_their_order_and_general_opens_first()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    QCOMPARE(window.windowTitle(), QStringLiteral("Chrono Disk Map - Settings"));
+    auto* sidebar = window.findChild<QListWidget*>();
+    QVERIFY(sidebar);
+    QStringList names;
+    for (int row = 0; row < sidebar->count(); ++row)
+        names << sidebar->item(row)->text();
+    QCOMPARE(names, QStringList({QStringLiteral("General"), QStringLiteral("Geometry"), QStringLiteral("Animation"),
+                                 QStringLiteral("Behavior"), QStringLiteral("Look"), QStringLiteral("Styles")}));
+    QCOMPARE(window.currentSection(), settings_sections::general);
+    QVERIFY(window.windowFlags() & Qt::WindowMaximizeButtonHint);  // a window, never a dialog box
+    QVERIFY(buttonNamed(window, QStringLiteral("Restore Defaults")));
+}
+
+void TestSettingsWindow::a_change_is_shown_at_once_and_apply_saves_it()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    QSignalSpy shown(&window, &SettingsWindow::mapShown);
+    QSignalSpy saved(&window, &SettingsWindow::mapSaved);
+    QPushButton* apply = buttonNamed(window, QStringLiteral("Apply"));
+    QVERIFY(apply);
+    QVERIFY(!apply->isEnabled());  // nothing changed yet
+    window.findChild<QSlider*>(QStringLiteral("levelContrast"))->setValue(80);
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(shown.last().first().value<AppSettings>().levelContrast, 80);
+    QVERIFY(apply->isEnabled());
+    QVERIFY(saved.isEmpty());
+    apply->click();
+    QCOMPARE(saved.count(), 1);
+    QCOMPARE(saved.last().first().value<AppSettings>().levelContrast, 80);
+    QVERIFY(!apply->isEnabled());
+    QVERIFY(window.isVisible());  // Apply leaves the window open
+    QCOMPARE(AppSettings::load().levelContrast, 80);
+    AppSettings().save();
+}
+
+void TestSettingsWindow::a_change_set_back_by_hand_greys_apply_again()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    QPushButton* apply = buttonNamed(window, QStringLiteral("Apply"));
+    auto* check = window.findChild<QCheckBox*>(QStringLiteral("dropShadow"));
+    QVERIFY(check);
+    check->setChecked(!check->isChecked());
+    QVERIFY(apply->isEnabled());
+    check->setChecked(!check->isChecked());
+    QVERIFY(!apply->isEnabled());
+}
+
+void TestSettingsWindow::cancel_asks_first_and_discard_puts_back_what_was_saved()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    QSignalSpy shown(&window, &SettingsWindow::mapShown);
+    window.findChild<QSlider*>(QStringLiteral("borderContrast"))->setValue(10);
+    answerNextBox(QStringLiteral("Discard"));
+    window.cancel();
+    QVERIFY(!window.isVisible());
+    QCOMPARE(shown.last().first().value<AppSettings>().borderContrast, AppSettings().borderContrast);
+}
+
+void TestSettingsWindow::cancel_with_save_keeps_the_changes()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    QSignalSpy saved(&window, &SettingsWindow::mapSaved);
+    window.findChild<QSlider*>(QStringLiteral("haloLevels"))->setValue(90);
+    answerNextBox(QStringLiteral("Save"));
+    window.cancel();
+    QVERIFY(!window.isVisible());
+    QCOMPARE(saved.count(), 1);
+    QCOMPARE(saved.last().first().value<AppSettings>().haloLevels, 90);
+    AppSettings().save();
+}
+
+void TestSettingsWindow::restore_defaults_touches_the_active_section_only()
+{
+    AppSettings changed;
+    changed.levelContrast = 90;
+    changed.elementProportions = 10;
+    SettingsWindow window(*m_store, *m_appearance, changed);
+    window.show();
+    QSignalSpy shown(&window, &SettingsWindow::mapShown);
+    window.showSection(settings_sections::look);
+    answerNextBox(QStringLiteral("Restore Defaults"));
+    window.restoreDefaults();
+    QCOMPARE(window.findChild<QSlider*>(QStringLiteral("levelContrast"))->value(), AppSettings().levelContrast);
+    QCOMPARE(window.findChild<QSlider*>(QStringLiteral("elementProportions"))->value(), 10);
+    QCOMPARE(shown.last().first().value<AppSettings>().levelContrast, AppSettings().levelContrast);
+    QVERIFY(buttonNamed(window, QStringLiteral("Apply"))->isEnabled());  // nothing is saved by it
+}
+
+void TestSettingsWindow::enter_never_presses_ok_and_esc_is_cancel()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QTest::keyClick(&window, Qt::Key_Return);
+    QVERIFY(window.isVisible());
+    QTest::keyClick(&window, Qt::Key_Escape);  // nothing changed: closes at once
+    QVERIFY(!window.isVisible());
+}
+
+void TestSettingsWindow::the_map_colours_count_as_changes()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    QSignalSpy shown(&window, &SettingsWindow::mapShown);
+    auto* style = window.findChild<QComboBox*>(QStringLiteral("defaultViewStyle"));
+    QVERIFY(style);
+    QCOMPARE(style->itemText(0), QStringLiteral("Flat colors"));
+    style->setCurrentIndex(1);
+    QCOMPARE(shown.last().first().value<AppSettings>().defaultViewStyle, 1);
+    QVERIFY(buttonNamed(window, QStringLiteral("Apply"))->isEnabled());
+    window.findChild<QAbstractButton*>(QStringLiteral("addClass"))->click();
+    QCOMPARE(shown.last().first().value<AppSettings>().fileClasses.size(), AppSettings().fileClasses.size() + 1);
+}
+
+void TestSettingsWindow::a_red_filter_takes_the_new_theme_s_danger_colour()
+{
+    QTemporaryDir place;
+    QFile file(place.filePath(QStringLiteral("notes.txt")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QByteArray(100, 'x'));
+    file.close();
+    AppSettings settings;
+    MainWindow main;
+    ViewManager views(&main, settings);
+    main.show();
+    ViewWindow* view = views.openView(place.path());
+    QVERIFY(view);
+    QSignalSpy finished(view->scanner(), &Scanner::finished);
+    if (view->scanner()->isRunning())
+        QVERIFY(finished.wait(20000));
+    auto* field = view->findChild<QLineEdit*>();
+    field->setText(QStringLiteral(":nosuchprefix:x"));
+    QTest::keyClick(field, Qt::Key_Return);
+    QCOMPARE(field->palette().color(QPalette::Text), themeColour(ThemeColour::Danger, false));
+    m_appearance->setTheme(Theme::Dark);
+    QCOMPARE(field->palette().color(QPalette::Text), themeColour(ThemeColour::Danger, true));
+    m_appearance->setTheme(Theme::Light);
+}
+
+void TestSettingsWindow::closing_the_main_window_asks_about_unsaved_settings_first()
+{
+    AppSettings settings;
+    MainWindow main;
+    ViewManager views(&main, settings);
+    views.setAppearance(m_store.get(), m_appearance.get());
+    main.show();
+    views.showPreferences();
+    auto* window = main.findChild<SettingsWindow*>();
+    QVERIFY(window && window->isVisible());
+    window->findChild<QSlider*>(QStringLiteral("levelContrast"))->setValue(70);
+    answerNextBox(QStringLiteral("Cancel"));
+    main.close();
+    QVERIFY(main.isVisible());  // Cancel: both stay open
+    QVERIFY(window->isVisible());
+    answerNextBox(QStringLiteral("Discard"));
+    main.close();
+    QVERIFY(!main.isVisible());
+    QCOMPARE(settings.levelContrast, AppSettings().levelContrast);
+}
+
+QTEST_MAIN(TestSettingsWindow)
+#include "test_settings_window.moc"

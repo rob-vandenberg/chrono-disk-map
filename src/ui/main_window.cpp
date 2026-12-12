@@ -30,9 +30,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.30
+// main_window.cpp 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: Edit > Preferences...
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), set again on a change of language; the log count with a plural form
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
@@ -226,7 +227,7 @@ void MainWindow::setTexts()
     newViewAction->setToolTip(tr("New view (Ctrl+N)"));
     exportAction->setText(tr("Export to file"));
     exitAction->setText(tr("Exit"));
-    configureAction->setText(tr("Configure"));
+    configureAction->setText(tr("Preferences..."));
     showLogConsoleAction->setText(tr("Show Log Console"));
     tileHorizontallyAction->setText(tr("Tile Horizontally"));
     tileVerticallyAction->setText(tr("Tile Vertically"));

@@ -15,9 +15,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 1.0.30
+// main.cpp 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: The theme and scale handed to the Settings window
 // v1.0.30: Qt's message boxes spaced and scaled
 // v1.0.29: The US English translator with the plural forms, before the first window
 // v1.0.28: Noto Sans 10pt and the program's own theme before the first window; --dark and --light
@@ -64,6 +65,7 @@ int main(int argc, char* argv[])
     AppSettings settings = AppSettings::load();
     MainWindow window;
     ViewManager views(&window, settings);
+    views.setAppearance(&store, &appearance);
     CommandRunner runner(&window, &views);
     QObject::connect(&runner, &CommandRunner::finished, &application, [](int exitCode) { QApplication::exit(exitCode); });
     window.show();

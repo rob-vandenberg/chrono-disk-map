@@ -15,7 +15,6 @@
 #include "ui/properties_dialog.h"
 #include "ui/view_manager.h"
 #include "ui/view_window.h"
-#include "ui/settings_dialog.h"
 #include "ui/export_window.h"
 
 #include <QDir>
@@ -41,9 +40,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 1.0.29
+// test_views.cpp 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: The settings dialog's tab icons are gone with the dialog (the Settings window's sidebar has no icons)
 // v1.0.29: US English installed, as in the program, for the plural forms
 // v1.0.28: A filter that cannot be read turns the theme's danger colour
 // v0.3.26: Open containing folder asks the file manager to show the element itself
@@ -1077,9 +1077,6 @@ void TestViews::every_icon_is_our_own_and_shows_without_a_desktop_theme()
         QVERIFY2(!window.findChild<QToolButton*>(QLatin1String(sign))->icon().isNull(), sign);
     QVERIFY(!window.logConsole()->trashAction->icon().isNull());
     QVERIFY(!window.logConsole()->dismissAction->icon().isNull());
-    SettingsDialog dialog(settings);
-    for (int tab = 0; tab < dialog.tabs()->count(); ++tab)
-        QVERIFY2(!dialog.tabs()->tabIcon(tab).isNull(), qPrintable(dialog.tabs()->tabText(tab)));
     QMenu menu;
     view->fillMenu(menu, nodeNamed(*view->scanner()->tree(), QStringLiteral("notes.txt")));
     for (const char* item : {"Copy", "Cut", "Rename...", "Move to Trash", "Properties"}) {

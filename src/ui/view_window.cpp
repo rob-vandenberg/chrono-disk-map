@@ -38,9 +38,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 1.0.30
+// view_window.cpp 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: A filter text in the danger colour follows a change of theme (P1)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), the filter row and the status set again on a change of language
 // v1.0.28: A filter that cannot be read turns the theme's danger colour
@@ -142,6 +143,17 @@ ViewWindow::ViewWindow(const AppSettings& settings, Scanner* scanner, NodeIndex 
     };
     chrono_disk_map::whenScaled(m_status, measureStatus);
     chrono_disk_map::showTranslated(m_status, measureStatus);
+}
+
+void ViewWindow::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange && m_filter
+        && m_filter->palette().isBrushSet(QPalette::Active, QPalette::Text)) {
+        QPalette colours = m_filter->palette();
+        colours.setColor(QPalette::Text, chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
+        m_filter->setPalette(colours);
+    }
 }
 
 bool ViewWindow::canGoUp() const

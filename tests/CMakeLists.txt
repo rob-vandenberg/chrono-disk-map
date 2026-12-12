@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.30
+# tests/CMakeLists.txt 1.0.31
 
 # --- Version history ----------------------------------------------------
+# v1.0.31: The test of the Settings window replaces the test of the settings dialog
 # v1.0.30: The test of the UI scaling, on an offscreen screen of 1920 x 1080
 # v1.0.29: The test of the live language switch
 # v1.0.28: The test of the theme and the fonts
@@ -60,8 +61,8 @@ add_ui_test(test_main_window)
 add_ui_test(test_start_dialog)
 add_ui_test(test_views)
 add_ui_test(test_export_window)
-add_ui_test(test_settings_dialog)
 add_ui_test(test_appearance)
+add_ui_test(test_settings_window)
 add_ui_test(test_language_switch)
 
 # The UI scaling, offscreen on a screen of 1920 x 1080, so 200% is never cut down to the screen

@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 0.2.21
+// view_manager.h 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: showSettings, setAppearance, showPreferences, eventFilter: the Settings window
 // v0.2.21: A run with autoclose reports a path it cannot open without a box that waits for a click
 // v0.2.20: Edit > Configure: the settings change, are stored and reach every view
 // v0.2.19: Opening a snapshot
@@ -30,6 +31,12 @@ class ViewWindow;
 
 // Opens the views in the main window's view area and keeps their master scans: a view on a place that a master scan
 // already covers uses that scan (SPECIFICATION.md 3.3); a master scan lives as long as a view shows it (12.4).
+class QSettings;
+namespace chrono_disk_map {
+class Appearance;
+class SettingsWindow;
+}
+
 class ViewManager : public QObject
 {
     Q_OBJECT
@@ -38,6 +45,12 @@ public:
     ViewManager(MainWindow* window, AppSettings& settings);
     // Takes changed settings: stores them and applies them to every view and scan
     void applySettings(const AppSettings& settings);
+    // Shows settings in every view and scan without storing them (the Settings window, while it is open)
+    void showSettings(const AppSettings& settings);
+    // The theme and scale, and the settings file they live in, for the Settings window (main() gives them)
+    void setAppearance(QSettings* store, chrono_disk_map::Appearance* appearance);
+    // Edit > Preferences...: the Settings window, one at a time, in front
+    void showPreferences();
     ~ViewManager() override;
 
     // Opens a view on a folder; returns nullptr (after telling the user why) when it cannot be scanned
@@ -49,6 +62,11 @@ public:
     void setUnattended(bool unattended) { m_unattended = unattended; }
     ViewWindow* activeView() const;
     std::size_t masterScanCount() const { return m_scans.size(); }
+
+protected:
+    // Closing the main window while Settings is open: Settings closes first, with its "Unsaved changes" question;
+    // its Cancel keeps both open
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void warn(const QString& text);
@@ -70,6 +88,12 @@ private:
 
     MainWindow* m_window;
     AppSettings& m_settings;
+    QSettings* m_store = nullptr;
+    chrono_disk_map::Appearance* m_appearance = nullptr;
+    // Without main()'s, as in a test: the window's own, made when Preferences first opens
+    std::unique_ptr<QSettings> m_ownStore;
+    std::unique_ptr<chrono_disk_map::Appearance> m_ownAppearance;
+    QPointer<chrono_disk_map::SettingsWindow> m_preferences;
     std::vector<MasterScan> m_scans;
     QList<QPointer<ViewWindow>> m_views;  // every open view; a closed one turns null
     QTimer m_statusTimer;  // updates the master status while a scan runs

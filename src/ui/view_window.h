@@ -8,9 +8,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// view_window.h 0.3.24
+// view_window.h 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: changeEvent: the danger colour follows a change of theme
 // v0.3.24: The detail level stops at the deepest level below the focus
 // v0.2.21: A filter from the command line
 // v0.2.20: Changed settings reach an open view
@@ -93,6 +94,10 @@ signals:
     void navigationChanged();
     // Filtering started or ended
     void filteringChanged();
+
+protected:
+    // A change of theme: a filter text shown in the danger colour takes the new theme's (P1, the owner, Q52)
+    void changeEvent(QEvent* event) override;
 
 private:
     // Focuses a folder; the folder that was left stays selected when it is in view

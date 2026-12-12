@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.30 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.31 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.30
+# CMakeLists.txt 1.0.31
 
 # --- Version history ----------------------------------------------------
+# v1.0.31: The Settings window (Edit > Preferences...) replaces the settings dialog
 # v1.0.30: UI scaling: every size, window and the map scale with it
 # v1.0.29: Every text translatable: the translations, the update_translations step, the language switch
 # v1.0.28: The program's own theme and fonts: the shared Chrono theme and style files, Noto Sans, the theme icons
@@ -116,8 +117,6 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/map_widget.h
     src/ui/properties_dialog.cpp
     src/ui/properties_dialog.h
-    src/ui/settings_dialog.cpp
-    src/ui/settings_dialog.h
     src/ui/start_dialog.cpp
     src/ui/start_dialog.h
     src/ui/status_progress.cpp
@@ -134,6 +133,22 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/window_spacing.h
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h
+    src/ui/fixed_dialog.cpp
+    src/ui/fixed_dialog.h
+    src/ui/window_place.cpp
+    src/ui/window_place.h
+    src/ui/settings/section_general.cpp
+    src/ui/settings/section_general.h
+    src/ui/settings/section_map.cpp
+    src/ui/settings/section_map.h
+    src/ui/settings/section_styles.cpp
+    src/ui/settings/section_styles.h
+    src/ui/settings/settings_section.cpp
+    src/ui/settings/settings_section.h
+    src/ui/settings/settings_sections.cpp
+    src/ui/settings/settings_sections.h
+    src/ui/settings/settings_window.cpp
+    src/ui/settings/settings_window.h
     src/ui/settings/appearance.cpp
     src/ui/settings/appearance.h
     src/ui/settings/exact_font.cpp

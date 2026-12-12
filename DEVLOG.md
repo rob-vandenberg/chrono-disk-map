@@ -279,3 +279,16 @@ export window and the log console keep their size at 100% and grow and shrink wi
 (exact at every 5%), headers, padding, minimum element size, the bar, text insets, shadow, tag triangles and lines.
 Qt's message boxes are spaced and scaled (`window_spacing`, copied whole). Test: `test_ui_scaling`, offscreen on a
 1920 x 1080 screen; looked at 50%, 100% and 200% in both themes. Two reviewers: nothing real.
+
+## 1.0.31 (12 December 2026)
+
+Step 23, the Settings window. Edit > "Preferences..." opens "Chrono Disk Map - Settings" (`settings_window` and
+`settings_section`, copied from Chrono IP Scanner and adapted; `window_place` and `fixed_dialog` copied whole): the
+sidebar with General, Geometry, Animation, Behavior, Look and Styles, none nested, and the pages as groups in frames.
+Every change is shown at once in the open views; OK and Apply save it, Cancel, Esc and the close button ask with
+"Unsaved changes" and Discard puts back what was saved; Restore Defaults asks and resets the page shown only; Apply is
+grey until something changed; Enter never presses OK. First size 760 x 560, smallest 600 x 420, scaled and
+remembered. Styles is one page of three groups, its swatches follow a change of theme; a red filter text does too
+(P1). The old settings dialog is gone; the stored keys are unchanged. Closing the main window (or File > Exit) while Settings holds unsaved changes asks the same
+question first. General stays empty until step 24. Test:
+`test_settings_window` replaces `test_settings_dialog`. Looked at 50%, 100% and 200% in both themes.

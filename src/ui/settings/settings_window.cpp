@@ -1,0 +1,426 @@
+#include "settings/settings_window.h"
+
+#include "language_switch.h"
+#include "window_place.h"
+
+#include "fixed_dialog.h"
+#include "settings/appearance.h"
+#include "settings/settings_sections.h"
+
+#include "settings/program_scale.h"
+
+#include "settings/scaled_sizes.h"
+
+#include <QAbstractButton>
+#include <QCloseEvent>
+#include <QDialogButtonBox>
+#include <QEvent>
+#include <QKeyEvent>
+#include <QMessageBox>
+#include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QListWidget>
+#include <QPushButton>
+#include <QStyle>
+#include <QResizeEvent>
+#include <QScreen>
+#include <QGridLayout>
+#include <QScrollArea>
+#include <QSettings>
+#include <QStackedWidget>
+#include <QVBoxLayout>
+
+// --- Version ------------------------------------------------------------
+// settings_window.cpp 1.0.31
+
+// --- Version history ----------------------------------------------------
+// v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
+// v1.5.131: A window; its title without the version; the sidebar at least 160 px; the Restore defaults question and
+//           the Unsaved changes warning on Cancel, Esc and the close button (application-requirements.md, changelist CO)
+// v1.3.111: Its title, the section names and Restore Defaults follow a change of language (changelist BW)
+// v1.3.109: Every shown text translatable, in one sentence with %1 where it was joined, counts with %n (changelist BT)
+// v1.2.96: Apply is greyed while no change is pending
+// v1.2.87: Apply, where the desktop puts it: what OK does, without closing
+// v1.1.70: Restore Defaults asks first; no message after it
+// v1.1.66: First 960 by 640, smallest 720 by 640, the title bar included
+// v1.1.64: 18 pixels between the sidebar and the section, 24 above the buttons, Restore Defaults at the left
+// v1.0.58: A margin of 12 pixels on all four sides; the button row has none of its own
+// v1.0.53: Room above the buttons; their right edge on the sections' right edge, as much room below
+// v1.0.51: Enter never presses OK; Esc asks first when something was changed
+// v1.0.47: Profiles and Services are one section: no link between them any more
+// v1.0.43: A double-click on a service in Profiles shows it in Services
+// v1.0.35: An edit not saved yet is asked about on OK, Cancel and closing
+// v0.0.22: Centred on the main window the first time
+// v0.0.3: Initial release, adapted from Chrono Rename; it also keeps its place
+
+namespace chrono_disk_map {
+
+namespace {
+
+constexpr QLatin1StringView sizeKey("settings-window/size-at-full-scale");
+constexpr QLatin1StringView positionKey("settings-window/position");
+// At 100%, the title bar included (application-requirements.md 2.2 item 3: each program chooses its own).
+constexpr QSize firstSize(760, 560);
+constexpr QSize smallestSize(600, 420);
+constexpr double largestPartOfScreen = 0.9;
+
+} // namespace
+
+SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, QWidget* parent)
+    : QDialog(parent)
+    , m_map(map)
+    , m_savedMap(map)
+    , m_context{.settings = settings, .appearance = appearance, .map = m_map, .savedMap = m_savedMap,
+                .showMap = [this] { emit mapShown(m_map); }}
+    , m_sidebar(new QListWidget)
+    , m_pages(new QStackedWidget)
+{
+    // A window, never a dialog box (application-requirements.md, section 2.2): minimize, maximize and close.
+    setWindowFlags(Qt::Window | Qt::WindowTitleHint | Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint);
+    const SettingsContext& context = m_context;
+    for (const SettingsSectionEntry& entry : settingsSectionEntries()) {
+        SettingsSection* section = entry.create(context);
+        section->load();
+        section->rememberFields();
+        section->watchFields();
+        connect(section, &SettingsSection::changed, this, [this, section] { sectionChanged(section); });
+        auto* area = new QScrollArea;
+        area->setWidgetResizable(true);
+        area->setFrameShape(QFrame::NoFrame);
+        area->setWidget(section);
+        m_pages->addWidget(area);
+        m_sidebar->addItem(QString());
+        m_ids.append(entry.id);
+        m_sections.append(section);
+    }
+    m_sidebar->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    m_sidebar->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    // OK, Apply and Cancel in the order of the desktop's own dialogs.
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+    auto* restore = new QPushButton;
+
+    // The spacing standard (APPLICATION-REQUIREMENTS.md, section 2.5, and its picture): 12 pixels at 100% on all
+    // four sides, 18 between the sidebar and the section, 24 above the buttons, 6 between two buttons; all scaled.
+    // The buttons stand under the section: Restore Defaults where its content starts, OK, Apply and Cancel where it
+    // ends.
+    auto* bottom = new QHBoxLayout;
+    bottom->addWidget(restore);
+    bottom->addStretch(1);
+    bottom->addWidget(buttons);
+    auto* layout = new QGridLayout(this);
+    setScaledMargins(layout, QMargins(12, 12, 12, 12));
+    whenScaled(layout, [layout, bottom] {
+        layout->setHorizontalSpacing(scaledSize(18));
+        layout->setVerticalSpacing(scaledSize(24));
+        bottom->setSpacing(scaledSize(6));
+    });
+    layout->addWidget(m_sidebar, 0, 0);
+    layout->addWidget(m_pages, 0, 1);
+    layout->addLayout(bottom, 1, 1);
+    layout->setRowStretch(0, 1);
+    layout->setColumnStretch(1, 1);
+
+    // Enter never presses a button of the window by itself (keyPressEvent): none, in the sections either, is drawn as
+    // the one Enter presses.
+    for (QPushButton* each : findChildren<QPushButton*>()) {
+        each->setAutoDefault(false);
+        each->setDefault(false);
+    }
+    connect(m_sidebar, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
+    connect(buttons, &QDialogButtonBox::accepted, this, &SettingsWindow::accept);
+    connect(buttons, &QDialogButtonBox::rejected, this, &SettingsWindow::cancel);
+    m_apply = buttons->button(QDialogButtonBox::Apply);
+    connect(m_apply, &QPushButton::clicked, this, &SettingsWindow::apply);
+    // Nothing to apply yet (the owner, 4 December 2026).
+    showApply();
+    connect(restore, &QPushButton::clicked, this, &SettingsWindow::restoreDefaults);
+    // After every widget has its new font, in whatever order they get it.
+    connect(&context.appearance, &Appearance::scaleChanged, this, &SettingsWindow::fitToScale);
+
+    m_sidebar->setCurrentRow(0);
+    // In the language in use, also after it changes in Settings > General; the sidebar as wide as its longest name.
+    showTranslated(this, [this, restore] {
+        // The program's name stays as it is in every language (application-requirements.md 1)
+        setWindowTitle(tr("%1 - Settings").arg(QStringLiteral("Chrono Disk Map")));
+        const QList<SettingsSectionEntry> entries = settingsSectionEntries();
+        for (int row = 0; row < m_sidebar->count() && row < entries.size(); ++row) {
+            m_sidebar->item(row)->setText(QCoreApplication::translate("SettingsSections", entries.at(row).caption));
+        }
+        restore->setText(tr("Restore Defaults"));
+        fitSidebar();
+    });
+    m_firstTime = !context.settings.contains(sizeKey);
+    m_sizeAtFullScale = context.settings.value(sizeKey, QSizeF(firstSize)).toSizeF();
+    // A size the settings file lost or damaged gives the first size.
+    if (m_sizeAtFullScale.isEmpty()) {
+        m_sizeAtFullScale = QSizeF(firstSize);
+    }
+    resizeToScale();
+    // Its place as it was left (REQUIREMENTS.md, Part A section 3), as long as that place is on a screen now.
+    const QPoint kept = context.settings.value(positionKey).toPoint();
+    if (context.settings.contains(positionKey) && QGuiApplication::screenAt(kept + QPoint(1, 1)) != nullptr) {
+        move(kept);
+    } else {
+        // The first time (or a place no screen shows now): centred on the main window (Part A section 3).
+        centreOnMainWindow(this);
+    }
+}
+
+void SettingsWindow::showSection(const QString& id)
+{
+    if (const qsizetype row = m_ids.indexOf(id); row >= 0) {
+        m_sidebar->setCurrentRow(static_cast<int>(row));
+    }
+}
+
+QString SettingsWindow::currentSection() const
+{
+    return m_ids.value(m_sidebar->currentRow());
+}
+
+SettingsSection* SettingsWindow::section(const QString& id) const
+{
+    return m_sections.value(m_ids.indexOf(id));
+}
+
+void SettingsWindow::restoreDefaults()
+{
+    // Asked first, the same in every program and every section (application-requirements.md, section 5.3 rule 3);
+    // Cancel is what Enter and Esc choose.
+    QMessageBox ask(QMessageBox::Warning, tr("Restore defaults"), tr("Restore the default values on this page?"),
+                    QMessageBox::Cancel, this);
+    QPushButton* restore = ask.addButton(tr("Restore Defaults"), QMessageBox::AcceptRole);
+    ask.setDefaultButton(QMessageBox::Cancel);
+    ask.exec();
+    if (ask.clickedButton() == restore) {
+        m_sections.at(m_sidebar->currentRow())->showDefaults();
+    }
+}
+
+void SettingsWindow::cancel()
+{
+    const bool changed = std::any_of(m_sections.cbegin(), m_sections.cend(),
+                                     [](const SettingsSection* section) { return section->hasChanges(); });
+    if (!changed) {
+        reject();
+        return;
+    }
+    // The warning on Cancel, Esc and the close button (application-requirements.md, section 5.3 rule 7): Discard
+    // alone on the left, Save and Cancel on the right.
+    QMessageBox ask(QMessageBox::Warning, tr("Unsaved changes"), tr("Save the changes you made in Settings?"),
+                    QMessageBox::Save | QMessageBox::Cancel, this);
+    QPushButton* discard = ask.addButton(tr("Discard"), QMessageBox::ResetRole);
+    ask.setDefaultButton(QMessageBox::Cancel);
+    ask.setEscapeButton(QMessageBox::Cancel);
+    ask.exec();
+    if (ask.clickedButton() == discard) {
+        reject();
+    } else if (ask.clickedButton() == ask.button(QMessageBox::Save)) {
+        accept();
+    }
+}
+
+void SettingsWindow::closeEvent(QCloseEvent* event)
+{
+    // The title bar's close button is a click on Cancel, warning included (section 5.3 rule 6).
+    event->ignore();
+    cancel();
+}
+
+void SettingsWindow::accept()
+{
+    if (apply()) {
+        QDialog::accept();
+    }
+}
+
+bool SettingsWindow::apply()
+{
+    for (SettingsSection* section : std::as_const(m_sections)) {
+        if (!section->finishEditing()) {
+            return false;
+        }
+    }
+    for (SettingsSection* section : std::as_const(m_sections)) {
+        section->apply();
+        // What is saved now is what Esc compares with.
+        section->rememberFields();
+    }
+    m_map.save();
+    m_savedMap = m_map;
+    emit mapSaved(m_map);
+    showApply();
+    emit applied();
+    return true;
+}
+
+void SettingsWindow::sectionChanged(SettingsSection* section)
+{
+    // Every change takes effect at once, while the window is open (application-requirements.md 5.2)
+    section->store();
+    emit mapShown(m_map);
+    showApply();
+}
+
+void SettingsWindow::showApply()
+{
+    // Before the buttons exist, a section that changes while it is built has nothing to show yet.
+    if (m_apply == nullptr) {
+        return;
+    }
+    m_apply->setEnabled(std::any_of(m_sections.cbegin(), m_sections.cend(),
+                                    [](const SettingsSection* section) { return section->hasChanges(); }));
+}
+
+void SettingsWindow::reject()
+{
+    bool keep = false;
+    for (SettingsSection* section : std::as_const(m_sections)) {
+        if (!section->finishEditing()) {
+            return;
+        }
+        keep = keep || section->keepsOnCancel();
+    }
+    // The person chose to save an edit: what they saved is kept, with the rest, as OK does.
+    if (keep) {
+        for (SettingsSection* section : std::as_const(m_sections)) {
+            section->apply();
+        }
+        QDialog::accept();
+        return;
+    }
+    for (SettingsSection* section : std::as_const(m_sections)) {
+        section->revert();
+    }
+    // Every change since the last Apply is undone: the views show what was saved (5.3 item 4)
+    m_map = m_savedMap;
+    emit mapShown(m_map);
+    QDialog::reject();
+}
+
+void SettingsWindow::done(int result)
+{
+    m_context.settings.setValue(sizeKey, m_sizeAtFullScale);
+    m_context.settings.setValue(positionKey, pos());
+    QDialog::done(result);
+}
+
+void SettingsWindow::showEvent(QShowEvent* event)
+{
+    QDialog::showEvent(event);
+    // The title bar and frame are known now: the first size and the smallest size include them.
+    m_frame = frameAround(this);
+    keepSmallest();
+    if (m_firstTime) {
+        m_firstTime = false;
+        // Some desktops tell the title bar's size only once the window is on screen: measured and sized again then.
+        QMetaObject::invokeMethod(this, [this] {
+            const QSize frame = frameAround(this);
+            if (frame == m_frame) {
+                return;
+            }
+            m_frame = frame;
+            keepSmallest();
+            m_fitting = true;
+            resize(withinScreen(QSize(scaledSize(firstSize.width()), scaledSize(firstSize.height())) - m_frame));
+            m_sizeAtFullScale = QSizeF(size()) * 100.0 / m_context.appearance.scale();
+            m_fitting = false;
+            if (!m_context.settings.contains(positionKey)) {
+                centreOnMainWindow(this);
+            }
+        }, Qt::QueuedConnection);
+        m_fitting = true;
+        resize(withinScreen(QSize(scaledSize(firstSize.width()), scaledSize(firstSize.height())) - m_frame));
+        m_sizeAtFullScale = QSizeF(size()) * 100.0 / m_context.appearance.scale();
+        m_fitting = false;
+        // Still centred on the main window at its new size, unless it has a place of its own already.
+        if (!m_context.settings.contains(positionKey)) {
+            centreOnMainWindow(this);
+        }
+    }
+    // The button box makes OK the default as it is shown, before this: taken back, Enter never presses OK.
+    for (QPushButton* each : findChildren<QPushButton*>()) {
+        each->setDefault(false);
+    }
+}
+
+void SettingsWindow::keyPressEvent(QKeyEvent* event)
+{
+    // A lot can be changed here, over a long time: Enter never closes the window (the owner, 2 December 2026). On a
+    // push button that has the focus it presses that button; OK only when OK has the focus. A tick box or a round
+    // button is left alone, as Qt leaves it.
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+        if (auto* button = qobject_cast<QPushButton*>(focusWidget()); button != nullptr && button->isEnabled()) {
+            button->click();
+        }
+        event->accept();
+        return;
+    }
+    // Esc is a click on Cancel (section 5.3 rule 5).
+    if (event->key() == Qt::Key_Escape && event->modifiers() == Qt::NoModifier) {
+        event->accept();
+        cancel();
+        return;
+    }
+    QDialog::keyPressEvent(event);
+}
+
+void SettingsWindow::changeEvent(QEvent* event)
+{
+    QDialog::changeEvent(event);
+    if (event->type() == QEvent::FontChange) {
+        fitSidebar();
+    }
+}
+
+void SettingsWindow::fitSidebar()
+{
+    // At least 160 pixels at 100%, wider when the longest name needs it, with 12 pixels after that name
+    // (application-requirements.md, section 3.2 item 4).
+    constexpr int narrowest = 160;
+    constexpr int afterName = 12;
+    m_sidebar->setFixedWidth(qMax(scaledSize(narrowest), m_sidebar->sizeHintForColumn(0) + 2 * m_sidebar->frameWidth()
+                                                             + scaledSize(afterName)));
+}
+
+QSize SettingsWindow::withinScreen(const QSize& size) const
+{
+    return screen() == nullptr ? size : size.boundedTo(screen()->availableGeometry().size() * largestPartOfScreen);
+}
+
+void SettingsWindow::fitToScale()
+{
+    m_fitting = true;
+    QMetaObject::invokeMethod(this, [this] {
+        fitSidebar();
+        keepSmallest();
+        resizeToScale();
+        m_fitting = false;
+    }, Qt::QueuedConnection);
+}
+
+void SettingsWindow::resizeToScale()
+{
+    // From the person's own size, so that going up and down again ends where it began.
+    m_givenSize = withinScreen((m_sizeAtFullScale * m_context.appearance.scale() / 100.0).toSize());
+    layout()->activate();
+    resize(m_givenSize);
+}
+
+void SettingsWindow::keepSmallest()
+{
+    // Never more than the screen holds, so that the window can always be made to fit and its buttons stay in reach.
+    setMinimumSize(withinScreen(QSize(scaledSize(smallestSize.width()), scaledSize(smallestSize.height())) - m_frame));
+}
+
+void SettingsWindow::resizeEvent(QResizeEvent* event)
+{
+    QDialog::resizeEvent(event);
+    if (isVisible() && !m_fitting && event->size() != m_givenSize) {
+        m_sizeAtFullScale = QSizeF(event->size()) * 100.0 / m_context.appearance.scale();
+        m_givenSize = {};
+    }
+}
+
+} // namespace chrono_disk_map

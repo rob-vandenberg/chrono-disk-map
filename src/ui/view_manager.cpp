@@ -5,7 +5,8 @@
 #include "ui/app_settings.h"
 #include "ui/export_window.h"
 #include "ui/log_console.h"
-#include "ui/settings_dialog.h"
+#include "ui/settings/appearance.h"
+#include "ui/settings/settings_window.h"
 #include "ui/main_window.h"
 #include "ui/map_widget.h"
 #include "ui/view_window.h"
@@ -14,17 +15,21 @@
 #include <QAction>
 #include <QApplication>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
 #include <QMdiArea>
 #include <QMenu>
 #include <QMdiSubWindow>
 #include <QMessageBox>
+#include <QSettings>
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 1.0.29
+// view_manager.cpp 1.0.31
 
 // --- Version history ----------------------------------------------------
+// v1.0.31: Edit > Preferences... opens the Settings window; its changes are shown at once, saved by OK and Apply;
+//          closing the main window asks about unsaved settings first
 // v1.0.29: Every text through tr(); the master status follows a change of language
 // v0.3.24: More detail stops at the deepest level; the level shows in the status bar
 // v0.3.23: The log never opens by itself
@@ -67,11 +72,8 @@ ViewManager::ViewManager(MainWindow* window, AppSettings& settings)
         });
     }
     connect(window->masterScanAction, &QAction::triggered, this, &ViewManager::newMasterScan);
-    connect(window->configureAction, &QAction::triggered, this, [this] {
-        SettingsDialog dialog(m_settings, m_window);
-        if (dialog.exec() == QDialog::Accepted)
-            applySettings(dialog.settings());
-    });
+    connect(window->configureAction, &QAction::triggered, this, &ViewManager::showPreferences);
+    window->installEventFilter(this);
     connect(window->exportAction, &QAction::triggered, this, [this] {
         // The focus of the active view and everything below it, as its filter shows it (13.1.1)
         ViewWindow* view = activeView();
@@ -162,8 +164,54 @@ ViewWindow* ViewManager::openView(const QString& path)
 
 void ViewManager::applySettings(const AppSettings& settings)
 {
-    m_settings = settings;
+    showSettings(settings);
     m_settings.save();
+}
+
+void ViewManager::setAppearance(QSettings* store, chrono_disk_map::Appearance* appearance)
+{
+    m_store = store;
+    m_appearance = appearance;
+}
+
+void ViewManager::showPreferences()
+{
+    if (!m_preferences) {
+        if (!m_appearance) {
+            m_ownStore = std::make_unique<QSettings>();
+            m_ownAppearance = std::make_unique<chrono_disk_map::Appearance>(*m_ownStore);
+            m_store = m_ownStore.get();
+            m_appearance = m_ownAppearance.get();
+        }
+        // A window, not a dialog box: the map stays in use while it is open, and shows every change at once
+        // (application-requirements.md 2.2, 5.2)
+        m_preferences = new chrono_disk_map::SettingsWindow(*m_store, *m_appearance, m_settings, m_window);
+        m_preferences->setAttribute(Qt::WA_DeleteOnClose);
+        connect(m_preferences, &chrono_disk_map::SettingsWindow::mapShown, this, &ViewManager::showSettings);
+        // The window saved them already
+        connect(m_preferences, &chrono_disk_map::SettingsWindow::mapSaved, this, &ViewManager::showSettings);
+    }
+    m_preferences->show();
+    m_preferences->raise();
+    m_preferences->activateWindow();
+}
+
+bool ViewManager::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == m_window && event->type() == QEvent::Close && m_preferences && m_preferences->isVisible()) {
+        m_preferences->cancel();
+        if (m_preferences && m_preferences->isVisible()) {
+            // The person chose to stay in Settings: nothing closes
+            event->ignore();
+            return true;
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void ViewManager::showSettings(const AppSettings& settings)
+{
+    m_settings = settings;
     for (MasterScan& scan : m_scans)
         scan.scanner->setChangesDetection(m_settings.changesDetection);  // a snapshot keeps none
     m_views.removeAll(nullptr);
