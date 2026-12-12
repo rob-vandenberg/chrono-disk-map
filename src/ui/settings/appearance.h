@@ -8,9 +8,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// appearance.h 1.0.30
+// appearance.h 1.0.32
 
 // --- Version history ----------------------------------------------------
+// v1.0.32: saveTheme and saveScale, each on its own, for Settings > General
 // v1.0.30: The UI scaling, stored as appearance/scale
 // v1.0.28: Initial release: the theme part of Chrono IP Scanner's Appearance (application-requirements.md 9);
 //          the scale and the language follow in roadmap steps 22 and 24
@@ -36,6 +37,10 @@ public:
     int scale() const;
     void setScale(int percent);
     void save();
+    // Each on its own: Settings stores only what the person changed, so that a theme asked with --dark or --light
+    // for one run is never stored by an OK that did not touch it
+    void saveTheme();
+    void saveScale();
 
 signals:
     // The colours or the theme changed; what keeps colours of its own makes them again.

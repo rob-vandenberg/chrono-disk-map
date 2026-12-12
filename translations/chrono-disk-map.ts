@@ -1148,13 +1148,13 @@
 <context>
     <name>ViewManager</name>
     <message>
-        <location filename="../src/ui/view_manager.cpp" line="+137"/>
+        <location filename="../src/ui/view_manager.cpp" line="+140"/>
         <source>Cannot scan &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+102"/>
         <source>Cannot open the snapshot &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
@@ -1398,6 +1398,45 @@
     <message>
         <location line="+0"/>
         <source>Ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>chrono_disk_map::GeneralSection</name>
+    <message>
+        <location filename="../src/ui/settings/section_general.cpp" line="+51"/>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>UI scaling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Follow the system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+18"/>
+        <source>%1%</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

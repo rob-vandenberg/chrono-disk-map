@@ -1122,7 +1122,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:137
+#: ../src/ui/view_manager.cpp:140
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1130,7 +1130,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:226
+#: ../src/ui/view_manager.cpp:242
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1138,7 +1138,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:280
+#: ../src/ui/view_manager.cpp:296
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1146,17 +1146,17 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:366
+#: ../src/ui/view_manager.cpp:382
 msgctxt "ViewManager|"
 msgid "Filtering..."
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:366
+#: ../src/ui/view_manager.cpp:382
 msgctxt "ViewManager|"
 msgid "Ready"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:372
+#: ../src/ui/view_manager.cpp:388
 msgctxt "ViewManager|"
 msgid "Scanning..."
 msgstr ""
@@ -1378,6 +1378,43 @@ msgstr ""
 #: ../src/ui/view_window.cpp:706
 msgctxt "ViewWindow|"
 msgid "Ready"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:51
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Language"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:63
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Theme"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:71
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "UI scaling"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:86
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Light"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:87
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Dark"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:88
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Follow the system"
+msgstr ""
+
+#: ../src/ui/settings/section_general.cpp:89
+#: ../src/ui/settings/section_general.cpp:107
+#, qt-format
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "%1%"
 msgstr ""
 
 #: ../src/ui/settings/settings_window.cpp:145

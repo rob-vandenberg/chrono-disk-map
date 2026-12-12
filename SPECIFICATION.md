@@ -426,6 +426,17 @@ The five groups of the requirements document, in its order and with its defaults
 Check for updates (with Check Now) and Factory reset (Delete All Settings). Chrono Disk Map has no Localization
 section (the owner, Q45).
 
+1. "Language": a dropdown with the languages the program ships, each in its own words; for now only "English
+   (United States)" (the owner, Q48). Stored as `appearance/language`.
+2. "Theme": the round buttons "Light", "Dark" and "Follow the system"; a click shows the theme at once. Stored as
+   `appearance/theme`. A theme asked with `--dark` or `--light` for one run is stored only when the person picks
+   one here.
+3. "UI scaling": a slider from 50% to 200% in steps of 5%, a tick every 25%, the percentage on its right; the new
+   scale is used when the mouse button is let go (keys use it at once). Stored as `appearance/scale`.
+
+Cancel puts the theme and scale back as they were saved last. The two groups Check for updates and Factory reset come
+in roadmap step 25.
+
 ### 14.1 Geometry
 
 | Group | Control | Ends | Default |

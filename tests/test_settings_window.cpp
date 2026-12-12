@@ -18,6 +18,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QSlider>
@@ -27,9 +28,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 1.0.31
+// test_settings_window.cpp 1.0.32
 
 // --- Version history ----------------------------------------------------
+// v1.0.32: Settings > General: Language, Theme and UI scaling
 // v1.0.31: Initial release: the Settings window of application-requirements.md, with the sections of Chrono Disk Map
 
 using namespace chrono_disk_map;
@@ -77,6 +79,9 @@ private slots:
     void the_map_colours_count_as_changes();
     void a_red_filter_takes_the_new_theme_s_danger_colour();
     void closing_the_main_window_asks_about_unsaved_settings_first();
+    void general_offers_us_english_the_three_themes_and_the_scale();
+    void the_theme_and_scale_show_at_once_and_cancel_puts_them_back();
+    void apply_stores_the_theme_and_scale_that_changed_only();
 
 private:
     QTemporaryDir m_folder;
@@ -257,6 +262,66 @@ void TestSettingsWindow::closing_the_main_window_asks_about_unsaved_settings_fir
     main.close();
     QVERIFY(!main.isVisible());
     QCOMPARE(settings.levelContrast, AppSettings().levelContrast);
+}
+
+void TestSettingsWindow::general_offers_us_english_the_three_themes_and_the_scale()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    auto* language = window.findChild<QComboBox*>(QStringLiteral("language"));
+    QVERIFY(language);
+    QCOMPARE(language->count(), 1);
+    QCOMPARE(language->itemText(0), QStringLiteral("English (United States)"));
+    QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeLight"))->text(), QStringLiteral("Light"));
+    QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeDark"))->text(), QStringLiteral("Dark"));
+    QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeSystem"))->text(), QStringLiteral("Follow the system"));
+    QVERIFY(window.findChild<QRadioButton*>(QStringLiteral("themeLight"))->isChecked());
+    auto* scale = window.findChild<QSlider*>(QStringLiteral("scale"));
+    QCOMPARE(scale->minimum(), 50);
+    QCOMPARE(scale->maximum(), 200);
+    QCOMPARE(scale->singleStep(), 5);
+    QCOMPARE(scale->tickInterval(), 25);
+    QCOMPARE(scale->value(), 100);
+}
+
+void TestSettingsWindow::the_theme_and_scale_show_at_once_and_cancel_puts_them_back()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    window.findChild<QRadioButton*>(QStringLiteral("themeDark"))->click();
+    QCOMPARE(m_appearance->theme(), Theme::Dark);
+    window.findChild<QSlider*>(QStringLiteral("scale"))->setValue(150);
+    QCOMPARE(m_appearance->scale(), 150);
+    QVERIFY(buttonNamed(window, QStringLiteral("Apply"))->isEnabled());
+    answerNextBox(QStringLiteral("Discard"));
+    window.cancel();
+    QCOMPARE(m_appearance->theme(), Theme::Light);
+    QCOMPARE(m_appearance->scale(), 100);
+}
+
+void TestSettingsWindow::apply_stores_the_theme_and_scale_that_changed_only()
+{
+    m_store->remove(QStringLiteral("appearance"));
+    {
+        // Light was asked for this run (as --light does) and is left alone: OK stores no theme
+        SettingsWindow window(*m_store, *m_appearance, AppSettings());
+        window.show();
+        window.findChild<QSlider*>(QStringLiteral("levelContrast"))->setValue(33);
+        window.accept();
+        QVERIFY(!m_store->contains(QStringLiteral("appearance/theme")));
+        QVERIFY(!m_store->contains(QStringLiteral("appearance/scale")));
+        QCOMPARE(m_store->value(QStringLiteral("appearance/language")).toString(), QStringLiteral("en_US"));
+    }
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    window.findChild<QRadioButton*>(QStringLiteral("themeDark"))->click();
+    window.findChild<QSlider*>(QStringLiteral("scale"))->setValue(125);
+    buttonNamed(window, QStringLiteral("Apply"))->click();
+    QCOMPARE(m_store->value(QStringLiteral("appearance/theme")).toString(), QStringLiteral("dark"));
+    QCOMPARE(m_store->value(QStringLiteral("appearance/scale")).toInt(), 125);
+    window.findChild<QRadioButton*>(QStringLiteral("themeLight"))->click();
+    window.findChild<QSlider*>(QStringLiteral("scale"))->setValue(100);
+    window.accept();
+    AppSettings().save();
 }
 
 QTEST_MAIN(TestSettingsWindow)

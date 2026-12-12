@@ -12,9 +12,10 @@
 #include <QStyleHints>
 
 // --- Version ------------------------------------------------------------
-// appearance.cpp 1.0.30
+// appearance.cpp 1.0.32
 
 // --- Version history ----------------------------------------------------
+// v1.0.32: saveTheme and saveScale, each on its own, for Settings > General
 // v1.0.30: The UI scaling: read at the start, shown at once, stored as appearance/scale
 // v1.0.28: Initial release: the theme part of Chrono IP Scanner's Appearance (application-requirements.md 9),
 //          --dark and --light, Noto Sans 10pt and Noto Sans Mono
@@ -90,7 +91,17 @@ void Appearance::setScale(int percent)
 
 void Appearance::save()
 {
+    saveTheme();
+    saveScale();
+}
+
+void Appearance::saveTheme()
+{
     m_settings.setValue(themeKey, themeName(m_theme));
+}
+
+void Appearance::saveScale()
+{
     m_settings.setValue(scaleKey, scale());
 }
 

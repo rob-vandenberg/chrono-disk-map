@@ -292,3 +292,11 @@ remembered. Styles is one page of three groups, its swatches follow a change of 
 (P1). The old settings dialog is gone; the stored keys are unchanged. Closing the main window (or File > Exit) while Settings holds unsaved changes asks the same
 question first. General stays empty until step 24. Test:
 `test_settings_window` replaces `test_settings_dialog`. Looked at 50%, 100% and 200% in both themes.
+
+## 1.0.32 (12 December 2026)
+
+Step 24, Settings > General: "Language" (only "English (United States)" for now), "Theme" (Light, Dark, Follow the
+system) and "UI scaling" (50% to 200% in steps of 5%, ticks every 25%, used when the slider is let go), all shown at
+once and stored in `appearance` by OK and Apply; Cancel puts back what was saved. A theme asked with `--dark` or
+`--light` is stored only when the person picks one (`Appearance::saveTheme` and `saveScale`). Tests: three more in
+`test_settings_window`. Looked at 100% and 200% in both themes.

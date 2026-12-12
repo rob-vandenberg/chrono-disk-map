@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.31 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.32 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.31
+# CMakeLists.txt 1.0.32
 
 # --- Version history ----------------------------------------------------
+# v1.0.32: Settings > General: Language, Theme and UI scaling
 # v1.0.31: The Settings window (Edit > Preferences...) replaces the settings dialog
 # v1.0.30: UI scaling: every size, window and the map scale with it
 # v1.0.29: Every text translatable: the translations, the update_translations step, the language switch
