@@ -27,3 +27,22 @@ delivery level allows) when it is done. Chapter numbers refer to `SPECIFICATION.
 | 16 | 0.2.20 | Settings window Edit > Configure: the five pages with every setting working (look reworked later, the owner) (chapter 14) | Done |
 | 17 | 0.2.21 | Command line (scan, load, filter, export, autoclose), the Help menu items, a last check of every key of chapter 17 and of the main window and map against the key captures (15.2, 15.4, chapter 17) | Done |
 | 18 | 0.0.11 | Packages: `packaging/`, `.deb` and `.rpm` (R-22); brought forward after step 9 (the owner); a version of its own, as its install rule changes `CMakeLists.txt` (code) | Done |
+
+## The rework into a true Chrono application (the owner, 12 December 2026)
+
+Chrono Disk Map is brought in line with the Chrono application requirements (`application-requirements.md`) (section numbers in
+this table refer to it). Versions are 1.0.z from here on (the owner). Every step gets its own changelist and
+"Proceed". The shared code is copied from another Chrono program, Chrono IP Scanner (the most complete Chrono program), never
+rewritten (10.3). Chrono Disk Map has no Localization section (the owner, Q45).
+
+| Step | Version | What it holds | Status |
+|---|---|---|---|
+| 19 | 1.0.27 | Documents: `SPECIFICATION.md` chapters 14 and 15.2, decisions 3 (menus follow the desktop) and AB (Enter presses OK), and R-23 brought in line with the requirements document; the owner's answers on the sidebar layout, Localization, the Help menu items, the toolbar icon size and translation written in | Done |
+| 20 | 1.0.28 | Fonts and theme: Noto Sans 10pt and Noto Sans Mono carried in the package and used; Fusion with the program's own palette (Light, Dark, Follow the system) from one theme file; menus, dropdown lists, message boxes, Qt's own file dialogs and colour picker in the program's colours; every icon coloured from the palette; `--dark` and `--light`; no fixed colours outside the theme file (9, 14) | Open |
+| 21 | 1.0.29 | Translation: every static text through `tr()` (constants through `QT_TR_NOOP`), no sentences glued from pieces, the `update_translations` step (`lupdate`, `.ts`, `.pot`), the US English translator and Qt's own translations built in, the live language switch (`showLanguage`, `showTranslated`); US English only (8) | Open |
+| 22 | 1.0.30 | UI scaling: `program_scale`, `scaled_style`, `scaled_sizes`, `exact_font` copied whole; every size in the code through `scaledSize` and `whenScaled`; remembered window sizes kept at 100%; tests offscreen through `ctest` (10) | Open |
+| 23 | 1.0.31 | The Settings window: Edit > Preferences... opens "Chrono Disk Map - Settings", a resizable window with the sidebar, the page look of groups in frames, and Restore Defaults, OK, Apply and Cancel; every change takes effect at once, Cancel undoes it with the "Unsaved changes" warning, Enter never presses OK; the five pages Geometry, Animation, Behavior, Look and Styles rebuilt as sections (1 to 6) | Open |
+| 24 | 1.0.32 | The General section: Language, Theme and UI scaling, live, stored in the settings group `appearance` (7 to 10) | Open |
+| 25 | 1.0.33 | Updates, restart and factory reset: Check for updates with Check Now, the automatic check, the update dialogs (offer, download with the SHA-256 check, PackageKit install, Restart), the one restart function, Factory reset with Delete All Settings (11, 12) | Open |
+| 26 | 1.0.34 | The About window: F1 and Help > About, icon, name and version, copyright, GitHub link, Check for Update, the licence text from the package (16) | Open |
+| 27 | 1.0.35 | Last check: every window measured at the 31 scales from 50% to 200%, looked at in both themes at 50%, 100% and 200%; `./build.sh` (10.7, 10.9) | Open |

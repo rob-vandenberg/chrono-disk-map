@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- io.github.rob_vandenberg.chrono_disk_map.metainfo.xml 0.3.26
+<!-- io.github.rob_vandenberg.chrono_disk_map.metainfo.xml 1.0.27
+     v1.0.27: The release 1.0.27
      v0.3.26: The homepage link to the GitHub repository (the owner, Q42)
      v0.3.26: Initial release: the app description software centres (Discover, GNOME Software) need to list Chrono
      Disk Map as an installed program. Installed in /usr/share/metainfo by packaging/nfpm.yaml. -->
@@ -40,6 +41,7 @@
     <keyword>treemap</keyword>
   </keywords>
   <releases>
+    <release version="1.0.27" date="2026-12-12"/>
     <release version="0.3.26" date="2026-12-12"/>
   </releases>
   <content_rating type="oars-1.1"/>

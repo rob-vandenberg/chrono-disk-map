@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 0.3.26 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.27 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.3.26
+# CMakeLists.txt 1.0.27
 
 # --- Version history ----------------------------------------------------
+# v1.0.27: Version 1.0 (the owner): the rework into a true Chrono application starts with the documents
 # v0.3.26: Open containing folder selects the element in the file manager; an app description for Discover
 # v0.3.25: Every icon drawn by us, in art/
 # v0.3.24: The detail level stops at the deepest folder and shows in the status bar

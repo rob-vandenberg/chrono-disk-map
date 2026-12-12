@@ -66,8 +66,8 @@ R-14. **Export.** The shown folder and everything below it can be exported to a 
 R-15. **Snapshots.** A saved snapshot can be opened from the start dialog, by dropping it on the dialog, or from the
       command line, and shows the map as it was when it was saved (chapters 3 and 13).
 
-R-16. **Settings.** Edit > Configure offers the five pages Geometry, Animation, Behavior, Look and Styles with every
-      setting of chapter 14; the settings are kept between runs.
+R-16. **Settings.** Edit > Preferences... opens the Settings window with the sections General, Geometry, Animation,
+      Behavior, Look and Styles and every setting of chapter 14; the settings are kept between runs.
 
 R-17. **Log console.** Scan warnings (a folder that cannot be read, a changed file that disappeared) are written to a
       log console window; refusals that are normal on Linux are not. The console never opens by itself: a sign in the
@@ -97,3 +97,10 @@ R-23. **What must be identical, and what may differ** (the owner, 11 December 20
 R-24. **Running as root** (the owner, 12 December 2026). A second menu entry, "Chrono Disk Map (root)", starts the
       program as root through the desktop's password window, so the folders only root may read are measured too. As
       root it shows "(root)" in its title and never renames or trashes anything (chapter 15.5).
+
+R-25. **A true Chrono application** (the owner, 12 December 2026). Chrono Disk Map follows
+      the Chrono application requirements (`application-requirements.md`): the Settings window, the About window, language, theme,
+      UI scaling, the update check, the factory reset and the fonts. Where that document and R-23 disagree, the
+      document wins, with two exceptions: the 32 px toolbar icons stay (Q47), and there is no Localization section
+      (Q45). Every text goes through `tr()` from roadmap step 21 on; the program is US English only until the
+      translations follow later (Q48).

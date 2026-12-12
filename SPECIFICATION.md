@@ -29,8 +29,8 @@ Conventions:
 3. With no view open, the view area is plain window grey and the start dialog floats in its middle (chapter 3).
 4. Status bar, left: "Master status: Ready", or "Master status: Scanning..." while any master scan runs, or
    "Master status: Filtering..." while any view re-filters. A size grip at the right. **[Linux]** While a scan of a
-   partition's top folder runs (for example "/"), the status bar fills from left to right with a bar in the desktop
-   theme's selection colour, by the space scanned against the used space of that partition and of the real
+   partition's top folder runs (for example "/"), the status bar fills from left to right with a bar in the theme's
+   `highlight` colour, by the space scanned against the used space of that partition and of the real
    partitions mounted below it, and the text gives the share: "Master status: Scanning... 45%". The text is drawn in
    the selected-text colour over the bar and in the normal colour beyond it. Several running scans show their
    combined share. A scan of a plain folder, whose total is unknown until it ends, shows the text only. The share
@@ -41,11 +41,10 @@ Conventions:
 ### 2.1 The menu bar
 
 1. **File**: "New" (Ctrl+N) / separator / "Export to file" / separator / "Exit".
-2. **Edit**: "Configure".
+2. **Edit**: "Preferences..." (chapter 14).
 3. **Windows**: "Show Log Console" / separator / "Tile Horizontally", "Tile Vertically", "Cascade", "Minimize All",
    "Close" / separator / one item per open view, named by its path, the active one checked.
-4. **Help**: "Support website", "Check for updates", "About". For now all three do nothing; their function is
-   given later (the owner, 11 December 2026).
+4. **Help**: "Support website", "Check for updates", "About" (chapter 15.2).
 5. When a view is maximized, its minimize, restore and close buttons sit at the right end of the menu bar.
 6. Items that need a view ("Export to file", the view items of Windows) are disabled when no view is open.
 
@@ -402,35 +401,46 @@ From top to bottom inside a view window:
 2. Opening a snapshot (start dialog, drop, command line `load`) opens a view on it that behaves like a finished scan,
    without change detection; its title says "<path> - Snapshot". **[Interpretation]** for the title.
 
-## 14. Settings (Edit > Configure)
+## 14. Settings (Edit > Preferences...)
 
-A dialog "Chrono Disk Map Configuration" with five tabs, each with a small icon, and "OK" and "Cancel". OK applies
-and stores; Cancel forgets every change. Settings live in the user's configuration folder (`QSettings`).
+Edit > "Preferences..." opens the window "Chrono Disk Map - Settings". It is built exactly as
+the Chrono application requirements (`application-requirements.md`) says (the owner, 12 December 2026): a resizable window with a
+sidebar of sections on the left, the page of the chosen section on the right, and Restore Defaults, OK, Apply and
+Cancel below the page. Every change takes effect at once; OK and Apply store it, Cancel undoes it (with the "Unsaved
+changes" warning), Enter never presses OK and Esc is Cancel. A page is a column of groups, each a heading with a frame
+under it; the controls inside a frame do not repeat its heading. Every text is in sentence case. Settings live in
+the user's configuration folder (`QSettings`).
+
+The sidebar holds six sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look
+and Styles. The sidebar has no icons. **[Interpretation]** The grouping of the settings into frames below is the
+builder's (taken in autonomous mode).
+
+### 14.0 General
+
+The five groups of the requirements document, in its order and with its defaults: Language, Theme, UI scaling,
+Check for updates (with Check Now) and Factory reset (Delete All Settings). Chrono Disk Map has no Localization
+section (the owner, Q45).
 
 ### 14.1 Geometry
 
-| Setting | Control | Ends | Default |
+| Group | Control | Ends | Default |
 |---|---|---|---|
 | "Element font size" | slider | "Small" … "Big" | 25 % (about 8 pt) |
 | "Minimum element size (pixel)" | slider | "Small" … "Big" | 50 % (about 8 px) |
 | "Element proportions" | slider | "Tall" … "Wide" | 55 % |
 | "Initial detail level" | slider | "1" … "15" | 3 |
-| "Show free space on new views" | check box | | off |
-| "Show unknown space on new views" | check box | | off |
-| "Sort items" | check box | | on |
+| "Map" | check boxes "Show free space on new views" (off), "Show unknown space on new views" (off), "Sort items" (on) | | |
 
 ### 14.2 Animation
 
-| Setting | Control | Ends | Default |
+| Group | Control | Ends | Default |
 |---|---|---|---|
-| "Zoom animation duration" | slider | "Fast" … "Slow" | 55 % (about 300 ms; "Fast" end = no animation) |
-| "DynaZoom (elements do arrange during zoom)" | check box | | off |
-| "Animation smoothness (framerate)" | slider | "Smooth" … "Jerky" | 50 % (about 30 frames per second) |
-| "DynaSmooth (framerate depends on user interaction)" | check box | | on (fewer frames while the user does nothing) |
+| "Zoom animation duration" | slider, and under it the check box "DynaZoom (elements do arrange during zoom)" | "Fast" … "Slow" | 55 % (about 300 ms; "Fast" end = no animation); DynaZoom off |
+| "Animation smoothness (framerate)" | slider, and under it the check box "DynaSmooth (framerate depends on user interaction)" | "Smooth" … "Jerky" | 50 % (about 30 frames per second); DynaSmooth on (fewer frames while the user does nothing) |
 
 ### 14.3 Behavior
 
-1. Group "File System": "File system changes detection" (on). **[Linux]** The reference's "Scan Alternate Data
+1. Group "File system": "File system changes detection" (on). **[Linux]** The reference's "Scan Alternate Data
    Streams" does not exist on Linux and is left out.
 2. Group "Main window": "Flash window after scan if hidden" (on).
 3. Group "Element tooltip": "Keep open on change" (on), "Show file date and time" (off), "Show file age" (on).
@@ -438,22 +448,24 @@ and stores; Cancel forgets every change. Settings live in the user's configurati
 
 ### 14.4 Look
 
-| Setting | Control | Ends | Default |
+| Group | Control | Ends | Default |
 |---|---|---|---|
 | "Level contrast" | slider | "Flat" … "Deep" | 20 % |
 | "Border contrast" | slider | "Smooth" … "Hard" | 55 % |
 | "Hilight halo levels" | slider | "Quiet" … "Psychedelic" | 30 % |
-| "Mouse hover", "Drop shadow" | check boxes in one row | | both on |
+| "Effects" | check boxes "Mouse hover" and "Drop shadow" | | both on |
 
 ### 14.5 Styles
 
-1. At the top right: "Default view style" with the list "Flat Colors", "File Classes".
-2. Two inner tabs:
-   1. "Flat Colors": five labelled colour swatches (Drive, Folder, File (default), Free space, Unknown space); a click
-      opens the colour picker.
-   2. "File Classes": a list of classes, each a colour square and its description; a green "+" adds a class and a red
-      "x" deletes the selected one; below: "Description" (text), "Extensions" (text, separated by ";") and
-      "Class color" (a swatch). Changing the fields changes the selected class.
+The colours of the map, which belong to Chrono Disk Map alone and are not part of General > Theme (the owner, Q49).
+One page with three groups, without inner tabs:
+
+1. "Default view style": a dropdown with "Flat colors" and "File classes".
+2. "Flat colors": five labelled colour swatches (Drive, Folder, File (default), Free space, Unknown space); a click
+   opens the colour picker.
+3. "File classes": a list of classes, each a colour square and its description; "+" adds a class and "x" deletes the
+   selected one; below: "Description" (text), "Extensions" (text, separated by ";") and "Class color" (a swatch).
+   Changing the fields changes the selected class.
 
 ## 15. Log console, Help menu and command line
 
@@ -469,11 +481,10 @@ the sign disappear (the owner, 12 December 2026). The signs in the status bar ar
 ### 15.2 Help
 
 The program has no help windows: the reference's filtering, tagging and command line help are left out (the
-owner, 11 December 2026). Help > "Support website", "Check for updates" and "About" do nothing for now.
-
-1. Later, when the owner gives "About" its function, a likely content is: our own logo (from `art/`), "Chrono Disk Map", its version, "Copyright 2026 Rob Vandenberg", the licence
-   "GNU Affero General Public License version 3", the project's web address, "Built with Qt <version>", the credit
-   "Treemaps concept by Ben Shneiderman", and "OK".
+owner, 11 December 2026). Help > "About" (and F1) opens the About window of
+the Chrono application requirements (`application-requirements.md`) section 16. Help > "Check for updates" stays in the menu (the
+owner, Q50); the check itself follows section 11 of that document exactly; what the menu entry shows is settled in
+roadmap step 25. "Support website" does nothing for now.
 
 ### 15.3 Exit
 
@@ -524,6 +535,10 @@ that names the package, so software centres such as Discover list the installed 
     (the owner, 11 December 2026).
 12. The scan's progress as a bar in the status bar (2.4): the reference program shows only "Scanning..." (the owner,
     11 December 2026).
+13. The Settings window, the About window, the theme (Light, Dark, Follow the system, the program's own colours in
+    every window and menu), Noto Sans 10pt as the program's font, UI scaling, translatable texts and the update check
+    follow the Chrono application requirements (`application-requirements.md`), as in every Chrono program (the owner, 12 December
+    2026). The 32 px toolbar icons stay as in the reference program (the owner, Q47).
 
 ## 17. Keys
 

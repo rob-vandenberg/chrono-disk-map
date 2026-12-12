@@ -239,3 +239,11 @@ The app description `packaging/io.github.rob_vandenberg.chrono_disk_map.metainfo
 as its homepage (the owner, Q42); `appstreamcli validate` is clean. Folded into 0.3.26 (packaging counts as
 documentation), pushed with a safe force push, `./build.sh` PASSED (4 bare systems). The GitHub release 0.3.26 still
 holds the packages built before the link.
+
+## 1.0.27 (12 December 2026)
+
+Step 19, the documents of the rework into a true Chrono application (the owner: version 1.0). `SPECIFICATION.md`
+chapter 14 is now the Settings window of the Chrono application requirements (`application-requirements.md`) (Edit >
+Preferences..., six top-level sections General, Geometry, Animation, Behavior, Look, Styles; Styles one page with
+three groups), 15.2 and chapter 16 follow the owner's answers Q44 to Q50; `REQUIREMENTS.md` R-25; `ROADMAP.md` steps
+19 to 27 (no Localization, Q45); decisions 3 and AB marked replaced.
