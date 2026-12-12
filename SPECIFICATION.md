@@ -415,8 +415,8 @@ sidebar of sections on the left, the page of the chosen section on the right, an
 Cancel below the page. Every change takes effect at once; OK and Apply store it, Cancel undoes it (with the "Unsaved
 changes" warning), Enter never presses OK and Esc is Cancel. A page is a column of groups, each a heading with a frame
 under it; the controls inside a frame do not repeat its heading. Every text is in sentence case. Settings live in
-the user's configuration folder (`QSettings`). The window opens the first time at 760 x 600 pixels at 100%, the title bar
-included, so General shows without a scroll bar, is never smaller than that (the owner, 12 December 2026) and scales
+the user's configuration folder (`QSettings`). The window opens the first time at 760 x 563 pixels at 100%, the content only,
+without the title bar, the exact fit of General, is never smaller than that (the owner, 12 December 2026) and scales
 with the UI scaling; its size and place are remembered between runs. A page taller
 than the window scrolls.
 

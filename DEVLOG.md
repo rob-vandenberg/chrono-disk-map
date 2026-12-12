@@ -334,3 +334,10 @@ words in full, windows following the scale, frame lines at 80% to 115%; and look
 message box text above 100% wraps at the scaled width, not Qt's fixed 500 px; the Properties dialog takes its
 content's height (Qt's default stopped at two thirds of the screen and squeezed it from 170%); the colour squares on
 Settings > Styles are scaled once, not twice. Test: `test_start_dialog` checks the icon and name sizes.
+
+## 1.0.36 (12 December 2026)
+
+The Settings window's first and smallest size are 760 x 563 at 100%, the window's content only, without the title
+bar (the owner). The title bar is no longer measured and counted. Test: `test_settings_window`. Looked at Settings >
+General at 100% in both themes: at 563 the page shows a scroll bar and the bottom edge of the Factory reset frame is
+cut at the sidebar's bottom (open with the owner).

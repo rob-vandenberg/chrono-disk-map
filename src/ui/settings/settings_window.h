@@ -10,9 +10,10 @@ class QKeyEvent;
 class QShowEvent;
 
 // --- Version ------------------------------------------------------------
-// settings_window.h 1.0.33
+// settings_window.h 1.0.36
 
 // --- Version history ----------------------------------------------------
+// v1.0.36: The title bar no longer counted in the first and smallest size
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
 // v1.5.131: cancel() and closeEvent: the Unsaved changes warning (changelist CO)
@@ -97,8 +98,6 @@ private:
     QSizeF m_sizeAtFullScale; // the person's own, as it is at 100%
     QSize m_givenSize;        // the one given for a scale, which is not the person's
     bool m_fitting = false;
-    bool m_firstTime = false; // no size kept yet: the first size, the title bar included, at the first show
-    QSize m_frame;            // the title bar and frame around the window, once it shows
 };
 
 } // namespace chrono_disk_map

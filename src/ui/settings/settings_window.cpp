@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.35
+// settings_window.cpp 1.0.36
 
 // --- Version history ----------------------------------------------------
+// v1.0.36: First and smallest 760 x 563 at 100%, the content only, without the title bar
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
 // v1.5.131: A window; its title without the version; the sidebar at least 160 px; the Restore defaults question and
@@ -61,10 +62,10 @@ namespace {
 
 constexpr QLatin1StringView sizeKey("settings-window/size-at-full-scale");
 constexpr QLatin1StringView positionKey("settings-window/position");
-// At 100%, the title bar included (application-requirements.md 2.2 item 3: each program chooses its own); General
-// opens without a scroll bar (the owner, 12 December 2026).
-constexpr QSize firstSize(760, 600);
-constexpr QSize smallestSize(760, 600);
+// At 100%, the window's content only, without the title bar (application-requirements.md 2.2 item 3: each program
+// chooses its own); General fits exactly, without a scroll bar (the owner, 12 December 2026).
+constexpr QSize firstSize(760, 563);
+constexpr QSize smallestSize(760, 563);
 constexpr double largestPartOfScreen = 0.9;
 
 } // namespace
@@ -156,7 +157,6 @@ SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, cons
         restore->setText(tr("Restore Defaults"));
         fitSidebar();
     });
-    m_firstTime = !context.settings.contains(sizeKey);
     m_sizeAtFullScale = context.settings.value(sizeKey, QSizeF(firstSize)).toSizeF();
     // A size the settings file lost or damaged gives the first size.
     if (m_sizeAtFullScale.isEmpty()) {
@@ -315,36 +315,7 @@ void SettingsWindow::done(int result)
 void SettingsWindow::showEvent(QShowEvent* event)
 {
     QDialog::showEvent(event);
-    // The title bar and frame are known now: the first size and the smallest size include them.
-    m_frame = frameAround(this);
     keepSmallest();
-    if (m_firstTime) {
-        m_firstTime = false;
-        // Some desktops tell the title bar's size only once the window is on screen: measured and sized again then.
-        QMetaObject::invokeMethod(this, [this] {
-            const QSize frame = frameAround(this);
-            if (frame == m_frame) {
-                return;
-            }
-            m_frame = frame;
-            keepSmallest();
-            m_fitting = true;
-            resize(withinScreen(QSize(scaledSize(firstSize.width()), scaledSize(firstSize.height())) - m_frame));
-            m_sizeAtFullScale = QSizeF(size()) * 100.0 / m_context.appearance.scale();
-            m_fitting = false;
-            if (!m_context.settings.contains(positionKey)) {
-                centreOnMainWindow(this);
-            }
-        }, Qt::QueuedConnection);
-        m_fitting = true;
-        resize(withinScreen(QSize(scaledSize(firstSize.width()), scaledSize(firstSize.height())) - m_frame));
-        m_sizeAtFullScale = QSizeF(size()) * 100.0 / m_context.appearance.scale();
-        m_fitting = false;
-        // Still centred on the main window at its new size, unless it has a place of its own already.
-        if (!m_context.settings.contains(positionKey)) {
-            centreOnMainWindow(this);
-        }
-    }
     // The button box makes OK the default as it is shown, before this: taken back, Enter never presses OK.
     for (QPushButton* each : findChildren<QPushButton*>()) {
         each->setDefault(false);
@@ -417,7 +388,7 @@ void SettingsWindow::resizeToScale()
 void SettingsWindow::keepSmallest()
 {
     // Never more than the screen holds, so that the window can always be made to fit and its buttons stay in reach.
-    setMinimumSize(withinScreen(QSize(scaledSize(smallestSize.width()), scaledSize(smallestSize.height())) - m_frame));
+    setMinimumSize(withinScreen(QSize(scaledSize(smallestSize.width()), scaledSize(smallestSize.height()))));
 }
 
 void SettingsWindow::resizeEvent(QResizeEvent* event)
