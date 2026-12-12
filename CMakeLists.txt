@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.27 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.28 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.27
+# CMakeLists.txt 1.0.28
 
 # --- Version history ----------------------------------------------------
+# v1.0.28: The program's own theme and fonts: the shared Chrono theme and style files, Noto Sans, the theme icons
 # v1.0.27: Version 1.0 (the owner): the rework into a true Chrono application starts with the documents
 # v0.3.26: Open containing folder selects the element in the file manager; an app description for Discover
 # v0.3.25: Every icon drawn by us, in art/
@@ -118,8 +119,38 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/view_manager.h
     src/ui/view_window.cpp
     src/ui/view_window.h
+    src/ui/indented_menu_style.cpp
+    src/ui/indented_menu_style.h
+    src/ui/toolbar_icon.cpp
+    src/ui/toolbar_icon.h
+    src/ui/settings/appearance.cpp
+    src/ui/settings/appearance.h
+    src/ui/settings/exact_font.cpp
+    src/ui/settings/exact_font.h
+    src/ui/settings/program_scale.cpp
+    src/ui/settings/program_scale.h
+    src/ui/settings/scaled_sizes.cpp
+    src/ui/settings/scaled_sizes.h
+    src/ui/settings/scaled_style.cpp
+    src/ui/settings/scaled_style.h
+    src/ui/settings/theme.cpp
+    src/ui/settings/theme.h
+    src/ui/settings/theme_painter.cpp
+    src/ui/settings/theme_painter.h
 )
+# The shared Chrono files (src/ui/settings/, copied whole) include each other as "settings/..." from src/ui
+target_include_directories(chrono_disk_map_ui PUBLIC src/ui)
 target_link_libraries(chrono_disk_map_ui PUBLIC chrono_disk_map_core Qt6::DBus Qt6::Widgets)
+# The program's own fonts, Noto Sans and Noto Sans Mono (application-requirements.md 14)
+qt_add_resources(chrono_disk_map_ui "fonts" PREFIX "/fonts" BASE fonts FILES
+    fonts/NotoSans-Regular.ttf
+    fonts/NotoSans-Bold.ttf
+    fonts/NotoSansMono-Regular.ttf
+)
+# The icons Qt asks the style for (OK, Cancel, Close, message boxes, file dialogs), once per theme (9.4)
+file(GLOB chrono_disk_map_theme_icons RELATIVE "${PROJECT_SOURCE_DIR}" CONFIGURE_DEPENDS
+    "${PROJECT_SOURCE_DIR}/art/icons-dark/*.svg" "${PROJECT_SOURCE_DIR}/art/icons-light/*.svg")
+qt_add_resources(chrono_disk_map_ui "theme_icons" PREFIX "/" FILES ${chrono_disk_map_theme_icons})
 qt_add_resources(chrono_disk_map_ui "icons" PREFIX "/" BASE art FILES
     art/icon-dismiss.svg
     art/icon-export-delete.svg

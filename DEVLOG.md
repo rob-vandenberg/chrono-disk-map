@@ -247,3 +247,14 @@ chapter 14 is now the Settings window of the Chrono application requirements (`a
 Preferences..., six top-level sections General, Geometry, Animation, Behavior, Look, Styles; Styles one page with
 three groups), 15.2 and chapter 16 follow the owner's answers Q44 to Q50; `REQUIREMENTS.md` R-25; `ROADMAP.md` steps
 19 to 27 (no Localization, Q45); decisions 3 and AB marked replaced.
+
+## 1.0.28 (12 December 2026)
+
+Step 20, fonts and theme. Noto Sans 10pt is the program's font and Noto Sans Mono the export window's, both built in;
+their licence ships in the packages. The shared Chrono files (theme, theme painter, scaled style, program scale,
+scaled sizes, exact font, toolbar icons, indented menus) are copied whole from Chrono IP Scanner; Fusion with the
+program's own palette, Light, Dark or Follow the system, stored as `appearance/theme` (default `system`, no control
+until step 24); `--dark` and `--light` for one run. Menus and dropdown lists in `menu_base`; Qt's own file dialogs
+and colour picker; the start dialog's white, the green and red signs of the file classes and the red filter text
+now come from the theme. Tests: `test_appearance`; `test_views` follows the danger colour. Two reviewers: nothing
+real.

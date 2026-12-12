@@ -1,4 +1,5 @@
 #include "ui/export_window.h"
+#include "ui/settings/appearance.h"
 
 #include "core/export_configurations.h"
 #include "core/filter_run.h"
@@ -11,7 +12,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileDialog>
-#include <QFontDatabase>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -29,9 +29,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 0.3.25
+// export_window.cpp 1.0.28
 
 // --- Version history ----------------------------------------------------
+// v1.0.28: Noto Sans Mono for the preview and the template (application-requirements.md 14)
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.2.19: The snapshot is written as a binary file
 // v0.2.18: Initial release
@@ -176,7 +177,7 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
     m_preview = new QPlainTextEdit(this);
     m_preview->setReadOnly(true);
     m_preview->setLineWrapMode(QPlainTextEdit::NoWrap);
-    m_preview->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    m_preview->setFont(chrono_disk_map::monospacedFont());
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(4, 0, 4, 4);
@@ -227,7 +228,7 @@ ExportWindow::~ExportWindow() = default;
 QPlainTextEdit* ExportWindow::makeTemplateEditor()
 {
     auto* editor = new QPlainTextEdit(this);
-    editor->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    editor->setFont(chrono_disk_map::monospacedFont());
     editor->setLineWrapMode(QPlainTextEdit::NoWrap);
     editor->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(editor, &QWidget::customContextMenuRequested, this,

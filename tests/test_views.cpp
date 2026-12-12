@@ -1,6 +1,7 @@
 #include "core/launcher.h"
 #include "core/root_mode.h"
 #include "core/scanner.h"
+#include "ui/settings/theme.h"
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
 #include "ui/file_manager.h"
@@ -39,9 +40,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 0.3.26
+// test_views.cpp 1.0.28
 
 // --- Version history ----------------------------------------------------
+// v1.0.28: A filter that cannot be read turns the theme's danger colour
 // v0.3.26: Open containing folder asks the file manager to show the element itself
 // v0.3.25: Every icon is our own and shows without a desktop theme
 // v0.3.24: More detail stops at the deepest level; the level shows in the status bar
@@ -339,13 +341,13 @@ void TestViews::the_filter_shows_only_what_matches_and_keeps_the_last_valid_one(
     // A filter that cannot be read turns red and leaves the last valid one applied (8.6.9)
     field->setText(QStringLiteral(">5 lightyears"));
     QTest::keyClick(field, Qt::Key_Return);
-    QCOMPARE(field->palette().color(QPalette::Text), QColor(Qt::red));
+    QCOMPARE(field->palette().color(QPalette::Text), chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
     QCOMPARE(view->appliedFilter(), QStringLiteral("*.JPG"));
     QCOMPARE(view->map()->shownSize(tree.root()), pictures);
     // Nothing matches: one block, the focus with 0b (8.4)
     field->setText(QStringLiteral("*.nothing"));
     QTest::keyClick(field, Qt::Key_Return);
-    QVERIFY(field->palette().color(QPalette::Text) != QColor(Qt::red));
+    QVERIFY(field->palette().color(QPalette::Text) != chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
     QTRY_VERIFY_WITH_TIMEOUT(!view->isFiltering(), 10000);
     QCOMPARE(view->map()->layout().blocks.size(), std::size_t(1));
     QCOMPARE(view->map()->layout().blocks.front().kind, MapBlock::Kind::closedFolder);

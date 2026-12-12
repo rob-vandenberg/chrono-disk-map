@@ -1,4 +1,5 @@
 #include "ui/settings_dialog.h"
+#include "ui/settings/theme.h"
 
 #include <QCheckBox>
 #include <QColorDialog>
@@ -20,9 +21,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_dialog.cpp 0.3.25
+// settings_dialog.cpp 1.0.28
 
 // --- Version history ----------------------------------------------------
+// v1.0.28: The theme's colours: no fixed colours, no style sheets (application-requirements.md 9.2)
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.23: "Popup log console on event" is gone: the log never opens by itself
 // v0.2.20: Initial release
@@ -33,7 +35,7 @@ QIcon colourIcon(const QColor& colour)
     QPixmap square(14, 14);
     square.fill(colour);
     QPainter painter(&square);
-    painter.setPen(Qt::black);
+    painter.setPen(chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::FieldBorder));
     painter.drawRect(0, 0, 13, 13);
     return QIcon(square);
 }
@@ -246,18 +248,24 @@ QWidget* SettingsDialog::createStylesTab()
     add->setObjectName(QStringLiteral("addClass"));
     add->setText(QStringLiteral("+"));
     add->setToolTip(QStringLiteral("Add a class"));
-    add->setStyleSheet(QStringLiteral("color: green; font-weight: bold;"));
+    // The sign in the theme's text colour, bold; no colours or fonts in style sheets (application-requirements.md 9.2)
+    QFont bold = add->font();
+    bold.setBold(true);
+    add->setFont(bold);
     auto* remove = new QToolButton(classes);
     remove->setObjectName(QStringLiteral("deleteClass"));
     remove->setText(QStringLiteral("x"));
     remove->setToolTip(QStringLiteral("Delete the selected class"));
-    remove->setStyleSheet(QStringLiteral("color: red; font-weight: bold;"));
+    remove->setFont(bold);
+    QPalette danger = remove->palette();
+    danger.setColor(QPalette::ButtonText, chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
+    remove->setPalette(danger);
     m_classDescription = new QLineEdit(classes);
     m_classDescription->setObjectName(QStringLiteral("classDescription"));
     m_classExtensions = new QLineEdit(classes);
     m_classExtensions->setObjectName(QStringLiteral("classExtensions"));
     m_classExtensions->setPlaceholderText(QStringLiteral("jpg;png;gif"));
-    m_classColour = makeSwatch("classColour", Qt::white);
+    m_classColour = makeSwatch("classColour", chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Base));
     auto* listButtons = new QVBoxLayout;
     listButtons->addWidget(add);
     listButtons->addWidget(remove);
@@ -324,7 +332,7 @@ void SettingsDialog::showSelectedClass()
     m_classColour->setEnabled(any);
     m_classDescription->setText(any ? m_fileClasses[row].description : QString());
     m_classExtensions->setText(any ? m_fileClasses[row].extensions.join(QLatin1Char(';')) : QString());
-    paintSwatch(m_classColour, any ? m_fileClasses[row].colour : QColor(Qt::white));
+    paintSwatch(m_classColour, any ? m_fileClasses[row].colour : chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Base));
 }
 
 void SettingsDialog::changeSelectedClass()

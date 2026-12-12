@@ -6,9 +6,10 @@
 # Copyright (C) 2026 Rob Vandenberg
 #
 # --- Version ------------------------------------------------------------
-# build_in_container.sh 0.0.10
+# build_in_container.sh 1.0.28
 #
 # --- Version history ----------------------------------------------------
+# v1.0.28: The program's own fonts (Noto Sans, Noto Sans Mono) are built in; their licence ships beside Qt's
 # v0.0.10: Initial release
 #
 # Runs inside the builder image, started by build.sh. /src is the project, read only; /out receives the program
@@ -31,7 +32,7 @@ stop() {
 # Only what a build needs is copied in, never the whole folder.
 rm -rf /work
 mkdir -p /work
-tar -C /src -cf - CMakeLists.txt LICENSE src art packaging | tar -C /work -xf -
+tar -C /src -cf - CMakeLists.txt LICENSE src art fonts packaging | tar -C /work -xf -
 
 cmake -S /work -B /work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCHRONO_DISK_MAP_BUILD_TESTS=OFF \
     -DCMAKE_PREFIX_PATH="$QT" -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
@@ -112,6 +113,7 @@ licence() {
 }
 licence qt /work/packaging/licences/LGPL-3.0.txt /work/packaging/licences/GPL-3.0.txt \
     /work/packaging/licences/GPL-2.0.txt "$QT"/sbom/*.spdx*
+licence noto-fonts /work/fonts/OFL.txt
 find "$LICENCES" -type f -exec chmod 0644 {} +
 
 # The program starts here, with no screen, and keeps running: a first check before the packages.

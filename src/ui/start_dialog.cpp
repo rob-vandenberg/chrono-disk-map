@@ -23,9 +23,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 0.2.19
+// start_dialog.cpp 1.0.28
 
 // --- Version history ----------------------------------------------------
+// v1.0.28: The drop area has the theme's base colour (application-requirements.md 9.2)
 // v0.2.19: Opening a snapshot: chosen, typed or dropped; a file that is no snapshot is refused
 // v0.0.7: Initial release
 
@@ -138,10 +139,9 @@ QWidget* StartDialog::createSnapshotsTab()
     auto* page = new QWidget(this);
     auto* area = new QLabel(QStringLiteral("Drop here a snapshot, or choose one"), page);
     area->setAlignment(Qt::AlignCenter);
+    // The drop area has the theme's base colour, and follows a change of theme by itself
     area->setAutoFillBackground(true);
-    QPalette white = area->palette();
-    white.setColor(QPalette::Window, Qt::white);
-    area->setPalette(white);
+    area->setBackgroundRole(QPalette::Base);
     area->setFrameShape(QFrame::StyledPanel);
     area->setAcceptDrops(true);
     area->installEventFilter(this);

@@ -9,6 +9,7 @@
 #include "ui/app_settings.h"
 #include "ui/file_clipboard.h"
 #include "ui/file_manager.h"
+#include "ui/settings/theme.h"
 #include "ui/map_widget.h"
 #include "ui/properties_dialog.h"
 #include "ui/status_progress.h"
@@ -34,9 +35,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 0.3.26
+// view_window.cpp 1.0.28
 
 // --- Version history ----------------------------------------------------
+// v1.0.28: A filter that cannot be read turns the theme's danger colour
 // v0.3.26: Open containing folder selects the element in the file manager
 // v0.3.25: Every icon is drawn by us, none taken from the desktop's theme
 // v0.3.24: The detail level stops at the deepest level below the focus
@@ -247,7 +249,7 @@ void ViewWindow::applyFilter()
     QPalette colours = m_filter->palette();
     if (!filter.parse(text, classes)) {
         // A condition that cannot be read: the text turns red, the last valid filter stays (8.6.9)
-        colours.setColor(QPalette::Text, Qt::red);
+        colours.setColor(QPalette::Text, chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
         m_filter->setPalette(colours);
         return;
     }
@@ -597,7 +599,7 @@ void ViewWindow::settingsChanged()
             // The class it names is gone: the text turns red and the last valid filter stays, as for a filter that
             // cannot be read (8.6.9)
             QPalette colours = m_filter->palette();
-            colours.setColor(QPalette::Text, Qt::red);
+            colours.setColor(QPalette::Text, chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Danger));
             m_filter->setPalette(colours);
             m_filterButton->setEnabled(true);
         }
