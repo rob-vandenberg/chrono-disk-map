@@ -19,9 +19,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_styles.cpp 1.0.31
+// section_styles.cpp 1.0.35
 
 // --- Version history ----------------------------------------------------
+// v1.0.35: The colour squares 14 px at 100% at every scale: made at the scaled size they were scaled twice
 // v1.0.31: Initial release, from the Styles tab of the former settings dialog: one page with three groups
 //          (SPECIFICATION.md 14.5); the swatches follow a change of theme (P1, the owner, Q52)
 
@@ -31,13 +32,16 @@ namespace {
 
 QIcon colourIcon(const QColor& colour)
 {
-    // 14 px at 100%, its outline in the theme's field border colour
-    const int side = scaledSize(14);
+    // 14 px, its outline in the theme's field border colour. The style draws a button's icon as at 100% and scales
+    // the drawing: a square made at the scaled size came out scaled twice (4 px at 50%, 32 px at 200%).
+    constexpr int side = 14;
     QPixmap square(side, side);
     square.fill(colour);
-    QPainter painter(&square);
-    painter.setPen(themeColour(ThemeColour::FieldBorder));
-    painter.drawRect(0, 0, side - 1, side - 1);
+    {
+        QPainter painter(&square);
+        painter.setPen(themeColour(ThemeColour::FieldBorder));
+        painter.drawRect(0, 0, side - 1, side - 1);
+    }
     return QIcon(square);
 }
 

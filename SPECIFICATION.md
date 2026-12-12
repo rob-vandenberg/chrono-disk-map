@@ -8,7 +8,9 @@ Conventions:
 
 1. "The program" is Chrono Disk Map. Texts in quotes are shown to the user exactly like that.
 2. Sizes in pixels are sizes at 100 % UI scaling; everything, the map included, scales with the UI scaling (the owner,
-   Q54). The start dialog is 520 x 350 at 100 % (the owner, Q55).
+   Q54). The start dialog is 520 x 350 at 100 % (the owner, Q55). Every window was measured at the 31 scales from
+   50 % to 200 % in both themes (step 27): every control as large as it asks, every word in full, every window but
+   the main window growing and shrinking with the scale, never past the screen.
 3. Colours are given as `#rrggbb`. A colour marked "about" was measured from a capture and may be tuned by eye.
 4. **[Interpretation]** marks behaviour the captures do not show directly; it is the builder's reading of the
    reference program, taken under the owner's "Proceed", and listed in `HANDOVER.md` for his review.
@@ -86,7 +88,8 @@ Opens at program start when no command line scan is given, and at File > New / C
 
 ### 3.1 Tab "Drives or Paths"
 
-1. A white area with a grid of large icons (32 x 32) with a label under each, four per row, a vertical scroll bar
+1. A white area with a grid of large icons (64 x 64) with a label under each, 120 wide; a longer label is cut with
+   "…" (the owner, 12 December 2026). Four per row, a vertical scroll bar
    when needed. **[Linux]** The entries, in this order:
    1. One entry per real disk partition that is mounted, sorted by mount point: its icon by kind (hard disk, solid
       state, removable/USB, optical disc), its label "<file system label> (<mount point>)", or "(<mount point>)"
@@ -412,8 +415,9 @@ sidebar of sections on the left, the page of the chosen section on the right, an
 Cancel below the page. Every change takes effect at once; OK and Apply store it, Cancel undoes it (with the "Unsaved
 changes" warning), Enter never presses OK and Esc is Cancel. A page is a column of groups, each a heading with a frame
 under it; the controls inside a frame do not repeat its heading. Every text is in sentence case. Settings live in
-the user's configuration folder (`QSettings`). The window opens the first time at 760 x 560 pixels at 100%, is never
-smaller than 600 x 420 and scales with the UI scaling; its size and place are remembered between runs. A page taller
+the user's configuration folder (`QSettings`). The window opens the first time at 760 x 600 pixels at 100%, the title bar
+included, so General shows without a scroll bar, is never smaller than that (the owner, 12 December 2026) and scales
+with the UI scaling; its size and place are remembered between runs. A page taller
 than the window scrolls.
 
 The sidebar holds six sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look

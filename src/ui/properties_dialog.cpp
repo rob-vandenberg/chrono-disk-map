@@ -9,15 +9,20 @@
 #include <QDialogButtonBox>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QGuiApplication>
 #include <QLabel>
 #include <QLocale>
 #include <QMimeDatabase>
+#include <QScreen>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 // --- Version ------------------------------------------------------------
-// properties_dialog.cpp 1.0.30
+// properties_dialog.cpp 1.0.35
 
 // --- Version history ----------------------------------------------------
+// v1.0.35: As high as its content: Qt's own size stopped at two thirds of the screen and squeezed it from 170% on
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(); the number of items with its plural form
 // v0.1.16: Initial release
@@ -99,6 +104,13 @@ PropertiesDialog::PropertiesDialog(const FileTree& tree, NodeIndex node, QWidget
     layout->addLayout(form);
     layout->addWidget(buttons);
     chrono_disk_map::setScaledMinimumWidth(this, 420);
+    // As high as its content at that width: Qt's own size for a new window stops at two thirds of the screen, which
+    // squeezed the dialog from 170% on. Never higher than the screen.
+    ensurePolished();
+    layout->activate();
+    const int height = layout->totalHeightForWidth(minimumWidth());
+    const QScreen* screen = QGuiApplication::primaryScreen();
+    resize(minimumWidth(), screen != nullptr ? std::min(height, screen->availableGeometry().height()) : height);
 }
 
 QString PropertiesDialog::valueOf(const QString& label) const

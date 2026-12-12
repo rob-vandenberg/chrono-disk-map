@@ -853,92 +853,92 @@ msgctxt "MapWidget|"
 msgid "%1: "
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:45
+#: ../src/ui/properties_dialog.cpp:50
 #, qt-format
 msgctxt "PropertiesDialog|"
 msgid "%1 (%2 bytes)"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:62
+#: ../src/ui/properties_dialog.cpp:67
 #, qt-format
 msgctxt "PropertiesDialog|"
 msgid "Properties - %1"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:74
+#: ../src/ui/properties_dialog.cpp:79
 msgctxt "PropertiesDialog|"
 msgid "Name:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:75
+#: ../src/ui/properties_dialog.cpp:80
 msgctxt "PropertiesDialog|"
 msgid "Place:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:78
+#: ../src/ui/properties_dialog.cpp:83
 #, qt-format
 msgctxt "PropertiesDialog|"
 msgid "Link to %1"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:81
+#: ../src/ui/properties_dialog.cpp:86
 msgctxt "PropertiesDialog|"
 msgid "Kind:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:82
+#: ../src/ui/properties_dialog.cpp:87
 msgctxt "PropertiesDialog|"
 msgid "Size:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:83
+#: ../src/ui/properties_dialog.cpp:88
 msgctxt "PropertiesDialog|"
 msgid "Size on disk:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:85
+#: ../src/ui/properties_dialog.cpp:90
 msgctxt "PropertiesDialog|"
 msgid "Contains:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:85
+#: ../src/ui/properties_dialog.cpp:90
 msgctxt "PropertiesDialog|"
 msgid "%Ln item(s)"
 msgid_plural "%Ln item(s)"
 msgstr[0] ""
 
-#: ../src/ui/properties_dialog.cpp:87 ../src/ui/properties_dialog.cpp:90
+#: ../src/ui/properties_dialog.cpp:92 ../src/ui/properties_dialog.cpp:95
 msgctxt "PropertiesDialog|"
 msgid "Owner:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:87
+#: ../src/ui/properties_dialog.cpp:92
 #, qt-format
 msgctxt "PropertiesDialog|"
 msgid "%1 (group %2)"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:88
+#: ../src/ui/properties_dialog.cpp:93
 msgctxt "PropertiesDialog|"
 msgid "Permissions:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:90
+#: ../src/ui/properties_dialog.cpp:95
 msgctxt "PropertiesDialog|"
 msgid "(no longer on the disk)"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:92
+#: ../src/ui/properties_dialog.cpp:97
 msgctxt "PropertiesDialog|"
 msgid "Created:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:93
+#: ../src/ui/properties_dialog.cpp:98
 msgctxt "PropertiesDialog|"
 msgid "Modified:"
 msgstr ""
 
-#: ../src/ui/properties_dialog.cpp:94
+#: ../src/ui/properties_dialog.cpp:99
 msgctxt "PropertiesDialog|"
 msgid "Accessed:"
 msgstr ""
@@ -1015,73 +1015,73 @@ msgctxt "Snapshot|"
 msgid "The snapshot is damaged."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:65
+#: ../src/ui/start_dialog.cpp:67
 msgctxt "StartDialog|"
 msgid "No path was given."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:68
+#: ../src/ui/start_dialog.cpp:70
 msgctxt "StartDialog|"
 msgid "The path does not exist."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:70
+#: ../src/ui/start_dialog.cpp:72
 msgctxt "StartDialog|"
 msgid "The path is not a folder."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:72
+#: ../src/ui/start_dialog.cpp:74
 msgctxt "StartDialog|"
 msgid "You have no permission to read this folder."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:84 ../src/ui/start_dialog.cpp:221
-#: ../src/ui/start_dialog.cpp:251
+#: ../src/ui/start_dialog.cpp:86 ../src/ui/start_dialog.cpp:231
+#: ../src/ui/start_dialog.cpp:261
 msgctxt "StartDialog|"
 msgid "Choose your Space"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:85
+#: ../src/ui/start_dialog.cpp:87
 msgctxt "StartDialog|"
 msgid "Drives or Paths"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:86
+#: ../src/ui/start_dialog.cpp:88
 msgctxt "StartDialog|"
 msgid "Snapshots"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:87
+#: ../src/ui/start_dialog.cpp:89
 msgctxt "StartDialog|"
 msgid "A folder"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:88
+#: ../src/ui/start_dialog.cpp:90
 msgctxt "StartDialog|"
 msgid "Path:"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:89 ../src/ui/start_dialog.cpp:92
+#: ../src/ui/start_dialog.cpp:91 ../src/ui/start_dialog.cpp:94
 msgctxt "StartDialog|"
 msgid "Start"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:90
+#: ../src/ui/start_dialog.cpp:92
 msgctxt "StartDialog|"
 msgid "Drop here a snapshot, or choose one"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:91
+#: ../src/ui/start_dialog.cpp:93
 msgctxt "StartDialog|"
 msgid "File:"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:207
+#: ../src/ui/start_dialog.cpp:217
 msgctxt "StartDialog|"
 msgid "Choose a folder to scan"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:222
+#: ../src/ui/start_dialog.cpp:232
 #, qt-format
 msgctxt "StartDialog|"
 msgid ""
@@ -1089,27 +1089,27 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:232
+#: ../src/ui/start_dialog.cpp:242
 msgctxt "StartDialog|"
 msgid "Choose a snapshot"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:234
+#: ../src/ui/start_dialog.cpp:244
 msgctxt "StartDialog|"
 msgid "Snapshots (*.cdmsnap)"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:245
+#: ../src/ui/start_dialog.cpp:255
 msgctxt "StartDialog|"
 msgid "Please choose a snapshot file."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:247
+#: ../src/ui/start_dialog.cpp:257
 msgctxt "StartDialog|"
 msgid "The file does not exist."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:252
+#: ../src/ui/start_dialog.cpp:262
 #, qt-format
 msgctxt "StartDialog|"
 msgid ""
@@ -1490,111 +1490,111 @@ msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Reset"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:150
+#: ../src/ui/settings/settings_window.cpp:151
 #, qt-format
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "%1 - Settings"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:155
-#: ../src/ui/settings/settings_window.cpp:198
+#: ../src/ui/settings/settings_window.cpp:156
+#: ../src/ui/settings/settings_window.cpp:199
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore Defaults"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:196
+#: ../src/ui/settings/settings_window.cpp:197
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore defaults"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:196
+#: ../src/ui/settings/settings_window.cpp:197
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore the default values on this page?"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:216
+#: ../src/ui/settings/settings_window.cpp:217
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Unsaved changes"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:216
+#: ../src/ui/settings/settings_window.cpp:217
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Save the changes you made in Settings?"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:218
+#: ../src/ui/settings/settings_window.cpp:219
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Discard"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:103
+#: ../src/ui/settings/section_styles.cpp:107
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Drive"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:104
+#: ../src/ui/settings/section_styles.cpp:108
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Folder"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:105
+#: ../src/ui/settings/section_styles.cpp:109
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "File (default)"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:106
+#: ../src/ui/settings/section_styles.cpp:110
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Free space"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:107
+#: ../src/ui/settings/section_styles.cpp:111
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Unknown space"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:171
+#: ../src/ui/settings/section_styles.cpp:175
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "New class"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:193
+#: ../src/ui/settings/section_styles.cpp:197
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Default view style"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:194
-#: ../src/ui/settings/section_styles.cpp:196
+#: ../src/ui/settings/section_styles.cpp:198
+#: ../src/ui/settings/section_styles.cpp:200
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Flat colors"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:195
 #: ../src/ui/settings/section_styles.cpp:199
+#: ../src/ui/settings/section_styles.cpp:203
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "File classes"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:200
+#: ../src/ui/settings/section_styles.cpp:204
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Add a class"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:201
+#: ../src/ui/settings/section_styles.cpp:205
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Delete the selected class"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:202
+#: ../src/ui/settings/section_styles.cpp:206
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Description"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:203
+#: ../src/ui/settings/section_styles.cpp:207
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Extensions"
 msgstr ""
 
-#: ../src/ui/settings/section_styles.cpp:204
+#: ../src/ui/settings/section_styles.cpp:208
 msgctxt "chrono_disk_map::StylesSection|"
 msgid "Class color"
 msgstr ""

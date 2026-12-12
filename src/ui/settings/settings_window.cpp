@@ -32,7 +32,7 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.33
+// settings_window.cpp 1.0.35
 
 // --- Version history ----------------------------------------------------
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
@@ -61,9 +61,10 @@ namespace {
 
 constexpr QLatin1StringView sizeKey("settings-window/size-at-full-scale");
 constexpr QLatin1StringView positionKey("settings-window/position");
-// At 100%, the title bar included (application-requirements.md 2.2 item 3: each program chooses its own).
-constexpr QSize firstSize(760, 560);
-constexpr QSize smallestSize(600, 420);
+// At 100%, the title bar included (application-requirements.md 2.2 item 3: each program chooses its own); General
+// opens without a scroll bar (the owner, 12 December 2026).
+constexpr QSize firstSize(760, 600);
+constexpr QSize smallestSize(760, 600);
 constexpr double largestPartOfScreen = 0.9;
 
 } // namespace

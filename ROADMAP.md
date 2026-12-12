@@ -45,5 +45,5 @@ rewritten (10.3). Chrono Disk Map has no Localization section (the owner, Q45).
 | 24 | 1.0.32 | The General section: Language, Theme and UI scaling, live, stored in the settings group `appearance` (7 to 10) | Done |
 | 25 | 1.0.33 | Updates, restart and factory reset: Check for updates with Check Now, the automatic check, the update dialogs (offer, download with the SHA-256 check, PackageKit install, Restart), the one restart function, Factory reset with Delete All Settings (11, 12) | Done |
 | 26 | 1.0.34 | The About window: F1 and Help > About, icon, name and version, copyright, GitHub link, Check for Update, the licence text from the package (16) | Done |
-| 27 | 1.0.35 | Last check: every window measured at the 31 scales from 50% to 200%, looked at in both themes at 50%, 100% and 200%; `./build.sh` (10.7, 10.9) | Open |
+| 27 | 1.0.35 | Last check: every window measured at the 31 scales from 50% to 200%, looked at in both themes at 50%, 100% and 200%; `./build.sh` (10.7, 10.9) | Done |
 | 28 | 1.0.36 | Add language translations | Open |

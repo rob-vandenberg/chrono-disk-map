@@ -322,3 +322,15 @@ fonts, colours and keyboard of `application-requirements.md` 16. The licence fie
 now without hard breaks inside its sentences (the same AGPL-3.0 text, the file the package installs). Check for
 Update checks by hand and answers beside itself; a found update closes the window and opens the offer. Help > "Check
 for updates" is removed (Q60). Test: `test_about_box`. Looked at 50%, 100% and 200% in both themes.
+
+## 1.0.35 (12 December 2026)
+
+Step 27, the last check. The Settings window's first and smallest size are 760 x 600 at 100%, the title bar
+included, so General shows without a scroll bar (the owner). The start dialog's place icons are 64 x 64 with a name
+120 wide, cut with "…" (the owner). Every window (main window, start dialog, log console, export, properties, the six
+Settings pages, About, the three update dialogs, the Unsaved changes, Restore defaults and Factory reset questions)
+was opened afresh at the 31 scales from 50% to 200% in both themes and measured: controls against the size they ask,
+words in full, windows following the scale, frame lines at 80% to 115%; and looked at at 50%, 100% and 200%. Fixed:
+message box text above 100% wraps at the scaled width, not Qt's fixed 500 px; the Properties dialog takes its
+content's height (Qt's default stopped at two thirds of the screen and squeezed it from 170%); the colour squares on
+Settings > Styles are scaled once, not twice. Test: `test_start_dialog` checks the icon and name sizes.

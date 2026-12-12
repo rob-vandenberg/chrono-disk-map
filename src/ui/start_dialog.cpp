@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QDragEnterEvent>
+#include <QFontMetrics>
 #include <QDropEvent>
 #include <QFile>
 #include <QFileDialog>
@@ -27,9 +28,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 1.0.30
+// start_dialog.cpp 1.0.35
 
 // --- Version history ----------------------------------------------------
+// v1.0.35: Place icons 64 px, names 120 px wide on one line (the owner)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), set again on a change of language
 // v1.0.28: The drop area has the theme's base colour (application-requirements.md 9.2)
@@ -109,13 +111,21 @@ QWidget* StartDialog::createPlacesTab(const MountTable& mounts)
     auto* page = new QWidget(this);
     m_places = new QListWidget(page);
     m_places->setViewMode(QListView::IconMode);
+    // Icons of 64 px with their name on one line, 120 px wide, below them (the owner, 12 December 2026); a longer
+    // name ends in "…". The cell is as high as the icon, the line of text and the room around them.
     chrono_disk_map::whenScaled(m_places, [this] {
-        m_places->setIconSize(QSize(chrono_disk_map::scaledSize(32), chrono_disk_map::scaledSize(32)));
-        m_places->setGridSize(QSize(chrono_disk_map::scaledSize(70), chrono_disk_map::scaledSize(70)));
+        constexpr int iconSide = 64;
+        constexpr int textWidth = 120;
+        constexpr int roomAround = 12;
+        const int textHeight = QFontMetrics(chrono_disk_map::programFontAtFullSize()).height();
+        m_places->setIconSize(QSize(chrono_disk_map::scaledSize(iconSide), chrono_disk_map::scaledSize(iconSide)));
+        m_places->setGridSize(QSize(chrono_disk_map::scaledSize(textWidth),
+                                    chrono_disk_map::scaledSize(iconSide + textHeight + roomAround)));
     });
     m_places->setResizeMode(QListView::Adjust);
     m_places->setMovement(QListView::Static);
-    m_places->setWordWrap(true);
+    m_places->setWordWrap(false);
+    m_places->setTextElideMode(Qt::ElideRight);
     m_places->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     for (const Partition& partition : mounts.realDiskPartitions()) {
         const QString mountPoint = QFile::decodeName(partition.mountPoint);

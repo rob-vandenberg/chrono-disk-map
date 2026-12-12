@@ -1,6 +1,7 @@
 #include "core/mount_table.h"
 #include "ui/start_dialog.h"
 
+#include <QFontMetrics>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QSettings>
@@ -10,9 +11,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_start_dialog.cpp 0.0.7
+// test_start_dialog.cpp 1.0.35
 
 // --- Version history ----------------------------------------------------
+// v1.0.35: The place icons 64 px with 120 px names
 // v0.0.7: Initial release: the start dialog of SPECIFICATION.md chapter 3
 
 class TestStartDialog : public QObject
@@ -23,6 +25,7 @@ private slots:
     void initTestCase();
     void the_partitions_come_first_then_home_and_a_folder();
     void a_click_puts_the_path_in_the_field();
+    void the_place_icons_are_64_pixels_with_a_120_pixel_name();
     void start_asks_for_the_scan_and_remembers_the_path();
     void a_path_that_cannot_be_scanned_says_why();
 };
@@ -51,6 +54,18 @@ void TestStartDialog::the_partitions_come_first_then_home_and_a_folder()
     QVERIFY(texts[1].endsWith(QStringLiteral("(/mnt/data)")));
     QCOMPARE(texts[2], QStringLiteral("/home"));
     QCOMPARE(texts[3], QStringLiteral("A folder"));
+}
+
+void TestStartDialog::the_place_icons_are_64_pixels_with_a_120_pixel_name()
+{
+    StartDialog dialog(MountTable::fromMountInfo(sampleTable));
+    QListWidget* places = dialog.placeList();
+    QCOMPARE(places->iconSize(), QSize(64, 64));
+    QCOMPARE(places->gridSize().width(), 120);
+    QVERIFY(places->gridSize().height() > 64 + QFontMetrics(places->font()).height());
+    // One line per name: a name too long for 120 pixels ends in "…"
+    QVERIFY(!places->wordWrap());
+    QCOMPARE(places->textElideMode(), Qt::ElideRight);
 }
 
 void TestStartDialog::a_click_puts_the_path_in_the_field()

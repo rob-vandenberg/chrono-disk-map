@@ -870,7 +870,7 @@
 <context>
     <name>PropertiesDialog</name>
     <message>
-        <location filename="../src/ui/properties_dialog.cpp" line="+45"/>
+        <location filename="../src/ui/properties_dialog.cpp" line="+50"/>
         <source>%1 (%2 bytes)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1040,7 +1040,7 @@
 <context>
     <name>StartDialog</name>
     <message>
-        <location filename="../src/ui/start_dialog.cpp" line="+65"/>
+        <location filename="../src/ui/start_dialog.cpp" line="+67"/>
         <source>No path was given.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1061,13 +1061,13 @@
     </message>
     <message>
         <location line="+12"/>
-        <location line="+137"/>
+        <location line="+145"/>
         <location line="+30"/>
         <source>Choose your Space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-166"/>
+        <location line="-174"/>
         <source>Drives or Paths</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1103,7 +1103,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+124"/>
         <source>Choose a folder to scan</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1517,7 +1517,7 @@
 <context>
     <name>chrono_disk_map::SettingsWindow</name>
     <message>
-        <location filename="../src/ui/settings/settings_window.cpp" line="+150"/>
+        <location filename="../src/ui/settings/settings_window.cpp" line="+151"/>
         <source>%1 - Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1556,7 +1556,7 @@
 <context>
     <name>chrono_disk_map::StylesSection</name>
     <message>
-        <location filename="../src/ui/settings/section_styles.cpp" line="+103"/>
+        <location filename="../src/ui/settings/section_styles.cpp" line="+107"/>
         <source>Drive</source>
         <translation type="unfinished"></translation>
     </message>
