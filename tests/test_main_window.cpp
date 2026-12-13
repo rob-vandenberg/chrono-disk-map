@@ -10,9 +10,10 @@
 #include <QToolBar>
 
 // --- Version ------------------------------------------------------------
-// test_main_window.cpp 0.0.12
+// test_main_window.cpp 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: A changed key shows in the toolbar tip at once
 // v0.0.12: The master status with the scan's progress
 // v0.0.6: Initial release: the main window of SPECIFICATION.md chapter 2, the settings of chapter 14
 
@@ -46,6 +47,12 @@ void TestMainWindow::the_toolbar_has_twelve_buttons_in_five_groups()
     QCOMPARE(window.backAction->toolTip(), QStringLiteral("Go back (Backspace)"));
     QCOMPARE(window.unknownSpaceAction->toolTip(),
              QStringLiteral("Show unaccessible (or not yet scanned) space (Ctrl+U)"));
+    // A key changed in Settings > Keyboard shortcuts shows in the tip at once; none without a key
+    window.backAction->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Left));
+    QCOMPARE(window.backAction->toolTip(), QStringLiteral("Go back (Alt+Left)"));
+    window.backAction->setShortcuts({});
+    QCOMPARE(window.backAction->toolTip(), QStringLiteral("Go back"));
+    window.backAction->setShortcut(QKeySequence(Qt::Key_Backspace));
     QVERIFY(window.fileClassesAction->isCheckable());
     QVERIFY(!window.backAction->icon().isNull());
 }

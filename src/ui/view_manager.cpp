@@ -29,9 +29,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 1.0.40
+// view_manager.cpp 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: Settings gets the main window's keyboard shortcuts
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: showAbout: the About window; a found update closes it
 // v1.0.33: The update offer, the Restart and the factory reset; Help > Check for updates checks by hand (Q59)
@@ -193,7 +194,8 @@ void ViewManager::showPreferences()
         }
         // A window, not a dialog box: the map stays in use while it is open, and shows every change at once
         // (application-requirements.md 2.2, 5.2)
-        m_preferences = new chrono_disk_map::SettingsWindow(*m_store, *m_appearance, m_settings, m_updater, m_window);
+        m_preferences = new chrono_disk_map::SettingsWindow(*m_store, *m_appearance, m_settings, m_updater, m_window,
+                                                            m_window->keyboardShortcuts());
         // Delete All Settings: the program starts again with no settings files, through the one restart (12.2)
         connect(m_preferences, &chrono_disk_map::SettingsWindow::factoryResetRequested, this,
                 [] { chrono_disk_map::requestRestart(true); });

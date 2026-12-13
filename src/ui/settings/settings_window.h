@@ -10,9 +10,10 @@ class QKeyEvent;
 class QShowEvent;
 
 // --- Version ------------------------------------------------------------
-// settings_window.h 1.0.38
+// settings_window.h 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: The keyboard shortcuts in the sections' context
 // v1.0.38: The smallest height measured from General at the scale in use
 // v1.0.36: The title bar no longer counted in the first and smallest size
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
@@ -42,7 +43,7 @@ class SettingsWindow : public QDialog
 public:
     // `map` is the map's settings in use; mapShown gives every change of them at once, mapSaved what OK or Apply saved.
     SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, Updater* updater = nullptr,
-                   QWidget* parent = nullptr);
+                   QWidget* parent = nullptr, KeyboardShortcuts* shortcuts = nullptr);
 
     void showSection(const QString& id);
     QString currentSection() const;

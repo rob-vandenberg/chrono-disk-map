@@ -22,9 +22,10 @@
 #include <QTranslator>
 
 // --- Version ------------------------------------------------------------
-// test_language_switch.cpp 1.0.29
+// test_language_switch.cpp 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: The tip's key stands outside its translated words, in its own translated name
 // v1.0.29: Initial release: every window shows a new language at once, and US English again after it
 
 namespace {
@@ -92,7 +93,7 @@ void TestLanguageSwitch::every_window_shows_the_new_language_at_once_and_us_engl
     QCoreApplication::processEvents();
     QCOMPARE(fileMenu->title(), QStringLiteral("[File]"));
     QCOMPARE(window.newViewAction->text(), QStringLiteral("[New]"));
-    QCOMPARE(window.backAction->toolTip(), QStringLiteral("[Go back (Backspace)]"));
+    QCOMPARE(window.backAction->toolTip(), QStringLiteral("[Go back] ([Backspace])"));
     QCOMPARE(window.masterStatusText(), QStringLiteral("[Master status: %1]").arg(QStringLiteral("[Ready]")));
     QCOMPARE(window.logConsole()->windowTitle(), QStringLiteral("[Chrono Disk Map Log Console]"));
     QCOMPARE(start->windowTitle(), QStringLiteral("[Choose your Space]"));

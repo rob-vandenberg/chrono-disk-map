@@ -1,4 +1,5 @@
 #include "ui/main_window.h"
+#include "ui/keyboard_shortcuts.h"
 #include "ui/settings/program_scale.h"
 #include "ui/settings/scaled_sizes.h"
 
@@ -30,9 +31,11 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.42
+// main_window.cpp 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: Every action registered for Settings > Keyboard shortcuts, with the keys kept in the settings (19);
+//          the toolbar tips and the detail sign name the keys the actions have now
 // v1.0.42: The start dialog centred again once it shows at its kept size
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: F1 opens About; Help > Check for updates removed (Q60)
@@ -170,6 +173,26 @@ void MainWindow::createActions()
                             fileClassesAction, freeSpaceAction, unknownSpaceAction, tagActions[0], tagActions[1],
                             tagActions[2], tagActions[3], removeTagsAction})
         action->setEnabled(false);
+    // Every action can have a key (application-requirements.md 19.1), in the order of the menus, then the toolbar,
+    // then the tags; the keys they have here are their standard keys, the person's own are kept in the settings
+    m_keyboardShortcuts = new chrono_disk_map::KeyboardShortcuts(this);
+    const QList<std::pair<const char*, QAction*>> all = {
+        {"new", newViewAction}, {"export", exportAction}, {"exit", exitAction}, {"preferences", configureAction},
+        {"show-log-console", showLogConsoleAction}, {"tile-horizontally", tileHorizontallyAction},
+        {"tile-vertically", tileVerticallyAction}, {"cascade", cascadeAction}, {"minimize-all", minimizeAllAction},
+        {"close-view", closeViewAction}, {"support-website", supportWebsiteAction}, {"about", aboutAction},
+        {"go-back", backAction}, {"go-forward", forwardAction}, {"upper-level", upperLevelAction},
+        {"home", homeAction}, {"master-scan", masterScanAction}, {"scan-view", scanViewAction},
+        {"less-detail", lessDetailAction}, {"more-detail", moreDetailAction}, {"file-classes", fileClassesAction},
+        {"free-space", freeSpaceAction}, {"unknown-space", unknownSpaceAction}, {"tag-red", tagActions[0]},
+        {"tag-yellow", tagActions[1]}, {"tag-green", tagActions[2]}, {"tag-blue", tagActions[3]},
+        {"remove-tags", removeTagsAction}};
+    for (const auto& [id, action] : all)
+        m_keyboardShortcuts->add(QString::fromLatin1(id), action);
+    m_keyboardShortcuts->load();
+    for (QAction* action : {newViewAction, backAction, forwardAction, upperLevelAction, homeAction, lessDetailAction,
+                            moreDetailAction, fileClassesAction, freeSpaceAction, unknownSpaceAction})
+        connect(action, &QAction::changed, this, &MainWindow::showKeysInTips);
 }
 
 void MainWindow::tileViews(bool horizontally)
@@ -227,7 +250,7 @@ void MainWindow::setTexts()
     m_helpMenu->setTitle(tr("Help"));
     m_toolBar->setWindowTitle(tr("Toolbar"));
     newViewAction->setText(tr("New"));
-    newViewAction->setToolTip(tr("New view (Ctrl+N)"));
+    m_tips[newViewAction] = tr("New view");
     exportAction->setText(tr("Export to file"));
     exitAction->setText(tr("Exit"));
     configureAction->setText(tr("Preferences..."));
@@ -240,32 +263,33 @@ void MainWindow::setTexts()
     supportWebsiteAction->setText(tr("Support website"));
     aboutAction->setText(tr("About"));
     backAction->setText(tr("Go back"));
-    backAction->setToolTip(tr("Go back (Backspace)"));
+    m_tips[backAction] = tr("Go back");
     forwardAction->setText(tr("Go forward"));
-    forwardAction->setToolTip(tr("Go forward (Shift+Backspace)"));
+    m_tips[forwardAction] = tr("Go forward");
     upperLevelAction->setText(tr("Upper level"));
-    upperLevelAction->setToolTip(tr("Upper level (Ctrl+Up)"));
+    m_tips[upperLevelAction] = tr("Upper level");
     homeAction->setText(tr("Home"));
-    homeAction->setToolTip(tr("Home (Ctrl+Home)"));
+    m_tips[homeAction] = tr("Home");
     masterScanAction->setText(tr("Perform a new master scan"));
     masterScanAction->setToolTip(tr("Perform a new master scan"));
     scanViewAction->setText(tr("Scan entire view using master scan"));
     scanViewAction->setToolTip(tr("Scan entire view using master scan"));
     lessDetailAction->setText(tr("Less detail"));
-    lessDetailAction->setToolTip(tr("Less detail (Ctrl -)"));
+    m_tips[lessDetailAction] = tr("Less detail");
     moreDetailAction->setText(tr("More detail"));
-    moreDetailAction->setToolTip(tr("More detail (Ctrl +)"));
+    m_tips[moreDetailAction] = tr("More detail");
     fileClassesAction->setText(tr("File Classes style"));
-    fileClassesAction->setToolTip(tr("File Classes style (Ctrl+T)"));
+    m_tips[fileClassesAction] = tr("File Classes style");
     freeSpaceAction->setText(tr("Show free space"));
-    freeSpaceAction->setToolTip(tr("Show free space (Ctrl+F)"));
+    m_tips[freeSpaceAction] = tr("Show free space");
     unknownSpaceAction->setText(tr("Show unaccessible space"));
-    unknownSpaceAction->setToolTip(tr("Show unaccessible (or not yet scanned) space (Ctrl+U)"));
+    m_tips[unknownSpaceAction] = tr("Show unaccessible (or not yet scanned) space");
     tagActions[0]->setText(tr("Tag red"));
     tagActions[1]->setText(tr("Tag yellow"));
     tagActions[2]->setText(tr("Tag green"));
     tagActions[3]->setText(tr("Tag blue"));
     removeTagsAction->setText(tr("Remove all tags"));
+    showKeysInTips();
     showLogCount(m_logCount);
     if (m_detailLevel > 0)
         showDetailLevel(m_detailLevel);
@@ -371,7 +395,27 @@ void MainWindow::showDetailLevel(int level)
     m_detailLevel = level;
     m_detailSign->setVisible(level > 0);
     m_detailSign->setText(QString::number(level));
-    m_detailSign->setToolTip(tr("Detail level %1 (Ctrl+- / Ctrl++)").arg(level));
+    // The keys as Less detail and More detail have them now (Settings > Keyboard shortcuts)
+    QStringList keys;
+    for (const QAction* action : {lessDetailAction, moreDetailAction})
+        if (!action->shortcut().isEmpty())
+            keys << action->shortcut().toString(QKeySequence::NativeText);
+    const QString tip = tr("Detail level %1").arg(level);
+    m_detailSign->setToolTip(keys.isEmpty() ? tip : tip + QStringLiteral(" (") + keys.join(QStringLiteral(" / ")) + u')');
+}
+
+void MainWindow::showKeysInTips()
+{
+    // Each tip names the key its action has now, the first as in the menu, and none without a key; again whenever a
+    // key changes in Settings > Keyboard shortcuts. A tip that stays the same changes nothing, so this ends there.
+    for (auto tip = m_tips.cbegin(); tip != m_tips.cend(); ++tip) {
+        const QKeySequence key = tip.key()->shortcut();
+        tip.key()->setToolTip(key.isEmpty() ? tip.value()
+                                            : tip.value() + QStringLiteral(" (")
+                                                  + key.toString(QKeySequence::NativeText) + u')');
+    }
+    if (m_detailLevel > 0)
+        showDetailLevel(m_detailLevel);
 }
 
 void MainWindow::updateTitle()

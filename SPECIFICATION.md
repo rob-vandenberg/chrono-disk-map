@@ -76,11 +76,14 @@ icon theme, so they show the same as root and under every theme (the owner, 12 D
 | 5 | "Home (Ctrl+Home)" | Ctrl+Home | a house | button |
 | 6 | "Perform a new master scan" | | two blue arrows in a circle | button |
 | 7 | "Scan entire view using master scan" | | a page with two grey arrows in a circle | button |
-| 8 | "Less detail (Ctrl -)" | Ctrl+- | a solid blue cube | button |
-| 9 | "More detail (Ctrl +)" | Ctrl++ | a lighter, glassy blue cube | button |
+| 8 | "Less detail (Ctrl+-)" | Ctrl+- | a solid blue cube | button |
+| 9 | "More detail (Ctrl++)" | Ctrl++ | a lighter, glassy blue cube | button |
 | 10 | "File Classes style (Ctrl+T)" | Ctrl+T | three cubes in yellow, blue and green | toggle |
 | 11 | "Show free space (Ctrl+F)" | Ctrl+F | a green star | toggle |
 | 12 | "Show unaccessible (or not yet scanned) space (Ctrl+U)" | Ctrl+U | a small ghost | toggle |
+
+A tooltip names the key its action has now (the first, as in the menu), and no key when it has none, so a key
+changed in Settings > Keyboard shortcuts shows at once (chapter 14.6). The table gives the standard keys.
 
 1. Groups: [1] | [2 3 4 5] | [6 7] | [8 9] | [10 11 12].
 2. All buttons except 1 are disabled when no view is open. Back and Forward follow the history (chapter 6);
@@ -431,8 +434,8 @@ never smaller than that and keeps its first size until the person resizes it; th
 between runs. A page taller
 than the window scrolls.
 
-The sidebar holds six sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look
-and Styles. The sidebar has no icons. **[Interpretation]** The grouping of the settings into frames below is the
+The sidebar holds seven sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look,
+Styles and Keyboard shortcuts. The sidebar has no icons. **[Interpretation]** The grouping of the settings into frames below is the
 builder's (taken in autonomous mode).
 
 ### 14.0 General
@@ -507,6 +510,18 @@ One page with three groups, without inner tabs:
    selected one; below: "Description" (text), "Extensions" (text, separated by ";") and "Class color" (a swatch).
    Changing the fields changes the selected class. The list takes the height the window leaves, at least four
    classes.
+
+### 14.6 Keyboard shortcuts
+
+As application-requirements.md section 19. Every action of the main window stands in the list, in the order of the
+menus, then the toolbar, then the tags: New, Export to file, Exit, Preferences..., Show Log Console, Tile
+Horizontally, Tile Vertically, Cascade, Minimize All, Close, Support website, About, Go back, Go forward, Upper level,
+Home, Perform a new master scan, Scan entire view using master scan, Less detail, More detail, File Classes style,
+Show free space, Show unaccessible space, Tag red, Tag yellow, Tag green, Tag blue and Remove all tags. Their standard
+keys are those of chapter 2 and 9.1. **[Interpretation]** No group headings and no row for Esc. Every action works in
+the whole main window, so every key that another action already has asks first (19.5). Tab and Shift+Tab are
+reserved: they move between the fields (19.6). The commands of the map's context menu act on the element clicked,
+and have no keys. Only the keys the person changed are kept in the settings, so a later standard key reaches the person.
 
 ## 15. Log console, Help menu and command line
 

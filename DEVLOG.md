@@ -395,3 +395,12 @@ area (application-requirements.md 2.3). `WindowPlace`, unused until now, was rew
 the size stored at 100% as it hides. The About box drops its old pixel geometry. Properties is a dialog box of a
 fixed size with only a close button (2.5): a `FixedDialog`, which now gives wrapped text the height it needs at the
 dialog's width. Tests: `test_about_box`, `test_export_window`, `test_views`, `test_start_dialog`, `test_update`.
+
+## 1.0.43 (13 December 2026)
+
+Settings > Keyboard shortcuts, as application-requirements.md section 19: every action of the main window with its
+keys in one list that scrolls; × removes a key at once, + opens "Press the new key" (Esc cancels, a modifier alone is
+no key); a key another action has asks first, Tab and Shift+Tab are reserved. A change works at once (5.2):
+Cancel puts the keys back, OK keeps them. `KeyboardShortcuts` holds the actions
+and keeps only the changed keys under `keyboard-shortcuts/<id>`. Tests: `test_keyboard_shortcuts` (new),
+`test_settings_window`.

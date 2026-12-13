@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.41
+// settings_window.cpp 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: The keyboard shortcuts in the sections' context
 // v1.0.41: First and smallest 760 x 529: the slider now draws 22 pixels high (its whole height, handle included)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.38: First and smallest 760 x 526: added up from the gaps of section 4, measured from what is drawn
@@ -91,12 +92,12 @@ constexpr double largestPartOfScreen = 0.9;
 } // namespace
 
 SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, const AppSettings& map, Updater* updater,
-                               QWidget* parent)
+                               QWidget* parent, KeyboardShortcuts* shortcuts)
     : QDialog(parent)
     , m_map(map)
     , m_savedMap(map)
     , m_context{.settings = settings, .appearance = appearance, .map = m_map, .savedMap = m_savedMap,
-                .showMap = [this] { emit mapShown(m_map); }, .updater = updater}
+                .showMap = [this] { emit mapShown(m_map); }, .updater = updater, .shortcuts = shortcuts}
     , m_sidebar(new QListWidget)
     , m_pages(new QStackedWidget)
 {

@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.34
+# tests/CMakeLists.txt 1.0.43
 
 # --- Version history ----------------------------------------------------
+# v1.0.43: test_keyboard_shortcuts
 # v1.0.34: test_about_box
 # v1.0.33: test_update, test_release_check and test_program_restart with its probe
 # v1.0.31: The test of the Settings window replaces the test of the settings dialog
@@ -65,6 +66,7 @@ add_ui_test(test_views)
 add_ui_test(test_export_window)
 add_ui_test(test_appearance)
 add_ui_test(test_settings_window)
+add_ui_test(test_keyboard_shortcuts)
 add_ui_test(test_update)
 add_ui_test(test_about_box)
 add_core_test(test_release_check)

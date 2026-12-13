@@ -51,6 +51,6 @@ rewritten (10.3). Chrono Disk Map has no Localization section (the owner, Q45).
 | 27c | 1.0.40 | CMessageBox replaces every Qt message box (application-requirements.md 2.1) | Done |
 | 27d | 1.0.41 | The whole slider in the named colours; theme and scaling files at their newest version (9.2, 9.3, 10.3) | Done |
 | 27e | 1.0.42 | About, Export, Log console and start dialog remember their size; Properties a fixed dialog box (2.3, 2.5, 16) | Done |
-| 27f | 1.0.43 | The Keyboard shortcuts section (19) | Open |
+| 27f | 1.0.43 | The Keyboard shortcuts section (19) | Done |
 | 27g | 1.0.44 | Single instance (17) | Open |
 | 28 | 1.0.45 | Add language translations | Open |

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.42 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.43 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.42
+# CMakeLists.txt 1.0.43
 
 # --- Version history ----------------------------------------------------
+# v1.0.43: Settings > Keyboard shortcuts (application-requirements.md 19)
 # v1.0.42: About, Export, Log console and start dialog keep their size; Properties a fixed dialog box
 # v1.0.41: The whole slider in the named colours; theme and style files at their newest version; Settings 760 x 529
 # v1.0.40: CMessageBox (c_message_box.cpp, copied unchanged from the shared code)
@@ -156,6 +157,7 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h
     src/ui/about_box.cpp
+    src/ui/keyboard_shortcuts.cpp
     src/ui/c_message_box.cpp
     src/ui/c_message_box.h
     src/ui/about_box.h
@@ -168,6 +170,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/settings/section_map.cpp
     src/ui/settings/section_map.h
     src/ui/settings/section_styles.cpp
+    src/ui/settings/section_shortcuts.cpp
+    src/ui/settings/key_capture_dialog.cpp
     src/ui/settings/section_styles.h
     src/ui/settings/drawn_column.cpp
     src/ui/settings/drawn_column.h

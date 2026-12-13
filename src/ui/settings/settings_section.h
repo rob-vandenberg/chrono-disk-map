@@ -7,9 +7,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// settings_section.h 1.0.38
+// settings_section.h 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: SettingsContext::shortcuts
 // v1.0.38: measureDrawing: the page's gaps measured from what is drawn, at once
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
@@ -27,6 +28,7 @@ struct AppSettings;
 namespace chrono_disk_map {
 
 class Appearance;
+class KeyboardShortcuts;
 class Updater;
 
 // What the sections of the settings window work on.
@@ -42,6 +44,8 @@ struct SettingsContext
     std::function<void()> showMap;
     // Check Now on General asks it; none in tests that need no check
     Updater* updater = nullptr;
+    // The actions and their keys, for Keyboard shortcuts; none in tests that need no keys
+    KeyboardShortcuts* shortcuts = nullptr;
 };
 
 // The content of one section of the settings window. Its constructor builds

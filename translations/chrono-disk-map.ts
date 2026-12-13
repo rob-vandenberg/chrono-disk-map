@@ -106,12 +106,12 @@
 <context>
     <name>ExportWindow</name>
     <message>
-        <location filename="../src/ui/export_window.cpp" line="+120"/>
+        <location filename="../src/ui/export_window.cpp" line="+123"/>
         <source>Chrono Disk Map - Export current view focus</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <location line="+258"/>
         <location line="+7"/>
         <location line="+22"/>
@@ -336,7 +336,7 @@
 <context>
     <name>LogConsole</name>
     <message>
-        <location filename="../src/ui/log_console.cpp" line="+36"/>
+        <location filename="../src/ui/log_console.cpp" line="+38"/>
         <source>Chrono Disk Map Log Console</source>
         <translation type="unfinished"></translation>
     </message>
@@ -356,12 +356,12 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/main_window.cpp" line="+83"/>
+        <location filename="../src/ui/main_window.cpp" line="+88"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+159"/>
         <source>File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -392,7 +392,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>New view (Ctrl+N)</source>
+        <source>New view</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -452,42 +452,36 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+1"/>
         <source>Go back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Go back (Backspace)</source>
+        <location line="+20"/>
+        <source>Show unaccessible (or not yet scanned) space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+117"/>
+        <source>Detail level %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-136"/>
         <location line="+1"/>
         <source>Go forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Go forward (Shift+Backspace)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+1"/>
         <source>Upper level</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Upper level (Ctrl+Up)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+1"/>
         <source>Home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Home (Ctrl+Home)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -504,42 +498,26 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+1"/>
         <source>Less detail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Less detail (Ctrl -)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+1"/>
         <source>More detail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>More detail (Ctrl +)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+1"/>
         <source>File Classes style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>File Classes style (Ctrl+T)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+1"/>
         <source>Show free space</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Show free space (Ctrl+F)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -548,12 +526,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Show unaccessible (or not yet scanned) space (Ctrl+U)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Tag red</source>
         <translation type="unfinished"></translation>
     </message>
@@ -578,14 +551,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+12"/>
+        <location line="+13"/>
         <source>%n message(s) in the log console. Click to open.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <source>Master status: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -601,12 +574,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source>Detail level %1 (Ctrl+- / Ctrl++)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+53"/>
         <source>Chrono Disk Map (root) %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -870,7 +838,7 @@
 <context>
     <name>PropertiesDialog</name>
     <message>
-        <location filename="../src/ui/properties_dialog.cpp" line="+50"/>
+        <location filename="../src/ui/properties_dialog.cpp" line="+51"/>
         <source>%1 (%2 bytes)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -959,6 +927,34 @@
     </message>
 </context>
 <context>
+    <name>QMessageBox</name>
+    <message>
+        <location filename="../src/ui/c_message_box.cpp" line="+91"/>
+        <source>Show Details...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Hide Details...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+893"/>
+        <source>&lt;h3&gt;About Qt&lt;/h3&gt;&lt;p&gt;This program uses Qt version %1.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&lt;p&gt;Qt is a C++ toolkit for cross-platform application development.&lt;/p&gt;&lt;p&gt;Qt provides single-source portability across all major desktop operating systems. It is also available for embedded Linux and other embedded and mobile operating systems.&lt;/p&gt;&lt;p&gt;Qt is available under multiple licensing options designed to accommodate the needs of our various users.&lt;/p&gt;&lt;p&gt;Qt licensed under our commercial license agreement is appropriate for development of proprietary/commercial software where you do not want to share any source code with third parties or otherwise cannot comply with the terms of GNU (L)GPL.&lt;/p&gt;&lt;p&gt;Qt licensed under GNU (L)GPL is appropriate for the development of Qt&amp;nbsp;applications provided you can comply with the terms and conditions of the respective licenses.&lt;/p&gt;&lt;p&gt;Please see &lt;a href=&quot;https://%2/&quot;&gt;%2&lt;/a&gt; for an overview of Qt licensing.&lt;/p&gt;&lt;p&gt;Copyright (C) The Qt Company Ltd. and other contributors.&lt;/p&gt;&lt;p&gt;Qt and the Qt logo are trademarks of The Qt Company Ltd.&lt;/p&gt;&lt;p&gt;Qt is The Qt Company Ltd. product developed as an open source project. See &lt;a href=&quot;https://%3/&quot;&gt;%3&lt;/a&gt; for more information.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>About Qt</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Scanner</name>
     <message>
         <location filename="../src/core/scanner.cpp" line="+240"/>
@@ -989,7 +985,7 @@
 <context>
     <name>SettingsSections</name>
     <message>
-        <location filename="../src/ui/settings/settings_sections.cpp" line="+20"/>
+        <location filename="../src/ui/settings/settings_sections.cpp" line="+22"/>
         <source>General</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1018,6 +1014,11 @@
         <source>Styles</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location line="+1"/>
+        <source>Keyboard shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Snapshot</name>
@@ -1040,7 +1041,7 @@
 <context>
     <name>StartDialog</name>
     <message>
-        <location filename="../src/ui/start_dialog.cpp" line="+68"/>
+        <location filename="../src/ui/start_dialog.cpp" line="+71"/>
         <source>No path was given.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1061,13 +1062,13 @@
     </message>
     <message>
         <location line="+12"/>
-        <location line="+145"/>
+        <location line="+147"/>
         <location line="+30"/>
         <source>Choose your Space</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-174"/>
+        <location line="-176"/>
         <source>Drives or Paths</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1103,7 +1104,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+124"/>
+        <location line="+126"/>
         <source>Choose a folder to scan</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1143,13 +1144,13 @@
 <context>
     <name>ViewManager</name>
     <message>
-        <location filename="../src/ui/view_manager.cpp" line="+147"/>
+        <location filename="../src/ui/view_manager.cpp" line="+149"/>
         <source>Cannot scan &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+174"/>
+        <location line="+175"/>
         <source>Cannot open the snapshot &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
@@ -1179,7 +1180,7 @@
 <context>
     <name>ViewWindow</name>
     <message>
-        <location filename="../src/ui/view_window.cpp" line="+133"/>
+        <location filename="../src/ui/view_window.cpp" line="+134"/>
         <location line="+2"/>
         <source>Filter</source>
         <translation type="unfinished"></translation>
@@ -1399,7 +1400,7 @@
 <context>
     <name>chrono_disk_map::AboutBox</name>
     <message>
-        <location filename="../src/ui/about_box.cpp" line="+366"/>
+        <location filename="../src/ui/about_box.cpp" line="+368"/>
         <source>About Chrono Disk Map</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1422,7 +1423,7 @@
 <context>
     <name>chrono_disk_map::GeneralSection</name>
     <message>
-        <location filename="../src/ui/settings/section_general.cpp" line="+65"/>
+        <location filename="../src/ui/settings/section_general.cpp" line="+66"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1515,9 +1516,22 @@
     </message>
 </context>
 <context>
+    <name>chrono_disk_map::KeyCaptureDialog</name>
+    <message>
+        <location filename="../src/ui/settings/key_capture_dialog.cpp" line="+20"/>
+        <source>Press the new key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Press a key for &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>chrono_disk_map::SettingsWindow</name>
     <message>
-        <location filename="../src/ui/settings/settings_window.cpp" line="+173"/>
+        <location filename="../src/ui/settings/settings_window.cpp" line="+176"/>
         <source>%1 - Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1550,6 +1564,44 @@
     <message>
         <location line="+2"/>
         <source>Discard</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>chrono_disk_map::ShortcutsSection</name>
+    <message>
+        <location filename="../src/ui/settings/section_shortcuts.cpp" line="+132"/>
+        <source>Add a key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>no key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Remove this key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Keyboard shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The %1 key is reserved and cannot be assigned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>This key has already been assigned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is assigned to &quot;%2&quot;. Reassign it to &quot;%3&quot;?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1631,7 +1683,7 @@
 <context>
     <name>chrono_disk_map::UpdateAvailableDialog</name>
     <message>
-        <location filename="../src/ui/update_available_dialog.cpp" line="+108"/>
+        <location filename="../src/ui/update_available_dialog.cpp" line="+109"/>
         <source>Download stopped</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1837,7 +1889,7 @@ Restart to use the new version.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/app/main.cpp" line="+82"/>
+        <location filename="../src/app/main.cpp" line="+95"/>
         <source>The command line cannot be read.
 %1</source>
         <translation type="unfinished"></translation>

@@ -28,9 +28,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 1.0.40
+// test_settings_window.cpp 1.0.43
 
 // --- Version history ----------------------------------------------------
+// v1.0.43: Keyboard shortcuts in the section list
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.33: The factory reset warning
 // v1.0.32: Settings > General: Language, Theme and UI scaling
@@ -112,7 +113,8 @@ void TestSettingsWindow::the_sections_stand_in_their_order_and_general_opens_fir
     for (int row = 0; row < sidebar->count(); ++row)
         names << sidebar->item(row)->text();
     QCOMPARE(names, QStringList({QStringLiteral("General"), QStringLiteral("Geometry"), QStringLiteral("Animation"),
-                                 QStringLiteral("Behavior"), QStringLiteral("Look"), QStringLiteral("Styles")}));
+                                 QStringLiteral("Behavior"), QStringLiteral("Look"), QStringLiteral("Styles"),
+                                 QStringLiteral("Keyboard shortcuts")}));
     QCOMPARE(window.currentSection(), settings_sections::general);
     QVERIFY(window.windowFlags() & Qt::WindowMaximizeButtonHint);  // a window, never a dialog box
     QVERIFY(buttonNamed(window, QStringLiteral("Restore Defaults")));
