@@ -95,7 +95,7 @@ Opens at program start when no command line scan is given, and at File > New / C
       state, removable/USB, optical disc), its label "<file system label> (<mount point>)", or "(<mount point>)"
       without a label, for example "(/)" and "Data (/mnt/data)".
    2. "/home", always, also when it is no partition of its own (the owner, 11 December 2026).
-   3. "A folder": a folder icon; it opens the desktop's folder picker, and the chosen folder is scanned at once.
+   3. "A folder...": a folder icon (the three dots: a dialog opens next); it opens the desktop's folder picker, and the chosen folder is scanned at once.
 2. A real disk partition is a mounted block device with a disk file system: ext2, ext3, ext4, btrfs, xfs, f2fs, jfs,
    reiserfs, zfs, vfat, exfat, ntfs, ntfs3, fuseblk on a block device (NTFS through FUSE), hfsplus and iso9660/udf for
    optical discs. Never offered: tmpfs, devtmpfs, proc, sysfs, cgroup, overlay, squashfs (snap images), autofs,
@@ -556,7 +556,7 @@ that names the package, so software centres such as Discover list the installed 
 
 ## 16. Differences from the reference program, and why
 
-1. Partitions and "/home" and "A folder" instead of drive letters (Linux has no drive letters; the owner).
+1. Partitions and "/home" and "A folder..." instead of drive letters (Linux has no drive letters; the owner).
 2. Only real disk partitions are offered; virtual and network file systems are never offered nor entered (the owner,
    Q8; their sizes are not space on a disk).
 3. Hard links counted once, symbolic links not followed (Linux file systems have them; counting twice would lie).

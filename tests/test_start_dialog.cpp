@@ -11,9 +11,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_start_dialog.cpp 1.0.35
+// test_start_dialog.cpp 1.0.39
 
 // --- Version history ----------------------------------------------------
+// v1.0.39: The folder item reads "A folder..."
 // v1.0.35: The place icons 64 px with 120 px names
 // v0.0.7: Initial release: the start dialog of SPECIFICATION.md chapter 3
 
@@ -53,7 +54,7 @@ void TestStartDialog::the_partitions_come_first_then_home_and_a_folder()
     QVERIFY(texts[0].endsWith(QStringLiteral("(/)")));
     QVERIFY(texts[1].endsWith(QStringLiteral("(/mnt/data)")));
     QCOMPARE(texts[2], QStringLiteral("/home"));
-    QCOMPARE(texts[3], QStringLiteral("A folder"));
+    QCOMPARE(texts[3], QStringLiteral("A folder..."));
 }
 
 void TestStartDialog::the_place_icons_are_64_pixels_with_a_120_pixel_name()

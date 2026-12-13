@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.38 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.39 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.38
+# CMakeLists.txt 1.0.39
 
 # --- Version history ----------------------------------------------------
+# v1.0.39: The start dialog says "A folder..."
 # v1.0.38: Page gaps measured from what is drawn (drawn_column, drawn_gap, drawn_room); Settings 760 x 526
 # v1.0.37: Settings first and smallest 760 x 566, the exact fit of General
 # v1.0.36: Settings first and smallest 760 x 563, the content only

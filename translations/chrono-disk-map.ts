@@ -1040,7 +1040,7 @@
 <context>
     <name>StartDialog</name>
     <message>
-        <location filename="../src/ui/start_dialog.cpp" line="+67"/>
+        <location filename="../src/ui/start_dialog.cpp" line="+68"/>
         <source>No path was given.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1078,7 +1078,7 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>A folder</source>
+        <source>A folder...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1422,7 +1422,7 @@
 <context>
     <name>chrono_disk_map::GeneralSection</name>
     <message>
-        <location filename="../src/ui/settings/section_general.cpp" line="+60"/>
+        <location filename="../src/ui/settings/section_general.cpp" line="+65"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1437,12 +1437,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Check for updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <location line="+90"/>
         <source>Factory reset</source>
         <translation type="unfinished"></translation>
@@ -1517,13 +1517,13 @@
 <context>
     <name>chrono_disk_map::SettingsWindow</name>
     <message>
-        <location filename="../src/ui/settings/settings_window.cpp" line="+151"/>
+        <location filename="../src/ui/settings/settings_window.cpp" line="+173"/>
         <source>%1 - Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+43"/>
+        <location line="+45"/>
         <source>Restore Defaults</source>
         <translation type="unfinished"></translation>
     </message>

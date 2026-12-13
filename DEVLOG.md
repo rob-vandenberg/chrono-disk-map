@@ -361,3 +361,9 @@ bar. Tests: `test_settings_window`, `test_update`. Taken in autonomous mode: the
 by the controls' boxes (at 100% they draw up to their box edges); a widget with a layout of its own stands by its
 box; the first heading stays on the sidebar's top line by its box; the person's own size is kept under the new key
 `settings-window/chosen-size-at-full-scale` and the old key, which every close used to fill, is dropped.
+
+## 1.0.39 (13 December 2026)
+
+The start dialog's folder item reads "A folder...", since the folder picker opens next (the owner). The first of
+the blocks that bring the program in line with application-requirements.md (the owner's changelist of 13 December;
+the Localization section struck). Test: `test_start_dialog`.

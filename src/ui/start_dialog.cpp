@@ -28,9 +28,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 1.0.35
+// start_dialog.cpp 1.0.39
 
 // --- Version history ----------------------------------------------------
+// v1.0.39: "A folder...": a dialog opens next (the owner)
 // v1.0.35: Place icons 64 px, names 120 px wide on one line (the owner)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), set again on a change of language
@@ -86,7 +87,7 @@ StartDialog::StartDialog(const MountTable& mounts, QWidget* parent)
         setWindowTitle(tr("Choose your Space"));
         m_tabs->setTabText(0, tr("Drives or Paths"));
         m_tabs->setTabText(1, tr("Snapshots"));
-        m_folderItem->setText(tr("A folder"));
+        m_folderItem->setText(tr("A folder..."));
         m_pathButton->setText(tr("Path:"));
         m_startPath->setText(tr("Start"));
         static_cast<QLabel*>(m_dropArea)->setText(tr("Drop here a snapshot, or choose one"));

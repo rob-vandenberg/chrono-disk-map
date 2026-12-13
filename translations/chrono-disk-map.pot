@@ -1015,73 +1015,73 @@ msgctxt "Snapshot|"
 msgid "The snapshot is damaged."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:67
+#: ../src/ui/start_dialog.cpp:68
 msgctxt "StartDialog|"
 msgid "No path was given."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:70
+#: ../src/ui/start_dialog.cpp:71
 msgctxt "StartDialog|"
 msgid "The path does not exist."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:72
+#: ../src/ui/start_dialog.cpp:73
 msgctxt "StartDialog|"
 msgid "The path is not a folder."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:74
+#: ../src/ui/start_dialog.cpp:75
 msgctxt "StartDialog|"
 msgid "You have no permission to read this folder."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:86 ../src/ui/start_dialog.cpp:231
-#: ../src/ui/start_dialog.cpp:261
+#: ../src/ui/start_dialog.cpp:87 ../src/ui/start_dialog.cpp:232
+#: ../src/ui/start_dialog.cpp:262
 msgctxt "StartDialog|"
 msgid "Choose your Space"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:87
+#: ../src/ui/start_dialog.cpp:88
 msgctxt "StartDialog|"
 msgid "Drives or Paths"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:88
+#: ../src/ui/start_dialog.cpp:89
 msgctxt "StartDialog|"
 msgid "Snapshots"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:89
+#: ../src/ui/start_dialog.cpp:90
 msgctxt "StartDialog|"
-msgid "A folder"
+msgid "A folder..."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:90
+#: ../src/ui/start_dialog.cpp:91
 msgctxt "StartDialog|"
 msgid "Path:"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:91 ../src/ui/start_dialog.cpp:94
+#: ../src/ui/start_dialog.cpp:92 ../src/ui/start_dialog.cpp:95
 msgctxt "StartDialog|"
 msgid "Start"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:92
+#: ../src/ui/start_dialog.cpp:93
 msgctxt "StartDialog|"
 msgid "Drop here a snapshot, or choose one"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:93
+#: ../src/ui/start_dialog.cpp:94
 msgctxt "StartDialog|"
 msgid "File:"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:217
+#: ../src/ui/start_dialog.cpp:218
 msgctxt "StartDialog|"
 msgid "Choose a folder to scan"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:232
+#: ../src/ui/start_dialog.cpp:233
 #, qt-format
 msgctxt "StartDialog|"
 msgid ""
@@ -1089,27 +1089,27 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:242
+#: ../src/ui/start_dialog.cpp:243
 msgctxt "StartDialog|"
 msgid "Choose a snapshot"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:244
+#: ../src/ui/start_dialog.cpp:245
 msgctxt "StartDialog|"
 msgid "Snapshots (*.cdmsnap)"
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:255
+#: ../src/ui/start_dialog.cpp:256
 msgctxt "StartDialog|"
 msgid "Please choose a snapshot file."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:257
+#: ../src/ui/start_dialog.cpp:258
 msgctxt "StartDialog|"
 msgid "The file does not exist."
 msgstr ""
 
-#: ../src/ui/start_dialog.cpp:262
+#: ../src/ui/start_dialog.cpp:263
 #, qt-format
 msgctxt "StartDialog|"
 msgid ""
@@ -1395,134 +1395,134 @@ msgctxt "chrono_disk_map::AboutBox|"
 msgid "Close"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:60
+#: ../src/ui/settings/section_general.cpp:65
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Language"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:72
+#: ../src/ui/settings/section_general.cpp:77
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Theme"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:80
+#: ../src/ui/settings/section_general.cpp:85
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "UI scaling"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:95
+#: ../src/ui/settings/section_general.cpp:101
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Check for updates"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:119
-#: ../src/ui/settings/section_general.cpp:209
+#: ../src/ui/settings/section_general.cpp:126
+#: ../src/ui/settings/section_general.cpp:216
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Factory reset"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:130
+#: ../src/ui/settings/section_general.cpp:137
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Delete All Settings"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:131
+#: ../src/ui/settings/section_general.cpp:138
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Check Now"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:132
+#: ../src/ui/settings/section_general.cpp:139
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Daily"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:132
+#: ../src/ui/settings/section_general.cpp:139
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Weekly"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:132
+#: ../src/ui/settings/section_general.cpp:139
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Monthly"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:132
+#: ../src/ui/settings/section_general.cpp:139
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Quarterly"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:132
+#: ../src/ui/settings/section_general.cpp:139
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Never"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:138
+#: ../src/ui/settings/section_general.cpp:145
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Light"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:139
+#: ../src/ui/settings/section_general.cpp:146
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Dark"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:140
+#: ../src/ui/settings/section_general.cpp:147
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Follow the system"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:141
-#: ../src/ui/settings/section_general.cpp:159
+#: ../src/ui/settings/section_general.cpp:148
+#: ../src/ui/settings/section_general.cpp:166
 #, qt-format
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "%1%"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:210
+#: ../src/ui/settings/section_general.cpp:217
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid ""
 "Every profile, template and setting will be deleted. Backup your data first "
 "if you want to keep them. A factory reset cannot be undone."
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:213
+#: ../src/ui/settings/section_general.cpp:220
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Reset"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:151
+#: ../src/ui/settings/settings_window.cpp:173
 #, qt-format
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "%1 - Settings"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:156
-#: ../src/ui/settings/settings_window.cpp:199
+#: ../src/ui/settings/settings_window.cpp:178
+#: ../src/ui/settings/settings_window.cpp:223
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore Defaults"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:197
+#: ../src/ui/settings/settings_window.cpp:221
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore defaults"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:197
+#: ../src/ui/settings/settings_window.cpp:221
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore the default values on this page?"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:217
+#: ../src/ui/settings/settings_window.cpp:241
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Unsaved changes"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:217
+#: ../src/ui/settings/settings_window.cpp:241
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Save the changes you made in Settings?"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:219
+#: ../src/ui/settings/settings_window.cpp:243
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Discard"
 msgstr ""
