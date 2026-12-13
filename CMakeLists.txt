@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.37 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.38 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.37
+# CMakeLists.txt 1.0.38
 
 # --- Version history ----------------------------------------------------
+# v1.0.38: Page gaps measured from what is drawn (drawn_column, drawn_gap, drawn_room); Settings 760 x 526
 # v1.0.37: Settings first and smallest 760 x 566, the exact fit of General
 # v1.0.36: Settings first and smallest 760 x 563, the content only
 # v1.0.35: The last check at 31 scales: message boxes, Properties and the colour squares follow the scale
@@ -162,6 +163,12 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/settings/section_map.h
     src/ui/settings/section_styles.cpp
     src/ui/settings/section_styles.h
+    src/ui/settings/drawn_column.cpp
+    src/ui/settings/drawn_column.h
+    src/ui/settings/drawn_gap.cpp
+    src/ui/settings/drawn_gap.h
+    src/ui/settings/drawn_room.cpp
+    src/ui/settings/drawn_room.h
     src/ui/settings/settings_section.cpp
     src/ui/settings/settings_section.h
     src/ui/settings/settings_sections.cpp

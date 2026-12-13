@@ -415,9 +415,13 @@ sidebar of sections on the left, the page of the chosen section on the right, an
 Cancel below the page. Every change takes effect at once; OK and Apply store it, Cancel undoes it (with the "Unsaved
 changes" warning), Enter never presses OK and Esc is Cancel. A page is a column of groups, each a heading with a frame
 under it; the controls inside a frame do not repeat its heading. Every text is in sentence case. Settings live in
-the user's configuration folder (`QSettings`). The window opens the first time at 760 x 566 pixels at 100%, the content only,
-without the title bar, the exact fit of General, is never smaller than that (the owner, 12 December 2026) and scales
-with the UI scaling; its size and place are remembered between runs. A page taller
+the user's configuration folder (`QSettings`). The gaps of a page run between what is drawn: the ink of a text and
+the outline of a control or frame (application-requirements.md section 4). The window opens at 760 x 526 pixels at
+100%, the content only, without the title bar: the exact fit of General, the bottom line of its Factory reset frame
+level with the bottom of the sidebar, added up from those gaps (the owner, 13 December 2026). At other scales the
+height is measured from General as it is laid out, since text and controls do not grow exactly with the scale. It is
+never smaller than that and keeps its first size until the person resizes it; that size and the place are remembered
+between runs. A page taller
 than the window scrolls.
 
 The sidebar holds six sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look

@@ -2,6 +2,7 @@
 
 #include "language_switch.h"
 #include "settings/appearance.h"
+#include "settings/drawn_gap.h"
 #include "settings/program_scale.h"
 #include "settings/scaled_sizes.h"
 #include "updater.h"
@@ -17,9 +18,11 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_general.cpp 1.0.33
+// section_general.cpp 1.0.38
 
 // --- Version history ----------------------------------------------------
+// v1.0.38: 12 pixels from the UI scaling slider to its percentage, 6 between the Check for updates dropdown and
+//          Check Now (application-requirements.md section 4, gaps E and F)
 // v1.0.33: Check for updates (with Check Now) and Factory reset (Delete All Settings), as in Chrono IP Scanner
 //          (application-requirements.md 11.1 and 12.1)
 // v1.0.32: Language, Theme and UI scaling (application-requirements.md 3.5.1, 8, 9 and 10), from Chrono IP Scanner's
@@ -34,6 +37,8 @@ constexpr int marksEvery = 25;
 constexpr int languageRows = 20;
 constexpr int standardScale = 100;
 constexpr double updatesWider = 1.3;
+constexpr int besideEachOther = 6;   // between controls beside each other (gap E)
+constexpr int sliderToPercent = 12;  // from the UI scaling slider to its percentage (gap F)
 constexpr QLatin1StringView languageKey("appearance/language");
 // The languages the program ships: US English only for now (the owner, Q48); each in its own words
 constexpr QLatin1StringView usEnglish("en_US");
@@ -88,6 +93,7 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     auto* scaleRow = new QHBoxLayout;
     scaleRow->addWidget(m_scale, 1);
     scaleRow->addWidget(m_scaleText);
+    new DrawnGap(scaleRow, m_scale, m_scaleText, sliderToPercent);
     rows()->addLayout(scaleRow);
     addSeparator();
 
@@ -105,6 +111,7 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     auto* updatesRow = new QHBoxLayout;
     updatesRow->addWidget(m_updates);
     updatesRow->addWidget(m_checkNow);
+    new DrawnGap(updatesRow, m_updates, m_checkNow, besideEachOther);
     updatesRow->addWidget(m_updateAnswer, 1);
     rows()->addLayout(updatesRow);
     if (m_context.updater != nullptr) {

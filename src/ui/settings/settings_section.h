@@ -7,9 +7,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// settings_section.h 1.0.33
+// settings_section.h 1.0.38
 
 // --- Version history ----------------------------------------------------
+// v1.0.38: measureDrawing: the page's gaps measured from what is drawn, at once
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
 // v1.5.131: addHeading starts a framed group, addSeparator ends it (changelist CO)
@@ -73,6 +74,8 @@ public:
     virtual bool hasChanges() const;
     // The fields as load() left them, for hasChanges().
     void rememberFields();
+    // What the page draws measured now, once it is laid out, so that its height is known before it is shown
+    void measureDrawing();
     // Emits changed() whenever one of the section's fields changes.
     void watchFields();
 

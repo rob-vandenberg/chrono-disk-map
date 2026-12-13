@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.37
+// settings_window.cpp 1.0.38
 
 // --- Version history ----------------------------------------------------
+// v1.0.38: First and smallest 760 x 526: added up from the gaps of section 4, measured from what is drawn
 // v1.0.37: First and smallest 760 x 566: General fits exactly, the Factory reset frame level with the sidebar
 // v1.0.36: First and smallest 760 x 563 at 100%, the content only, without the title bar
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
@@ -61,12 +62,28 @@ namespace chrono_disk_map {
 
 namespace {
 
-constexpr QLatin1StringView sizeKey("settings-window/size-at-full-scale");
+// The size the person chose. Up to 1.0.37 every close saved the size under another key, chosen or not: that one is
+// dropped, so that everyone gets General's exact fit until they choose a size themselves.
+constexpr QLatin1StringView sizeKey("settings-window/chosen-size-at-full-scale");
+constexpr QLatin1StringView oldSizeKey("settings-window/size-at-full-scale");
 constexpr QLatin1StringView positionKey("settings-window/position");
 // At 100%, the window's content only, without the title bar (application-requirements.md 2.2 item 3: each program
-// chooses its own); General fits exactly, without a scroll bar (the owner, 12 December 2026).
-constexpr QSize firstSize(760, 566);
-constexpr QSize smallestSize(760, 566);
+// chooses its own). The height is General's exact fit, the bottom line of the Factory reset frame level with the
+// bottom of the list of sections (the owner, 13 December 2026), added up from the gaps of sections 3.3 and 4 and what
+// Noto Sans 10pt and the controls draw:
+//   12 window edge
+//   17 Language: the top of its box (on the list's top line) down to the bottom of its text
+//   6 + 52 gap A, frame: outline 1, 12, dropdown 26, 12, outline 1
+//   18 + 10 + 6 + 84 gap B, Theme's text, gap A, frame: 1, 12, three round buttons 16 + 6 + 14 + 6 + 16, 12, 1
+//   18 + 13 + 6 + 45 gap B, UI scaling's text, gap A, frame: 1, 12, slider 19, 12, 1
+//   18 + 13 + 6 + 52 gap B, Check for updates' text, gap A, frame: 1, 12, dropdown and Check Now 26, 12, 1
+//   18 + 12 + 6 + 52 gap B, Factory reset's text, gap A, frame: 1, 12, Delete All Settings 26, 12, 1
+//   24 + 26 + 12 above the buttons, the buttons, window edge
+//   = 526
+// Text and controls do not grow exactly with the UI scaling, so at other scales the smallest height is measured from
+// General as it is laid out (keepSmallest); at 100% that gives these 526.
+constexpr QSize firstSize(760, 526);
+constexpr QSize smallestSize(760, 526);
 constexpr double largestPartOfScreen = 0.9;
 
 } // namespace
@@ -90,8 +107,11 @@ SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, cons
         section->rememberFields();
         section->watchFields();
         connect(section, &SettingsSection::changed, this, [this, section] { sectionChanged(section); });
-        if (auto* general = qobject_cast<GeneralSection*>(section))
+        if (auto* general = qobject_cast<GeneralSection*>(section)) {
             connect(general, &GeneralSection::factoryResetRequested, this, &SettingsWindow::factoryResetRequested);
+            m_general = general;
+            general->installEventFilter(this);
+        }
         auto* area = new QScrollArea;
         area->setWidgetResizable(true);
         area->setFrameShape(QFrame::NoFrame);
@@ -158,10 +178,13 @@ SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, cons
         restore->setText(tr("Restore Defaults"));
         fitSidebar();
     });
+    context.settings.remove(oldSizeKey);
     m_sizeAtFullScale = context.settings.value(sizeKey, QSizeF(firstSize)).toSizeF();
+    m_sizeChosen = context.settings.contains(sizeKey);
     // A size the settings file lost or damaged gives the first size.
     if (m_sizeAtFullScale.isEmpty()) {
         m_sizeAtFullScale = QSizeF(firstSize);
+        m_sizeChosen = false;
     }
     resizeToScale();
     // Its place as it was left (REQUIREMENTS.md, Part A section 3), as long as that place is on a screen now.
@@ -308,7 +331,10 @@ void SettingsWindow::reject()
 
 void SettingsWindow::done(int result)
 {
-    m_context.settings.setValue(sizeKey, m_sizeAtFullScale);
+    // Only a size the person chose: until then the window opens as small as General allows, at every scale
+    if (m_sizeChosen) {
+        m_context.settings.setValue(sizeKey, m_sizeAtFullScale);
+    }
     m_context.settings.setValue(positionKey, pos());
     QDialog::done(result);
 }
@@ -316,6 +342,9 @@ void SettingsWindow::done(int result)
 void SettingsWindow::showEvent(QShowEvent* event)
 {
     QDialog::showEvent(event);
+    layout()->activate();
+    if (m_general != nullptr)
+        m_general->measureDrawing();
     keepSmallest();
     // The button box makes OK the default as it is shown, before this: taken back, Enter never presses OK.
     for (QPushButton* each : findChildren<QPushButton*>()) {
@@ -372,6 +401,9 @@ void SettingsWindow::fitToScale()
     m_fitting = true;
     QMetaObject::invokeMethod(this, [this] {
         fitSidebar();
+        layout()->activate();
+        if (m_general != nullptr)
+            m_general->measureDrawing();
         keepSmallest();
         resizeToScale();
         m_fitting = false;
@@ -381,15 +413,44 @@ void SettingsWindow::fitToScale()
 void SettingsWindow::resizeToScale()
 {
     // From the person's own size, so that going up and down again ends where it began.
-    m_givenSize = withinScreen((m_sizeAtFullScale * m_context.appearance.scale() / 100.0).toSize());
+    m_givenSize = m_sizeChosen ? withinScreen((m_sizeAtFullScale * m_context.appearance.scale() / 100.0).toSize())
+                               : withinScreen(QSize(scaledSize(firstSize.width()),
+                                                    isVisible() ? minimumHeight() : scaledSize(firstSize.height())));
     layout()->activate();
     resize(m_givenSize);
 }
 
 void SettingsWindow::keepSmallest()
 {
+    // As high as General needs, so that the bottom line of its last frame is level with the bottom of the list of
+    // sections: the window's edges, General's page, the room above the buttons and the buttons (the owner, 13
+    // December 2026).
+    int height = scaledSize(smallestSize.height());
+    const auto* grid = qobject_cast<QGridLayout*>(layout());
+    if (m_general != nullptr && grid != nullptr && grid->itemAtPosition(1, 1) != nullptr) {
+        const QMargins margins = grid->contentsMargins();
+        height = margins.top() + m_general->sizeHint().height() + grid->verticalSpacing()
+               + grid->itemAtPosition(1, 1)->sizeHint().height() + margins.bottom();
+    }
     // Never more than the screen holds, so that the window can always be made to fit and its buttons stay in reach.
-    setMinimumSize(withinScreen(QSize(scaledSize(smallestSize.width()), scaledSize(smallestSize.height()))));
+    const QSize smallest = withinScreen(QSize(scaledSize(smallestSize.width()), height));
+    // The first size is the smallest one until the person chooses another; set first, so that the resize this causes
+    // is not taken for the person's own
+    if (!m_sizeChosen) {
+        m_givenSize = smallest;
+    }
+    setMinimumSize(smallest);
+    if (!m_sizeChosen && isVisible() && size() != smallest) {
+        layout()->activate();
+        resize(smallest);
+    }
+}
+
+bool SettingsWindow::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == m_general && event->type() == QEvent::LayoutRequest)
+        QMetaObject::invokeMethod(this, &SettingsWindow::keepSmallest, Qt::QueuedConnection);
+    return QDialog::eventFilter(watched, event);
 }
 
 void SettingsWindow::resizeEvent(QResizeEvent* event)
@@ -397,6 +458,7 @@ void SettingsWindow::resizeEvent(QResizeEvent* event)
     QDialog::resizeEvent(event);
     if (isVisible() && !m_fitting && event->size() != m_givenSize) {
         m_sizeAtFullScale = QSizeF(event->size()) * 100.0 / m_context.appearance.scale();
+        m_sizeChosen = true;
         m_givenSize = {};
     }
 }

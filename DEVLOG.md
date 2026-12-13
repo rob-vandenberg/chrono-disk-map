@@ -347,3 +347,17 @@ cut at the sidebar's bottom (open with the owner).
 The Settings window's first and smallest size are 760 x 566 at 100%, content only (the owner): at 563 General was
 3 pixels short and showed a scroll bar. Measured at 100% in both themes: no scroll bar, the Factory reset frame's
 bottom line on the sidebar's last row. Test: `test_settings_window`.
+
+## 1.0.38 (13 December 2026)
+
+Every gap of a Settings page now runs between what is drawn, as application-requirements.md section 4 says: a new
+column layout (`DrawnColumn`) measures the empty room inside each widget's box (by drawing it, after each layout,
+since Qt draws nothing while it lays out) and places the items so that gaps A to D are exact; `DrawnGap` keeps gaps E
+and F in their rows. The Settings window opens at 760 x 526 at 100%, the sum written next to `firstSize` in
+`settings_window.cpp`; at other scales the smallest height is measured from General, and until the person resizes
+the window it opens at that height. Measured with a probe at 50% to 200% and after live scale changes: every gap
+exact at 100% and 150%, the Factory reset frame's bottom line on the sidebar's bottom row at every scale, no scroll
+bar. Tests: `test_settings_window`, `test_update`. Taken in autonomous mode: the horizontal margins of a frame stand
+by the controls' boxes (at 100% they draw up to their box edges); a widget with a layout of its own stands by its
+box; the first heading stays on the sidebar's top line by its box; the person's own size is kept under the new key
+`settings-window/chosen-size-at-full-scale` and the old key, which every close used to fill, is dropped.

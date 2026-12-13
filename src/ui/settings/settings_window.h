@@ -10,9 +10,10 @@ class QKeyEvent;
 class QShowEvent;
 
 // --- Version ------------------------------------------------------------
-// settings_window.h 1.0.36
+// settings_window.h 1.0.38
 
 // --- Version history ----------------------------------------------------
+// v1.0.38: The smallest height measured from General at the scale in use
 // v1.0.36: The title bar no longer counted in the first and smallest size
 // v1.0.33: The Updater for General > Check Now; the factory reset of General
 // v1.0.31: Adapted from Chrono IP Scanner 1.5.131: the sections of Chrono Disk Map, its map settings shown at once
@@ -75,6 +76,8 @@ protected:
     void keyPressEvent(QKeyEvent* event) override;
     void showEvent(QShowEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    // General laid out anew (what its page draws was measured): the smallest height follows it
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void fitSidebar();
@@ -94,10 +97,12 @@ private:
     QStackedWidget* m_pages;
     QStringList m_ids;
     QList<SettingsSection*> m_sections;
+    SettingsSection* m_general = nullptr;
     QPushButton* m_apply = nullptr;
     QSizeF m_sizeAtFullScale; // the person's own, as it is at 100%
     QSize m_givenSize;        // the one given for a scale, which is not the person's
     bool m_fitting = false;
+    bool m_sizeChosen = false; // the person made the window another size (kept between runs)
 };
 
 } // namespace chrono_disk_map
