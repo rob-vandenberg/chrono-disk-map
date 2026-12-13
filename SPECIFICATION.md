@@ -20,6 +20,9 @@ Conventions:
 7. Every message box is a `CMessageBox`, the shared message box of the Chrono programs (application-requirements.md
    2.1): it scales completely with the UI scaling, its text wrapping at 500 pixels at 100 %, and shows the program's
    own icons. Only the message boxes Qt's own dialogs show are Qt's, spaced by the program.
+8. Every window but the main window keeps its size (at 100 %) and its place between runs, and opens the first time
+   centred on the main window (application-requirements.md 2.3): Settings, About, the export window and the log
+   console. The start dialog keeps its size, and stands in the middle of the view area (chapter 3).
 
 ## 1. Words
 
@@ -234,7 +237,8 @@ From top to bottom inside a view window:
       empty is refused with a message; the element keeps its place under its new name).
    5. "Zoom in" (folders only), "Move to Trash" (with a confirmation that names the element and its size; the element
       leaves the map afterwards), the four tag colours and "Remove tag", and "Properties" (name, place, kind, size,
-      size on disk, items, owner, permissions, times).
+      size on disk, items, owner, permissions, times; a dialog box of a fixed size with only a close button, centred
+      on the main window).
    6. The top folder of the scan can be neither renamed nor moved to the Trash. The program never deletes
       permanently.
 

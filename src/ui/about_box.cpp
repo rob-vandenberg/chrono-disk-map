@@ -1,5 +1,6 @@
 #include "about_box.h"
 
+#include "window_place.h"
 #include "core/release_check.h"
 #include "core/version.h"
 #include "fixed_dialog.h"
@@ -30,9 +31,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// about_box.cpp 1.0.34
+// about_box.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: Its size kept at 100% and its place, by WindowPlace (2.3); the pixel geometry dropped
 // v1.0.34: Copied from Chrono IP Scanner 1.5.131 for Chrono Disk Map
 // v1.5.131: Colours by name from the theme file; licence field 580 x 286; answer 320 px; Check for Update; Page Up
 //           and Page Down scroll one page (changelist CO)
@@ -393,10 +395,8 @@ AboutBox::AboutBox(QSettings& settings, Updater& updater, QWidget* parent)
     setScaledWindowSize(this, QSize(firstWidth, firstHeight));
     // The licence text has the keyboard focus when the window opens (section 6.1).
     m_licence->setFocus();
-    // Its size and place as it was left; the first time centred on the main window (Part A section 3).
-    if (!restoreGeometry(m_settings.value(geometryKey).toByteArray())) {
-        centreOnMainWindow(this);
-    }
+    // Its size (at 100%) and place as it was left; the first time centred on the main window (2.3)
+    new WindowPlace(this, QStringLiteral("about"));
 }
 
 QString AboutBox::licenceText() const
@@ -495,7 +495,8 @@ void AboutBox::showColors()
 
 void AboutBox::done(int result)
 {
-    m_settings.setValue(geometryKey, saveGeometry());
+    // Its size and place are kept by WindowPlace as it hides; the pixel geometry of before 1.0.42 is dropped
+    m_settings.remove(geometryKey);
     QDialog::done(result);
 }
 

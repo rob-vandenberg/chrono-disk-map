@@ -1,4 +1,5 @@
 #include "ui/export_window.h"
+#include "window_place.h"
 #include "ui/settings/program_scale.h"
 #include "ui/settings/scaled_sizes.h"
 #include "ui/settings/appearance.h"
@@ -31,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 1.0.40
+// export_window.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: Its size and place kept between runs (2.3)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr() (a modal window: built in the language in use)
@@ -121,6 +123,8 @@ ExportWindow::ExportWindow(const FileTree& tree, NodeIndex focus, const FilterRu
     setWindowTitle(tr("Chrono Disk Map - Export current view focus"));
     setSizeGripEnabled(true);
     chrono_disk_map::setScaledWindowSize(this, QSize(760, 560));  // its size at 100%, kept and scaled (10.5 item 8)
+    // Its size and place kept between runs; the first time centred on the main window (2.3)
+    new chrono_disk_map::WindowPlace(this, QStringLiteral("export-window"));
 
     auto* bar = new QToolBar(this);
     auto addTool = [bar](const char* icon, const QString& text) {

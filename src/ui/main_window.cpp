@@ -30,9 +30,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.40
+// main_window.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: The start dialog centred again once it shows at its kept size
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: F1 opens About; Help > Check for updates removed (Q60)
 // v1.0.31: Edit > Preferences...
@@ -311,6 +312,8 @@ void MainWindow::showStartDialog()
     }
     centreStartDialog();
     m_startDialog->show();
+    // Again at the size it was given back as it showed (its kept size, application-requirements.md 2.3)
+    centreStartDialog();
     m_startDialog->raise();
     m_startDialog->activateWindow();
 }

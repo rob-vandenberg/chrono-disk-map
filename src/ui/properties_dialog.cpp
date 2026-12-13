@@ -19,9 +19,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// properties_dialog.cpp 1.0.35
+// properties_dialog.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: A dialog box with a fixed size (2.5): FixedDialog, 420 pixels wide at least
 // v1.0.35: As high as its content: Qt's own size stopped at two thirds of the screen and squeezed it from 170% on
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(); the number of items with its plural form
@@ -58,7 +59,7 @@ QString timeText(quint32 seconds)
 }
 
 PropertiesDialog::PropertiesDialog(const FileTree& tree, NodeIndex node, QWidget* parent)
-    : QDialog(parent)
+    : FixedDialog(parent)
 {
     const Node& item = tree.node(node);
     const QString path = tree.path(node);
@@ -103,14 +104,15 @@ PropertiesDialog::PropertiesDialog(const FileTree& tree, NodeIndex node, QWidget
     auto* layout = new QVBoxLayout(this);
     layout->addLayout(form);
     layout->addWidget(buttons);
-    chrono_disk_map::setScaledMinimumWidth(this, 420);
-    // As high as its content at that width: Qt's own size for a new window stops at two thirds of the screen, which
-    // squeezed the dialog from 170% on. Never higher than the screen.
-    ensurePolished();
-    layout->activate();
-    const int height = layout->totalHeightForWidth(minimumWidth());
-    const QScreen* screen = QGuiApplication::primaryScreen();
-    resize(minimumWidth(), screen != nullptr ? std::min(height, screen->availableGeometry().height()) : height);
+    // A dialog box (application-requirements.md 2.5): its content is known in advance, so it has a fixed size, as
+    // high as that content at its width, with only a close button, centred on the main window (FixedDialog)
+}
+
+QSize PropertiesDialog::sizeHint() const
+{
+    // At least 420 pixels wide at 100%; long paths and dates wrap at that width
+    const QSize asked = FixedDialog::sizeHint();
+    return {qMax(asked.width(), chrono_disk_map::scaledSize(420)), asked.height()};
 }
 
 QString PropertiesDialog::valueOf(const QString& label) const

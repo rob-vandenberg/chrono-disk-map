@@ -25,9 +25,10 @@
 #include <QtTest>
 
 // --- Version ------------------------------------------------------------
-// test_about_box.cpp 1.0.34
+// test_about_box.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: The About box keeps its size at 100% and its place
 // v1.0.34: Initial release, from Chrono IP Scanner's test_about.cpp 1.5.131: the About window through Help > About
 
 using namespace chrono_disk_map;
@@ -358,7 +359,12 @@ private slots:
         about->resize(760, 560);
         QTRY_COMPARE(about->size(), QSize(760, 560));
         about->accept();
-        QVERIFY(program.settings.contains(QStringLiteral("about/geometry")));
+        // Kept between runs: the place, and the size only once the person resized the window, never one the program
+        // set (application-requirements.md 2.3)
+        QSettings kept;
+        QVERIFY(kept.contains(QStringLiteral("about/position")));
+        QVERIFY(!kept.contains(QStringLiteral("about/size-at-full-scale")));
+        kept.remove(QStringLiteral("about"));
     }
 
     void the_help_menu_holds_support_website_and_about_only()

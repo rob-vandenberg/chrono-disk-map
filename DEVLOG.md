@@ -386,3 +386,12 @@ Chrono IP Scanner's newest (scaled_style 1.5.134, with "a slider as tall as its 
 now draws 22 pixels high, so General's exact fit is 760 x 529 at 100% (measured: the Factory reset frame level with
 the sidebar at 50%, 100%, 150% and 200%; gaps C and F exact). Tests: `test_appearance`, `test_settings_window`,
 `test_ui_scaling`.
+
+## 1.0.42 (13 December 2026)
+
+The About box, the export window and the log console keep their size (at 100%) and their place between runs, and
+open centred on the main window the first time; the start dialog keeps its size and stays in the middle of the view
+area (application-requirements.md 2.3). `WindowPlace`, unused until now, was reworked for it: no title bar counted,
+the size stored at 100% as it hides. The About box drops its old pixel geometry. Properties is a dialog box of a
+fixed size with only a close button (2.5): a `FixedDialog`, which now gives wrapped text the height it needs at the
+dialog's width. Tests: `test_about_box`, `test_export_window`, `test_views`, `test_start_dialog`, `test_update`.

@@ -8,9 +8,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// fixed_dialog.cpp 1.0.31
+// fixed_dialog.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: Wrapped text gets the height it needs at the dialog's width; never higher than the screen
 // v1.0.31: Copied whole from Chrono IP Scanner 1.5.131
 // v0.0.22: The centring shared with the windows
 // v0.0.9: Initial release
@@ -65,7 +66,15 @@ void FixedDialog::fitAndCentre()
     if (layout() != nullptr) {
         layout()->activate();
     }
-    setFixedSize(sizeHint());
+    // Text that wraps (a long path, a date) gets the height it needs at the dialog's width, never a guess; never
+    // higher than the screen
+    QSize size = sizeHint();
+    if (layout() != nullptr && layout()->hasHeightForWidth()) {
+        size.setHeight(layout()->totalHeightForWidth(size.width()));
+    }
+    if (const QScreen* screen = this->screen())
+        size = size.boundedTo(screen->availableGeometry().size());
+    setFixedSize(size);
     centreOnMainWindow(this);
 }
 

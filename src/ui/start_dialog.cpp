@@ -1,4 +1,5 @@
 #include "ui/start_dialog.h"
+#include "window_place.h"
 #include "ui/settings/program_scale.h"
 #include "ui/settings/scaled_sizes.h"
 
@@ -28,9 +29,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 1.0.40
+// start_dialog.cpp 1.0.42
 
 // --- Version history ----------------------------------------------------
+// v1.0.42: Its size kept between runs (2.3)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.39: "A folder...": a dialog opens next (the owner)
 // v1.0.35: Place icons 64 px, names 120 px wide on one line (the owner)
@@ -101,6 +103,8 @@ StartDialog::StartDialog(const MountTable& mounts, QWidget* parent)
     auto* grip = new QSizeGrip(this);
     layout->addWidget(grip, 0, Qt::AlignRight | Qt::AlignBottom);
     chrono_disk_map::setScaledWindowSize(this, QSize(520, 350));  // the owner, Q55: its size at 100%, kept and scaled
+    // Its size kept between runs (2.3); its place is the middle of the view area, set by the main window (chapter 3)
+    new chrono_disk_map::WindowPlace(this, QStringLiteral("start-dialog"), false);
     // Enter in a field starts what that field holds, once: no button reacts to Enter by itself
     for (QPushButton* button : findChildren<QPushButton*>()) {
         button->setAutoDefault(false);
