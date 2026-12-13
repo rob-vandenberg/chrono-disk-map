@@ -9,9 +9,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// view_manager.h 1.0.34
+// view_manager.h 2.0.54
 
 // --- Version history ----------------------------------------------------
+// v2.0.54: The About window is the shared CAboutBox
 // v1.0.34: showAbout
 // v1.0.33: setUpdater, offerUpdate: the update check
 // v1.0.31: showSettings, setAppearance, showPreferences, eventFilter: the Settings window
@@ -25,6 +26,7 @@
 // v0.0.8: Initial release
 
 struct AppSettings;
+class CAboutBox;
 class MainWindow;
 class QMdiSubWindow;
 class Scanner;
@@ -37,7 +39,6 @@ class QSettings;
 namespace chrono_disk_map {
 class Appearance;
 class SettingsWindow;
-class AboutBox;
 class UpdateAvailableDialog;
 class Updater;
 }
@@ -105,7 +106,7 @@ private:
     QPointer<chrono_disk_map::SettingsWindow> m_preferences;
     chrono_disk_map::Updater* m_updater = nullptr;
     std::unique_ptr<chrono_disk_map::Updater> m_ownUpdater;  // without main()'s, as in a test
-    QPointer<chrono_disk_map::AboutBox> m_about;
+    QPointer<CAboutBox> m_about;
     QPointer<chrono_disk_map::UpdateAvailableDialog> m_updateDialog;
     bool m_updateWaiting = false;  // an automatic check found an update that waits for the main window
     // An update found: in front when asked for by hand, else once the main window is on screen (11.4 item 4)

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 2.0.53 LANGUAGES CXX)
+project(chrono-disk-map VERSION 2.0.54 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 2.0.51
+# CMakeLists.txt 2.0.54
 
 # --- Version history ----------------------------------------------------
+# v2.0.54: The About window is the shared CAboutBox; scroll bars of section 2.6; LICENSE read from the package
 # v2.0.53: The About box's licence field border in the frame colour, with rounded corners
 # v2.0.52: Scroll bar margin on the sides only, none at the ends
 # v2.0.51: The About box's scroll bar drawn by the style like every other one
@@ -166,11 +167,11 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/window_spacing.h
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h
-    src/ui/about_box.cpp
+    src/ui/c_about_box.cpp
     src/ui/keyboard_shortcuts.cpp
     src/ui/c_message_box.cpp
     src/ui/c_message_box.h
-    src/ui/about_box.h
+    src/ui/c_about_box.h
     src/ui/fixed_dialog.cpp
     src/ui/fixed_dialog.h
     src/ui/window_place.cpp
@@ -280,8 +281,8 @@ target_link_libraries(chrono-disk-map PRIVATE chrono_disk_map_app chrono_disk_ma
 target_compile_definitions(chrono-disk-map PRIVATE CHRONO_DISK_MAP_VERSION="${PROJECT_VERSION}")
 # The application icon is taken from art/ only (G-51)
 qt_add_resources(chrono_disk_map_ui "art" PREFIX "/" BASE art FILES art/chrono-disk-map.svg)
-# The licence the About window shows: the file the package installs, without hard breaks (application-requirements.md 16)
-qt_add_resources(chrono_disk_map_ui "licence" PREFIX "/" FILES LICENSE)
+# The project's own LICENSE, for the About window of a copy that runs from its source (application-requirements.md 16)
+target_compile_definitions(chrono_disk_map_ui PRIVATE CHRONO_DISK_MAP_SOURCE_LICENSE="${PROJECT_SOURCE_DIR}/LICENSE")
 
 install(TARGETS chrono-disk-map RUNTIME DESTINATION .)
 

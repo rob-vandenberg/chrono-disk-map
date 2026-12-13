@@ -40,9 +40,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 2.0.52
+// test_settings_window.cpp 2.0.54
 
 // --- Version history ----------------------------------------------------
+// v2.0.54: A scroll bar of section 2.6: no arrows, the groove the whole bar, a pill handle 2 pixels in from its sides
 // v2.0.52: A scroll bar's 2 pixels of room on its sides only, none at its ends
 // v2.0.50: Check Now's answer leaves the window's height and scroll bar alone; 2 pixels of room around a scroll bar
 // v2.0.48: A discarded scale is not shown again; Check Now's answer only after a click in this window
@@ -109,7 +110,7 @@ private slots:
     void a_discarded_scale_is_not_shown_again_when_settings_opens_again();
     void check_now_s_answer_is_gone_when_settings_opens_again();
     void check_now_s_answer_changes_neither_the_height_nor_the_scroll_bar();
-    void a_scroll_bar_keeps_2_pixels_of_room_on_its_sides_only();
+    void a_scroll_bar_has_no_arrows_and_a_pill_handle_2_pixels_in_from_its_sides();
 
 private:
     QTemporaryDir m_folder;
@@ -592,31 +593,44 @@ void TestSettingsWindow::check_now_s_answer_changes_neither_the_height_nor_the_s
     QVERIFY(!page->verticalScrollBar()->isVisible());
 }
 
-void TestSettingsWindow::a_scroll_bar_keeps_2_pixels_of_room_on_its_sides_only()
+void TestSettingsWindow::a_scroll_bar_has_no_arrows_and_a_pill_handle_2_pixels_in_from_its_sides()
 {
+    // application-requirements.md 2.6: no arrows, no border, the groove the whole bar, the handle a pill 2 pixels in
+    // from both sides and reaching the ends; 18 pixels thick at 100%, as before
     m_appearance->setScale(100);
     QScrollBar bar(Qt::Vertical);
-    QCOMPARE(bar.sizeHint().width(), 14 + 2 * 2);
-    bar.resize(bar.sizeHint().width(), 200);
+    QCOMPARE(bar.sizeHint().width(), 18);
+    bar.resize(18, 200);
     bar.setRange(0, 100);
+    bar.setPageStep(100);
     QStyleOptionSlider option;
     option.initFrom(&bar);
     option.orientation = Qt::Vertical;
     option.minimum = 0;
     option.maximum = 100;
-    option.pageStep = bar.pageStep();
-    option.singleStep = bar.singleStep();
-    const QRect up = bar.style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSubLine, &bar);
-    const QRect down = bar.style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarAddLine, &bar);
-    QCOMPARE(up.topLeft(), QPoint(2, 0));
-    QCOMPARE(up.right(), bar.width() - 3);
-    QCOMPARE(down.bottom(), bar.height() - 1);
-    QCOMPARE(down.right(), bar.width() - 3);
-    // A click in the room hits no part; a click on the arrow hits the arrow
-    QCOMPARE(bar.style()->hitTestComplexControl(QStyle::CC_ScrollBar, &option, QPoint(1, 100), &bar),
-             QStyle::SC_None);
-    QCOMPARE(bar.style()->hitTestComplexControl(QStyle::CC_ScrollBar, &option, up.center(), &bar),
-             QStyle::SC_ScrollBarSubLine);
+    option.pageStep = 100;
+    option.sliderPosition = 0;
+    const QStyle* style = bar.style();
+    QVERIFY(style->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSubLine, &bar).isEmpty());
+    QVERIFY(style->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarAddLine, &bar).isEmpty());
+    QCOMPARE(style->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarGroove, &bar), bar.rect());
+    // Half the range shown: the handle half the bar long, from its top end, the full width of its place
+    const QRect handle = style->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSlider, &bar);
+    QCOMPARE(handle, QRect(0, 0, 18, 100));
+    QCOMPARE(style->hitTestComplexControl(QStyle::CC_ScrollBar, &option, QPoint(9, 50), &bar),
+             QStyle::SC_ScrollBarSlider);
+    QCOMPARE(style->hitTestComplexControl(QStyle::CC_ScrollBar, &option, QPoint(9, 150), &bar),
+             QStyle::SC_ScrollBarAddPage);
+    // Drawn: the groove's colour at the sides beside the handle, the handle's in its middle
+    const QImage image = bar.grab().toImage();
+    const qreal ratio = bar.devicePixelRatioF();
+    const auto pixel = [&](int x, int y) { return image.pixelColor(QPointF(QPoint(x, y) * ratio).toPoint()); };
+    QCOMPARE(pixel(1, 50), themeColour(ThemeColour::ScrollbarGroove));
+    QCOMPARE(pixel(16, 50), themeColour(ThemeColour::ScrollbarGroove));
+    QCOMPARE(pixel(9, 50), themeColour(ThemeColour::ScrollbarHandle));
+    QCOMPARE(pixel(9, 150), themeColour(ThemeColour::ScrollbarGroove));
+    // The end corners rounded: the very corner is not the groove's colour
+    QVERIFY(pixel(0, 0) != themeColour(ThemeColour::ScrollbarGroove));
 }
 
 QTEST_MAIN(TestSettingsWindow)

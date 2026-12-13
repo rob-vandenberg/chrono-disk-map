@@ -52,6 +52,22 @@ msgctxt "AgeText|"
 msgid "just now"
 msgstr ""
 
+#: ../src/ui/c_about_box.cpp:347
+#, qt-format
+msgctxt "CAboutBox|"
+msgid "About %1"
+msgstr ""
+
+#: ../src/ui/c_about_box.cpp:349
+msgctxt "CAboutBox|"
+msgid "Check for Update"
+msgstr ""
+
+#: ../src/ui/c_about_box.cpp:350
+msgctxt "CAboutBox|"
+msgid "Close"
+msgstr ""
+
 #: ../src/core/command_line.cpp:37 ../src/core/command_line.cpp:42
 #, qt-format
 msgctxt "CommandLine|"
@@ -1125,7 +1141,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:149
+#: ../src/ui/view_manager.cpp:159
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1133,7 +1149,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:324
+#: ../src/ui/view_manager.cpp:381
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1141,7 +1157,7 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:378
+#: ../src/ui/view_manager.cpp:435
 #, qt-format
 msgctxt "ViewManager|"
 msgid ""
@@ -1149,17 +1165,17 @@ msgid ""
 "%2"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:464
+#: ../src/ui/view_manager.cpp:521
 msgctxt "ViewManager|"
 msgid "Filtering..."
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:464
+#: ../src/ui/view_manager.cpp:521
 msgctxt "ViewManager|"
 msgid "Ready"
 msgstr ""
 
-#: ../src/ui/view_manager.cpp:470
+#: ../src/ui/view_manager.cpp:527
 msgctxt "ViewManager|"
 msgid "Scanning..."
 msgstr ""
@@ -1383,117 +1399,97 @@ msgctxt "ViewWindow|"
 msgid "Ready"
 msgstr ""
 
-#: ../src/ui/about_box.cpp:368
-msgctxt "chrono_disk_map::AboutBox|"
-msgid "About Chrono Disk Map"
-msgstr ""
-
-#: ../src/ui/about_box.cpp:369
-msgctxt "chrono_disk_map::AboutBox|"
-msgid "Copyright © 2026 Rob Vandenberg"
-msgstr ""
-
-#: ../src/ui/about_box.cpp:370
-msgctxt "chrono_disk_map::AboutBox|"
-msgid "Check for Update"
-msgstr ""
-
-#: ../src/ui/about_box.cpp:371
-msgctxt "chrono_disk_map::AboutBox|"
-msgid "Close"
-msgstr ""
-
-#: ../src/ui/settings/section_general.cpp:67
+#: ../src/ui/settings/section_general.cpp:99
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Language"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:79
+#: ../src/ui/settings/section_general.cpp:111
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Theme"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:87
+#: ../src/ui/settings/section_general.cpp:119
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "UI scaling"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:103
+#: ../src/ui/settings/section_general.cpp:135
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Check for updates"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:128
-#: ../src/ui/settings/section_general.cpp:245
+#: ../src/ui/settings/section_general.cpp:162
+#: ../src/ui/settings/section_general.cpp:279
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Factory reset"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:139
+#: ../src/ui/settings/section_general.cpp:173
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Delete All Settings"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:140
+#: ../src/ui/settings/section_general.cpp:174
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Check Now"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:141
+#: ../src/ui/settings/section_general.cpp:175
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Daily"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:141
+#: ../src/ui/settings/section_general.cpp:175
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Weekly"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:141
+#: ../src/ui/settings/section_general.cpp:175
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Monthly"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:141
+#: ../src/ui/settings/section_general.cpp:175
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Quarterly"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:141
+#: ../src/ui/settings/section_general.cpp:175
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Never"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:147
+#: ../src/ui/settings/section_general.cpp:181
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Light"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:148
+#: ../src/ui/settings/section_general.cpp:182
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Dark"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:149
+#: ../src/ui/settings/section_general.cpp:183
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Follow the system"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:150
-#: ../src/ui/settings/section_general.cpp:170
+#: ../src/ui/settings/section_general.cpp:184
+#: ../src/ui/settings/section_general.cpp:204
 #, qt-format
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "%1%"
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:246
+#: ../src/ui/settings/section_general.cpp:280
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid ""
 "Every profile, template and setting will be deleted. Backup your data first "
 "if you want to keep them. A factory reset cannot be undone."
 msgstr ""
 
-#: ../src/ui/settings/section_general.cpp:249
+#: ../src/ui/settings/section_general.cpp:283
 msgctxt "chrono_disk_map::GeneralSection|"
 msgid "Reset"
 msgstr ""
@@ -1509,39 +1505,39 @@ msgctxt "chrono_disk_map::KeyCaptureDialog|"
 msgid "Press a key for \"%1\""
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:182
+#: ../src/ui/settings/settings_window.cpp:183
 #, qt-format
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "%1 - Settings"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:187
-#: ../src/ui/settings/settings_window.cpp:232
+#: ../src/ui/settings/settings_window.cpp:188
+#: ../src/ui/settings/settings_window.cpp:233
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore Defaults"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:230
+#: ../src/ui/settings/settings_window.cpp:231
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore defaults"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:230
+#: ../src/ui/settings/settings_window.cpp:231
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Restore the default values on this page?"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:250
+#: ../src/ui/settings/settings_window.cpp:251
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Unsaved changes"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:250
+#: ../src/ui/settings/settings_window.cpp:251
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Save the changes you made in Settings?"
 msgstr ""
 
-#: ../src/ui/settings/settings_window.cpp:252
+#: ../src/ui/settings/settings_window.cpp:253
 msgctxt "chrono_disk_map::SettingsWindow|"
 msgid "Discard"
 msgstr ""

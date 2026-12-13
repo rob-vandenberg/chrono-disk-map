@@ -7,7 +7,12 @@
 #include "ui/log_console.h"
 #include "ui/settings/appearance.h"
 #include "ui/settings/settings_window.h"
-#include "ui/about_box.h"
+#include "c_about_box.h"
+#include "core/release_check.h"
+#include "core/version.h"
+#include "ui/window_place.h"
+#include "ui/settings/program_scale.h"
+#include "ui/settings/theme.h"
 #include "ui/program_restart.h"
 #include "ui/update_available_dialog.h"
 #include "ui/updater.h"
@@ -18,6 +23,9 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QCoreApplication>
+#include <QFileInfo>
+#include <QIcon>
 #include <QDir>
 #include <QEvent>
 #include <QFile>
@@ -29,9 +37,11 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 1.0.43
+// view_manager.cpp 2.0.54
 
 // --- Version history ----------------------------------------------------
+// v2.0.54: The About window is the shared CAboutBox, given the program's data, scaling, frame colour, update answers
+//          and the path of LICENSE
 // v1.0.43: Settings gets the main window's keyboard shortcuts
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: showAbout: the About window; a found update closes it
@@ -218,6 +228,27 @@ void ViewManager::setUpdater(chrono_disk_map::Updater* updater)
     connect(updater, &chrono_disk_map::Updater::quitRequested, this, [] { chrono_disk_map::requestRestart(false); });
 }
 
+namespace {
+
+// The file LICENSE of the installation package (application-requirements.md 16 item 5, 18.2): beside the program on
+// Windows, in the package's documentation folder on Linux, the project's own for a copy that runs from its source.
+QString licenseFilePath()
+{
+    const QString folder = QCoreApplication::applicationDirPath();
+#ifdef Q_OS_WIN
+    if (QFileInfo::exists(folder + QStringLiteral("/LICENSE"))) {
+        return folder + QStringLiteral("/LICENSE");
+    }
+#else
+    if (QDir::cleanPath(folder) == QStringLiteral("/opt/chrono-disk-map")) {
+        return QStringLiteral("/usr/share/doc/chrono-disk-map/LICENSE");
+    }
+#endif
+    return QStringLiteral(CHRONO_DISK_MAP_SOURCE_LICENSE);
+}
+
+} // namespace
+
 void ViewManager::showAbout()
 {
     if (!m_about) {
@@ -229,9 +260,35 @@ void ViewManager::showAbout()
             m_ownUpdater = std::make_unique<chrono_disk_map::Updater>(*m_store);
             setUpdater(m_ownUpdater.get());
         }
-        // A window, not a dialog box: it holds the licence, can be resized and keeps its size and place (16)
-        m_about = new chrono_disk_map::AboutBox(*m_store, *m_updater, m_window);
-        m_about->setAttribute(Qt::WA_DeleteOnClose);
+        // The shared About window (application-requirements.md 16): the program's scaling and frame colour, its data
+        CAboutBox::setScaling([](int pixelsAtFullSize) { return chrono_disk_map::scaledSize(pixelsAtFullSize); });
+        CAboutBox::setFrameColour([] { return chrono_disk_map::themeColour(chrono_disk_map::ThemeColour::Frame); });
+        CAboutBox::Program program;
+        program.displayName = QStringLiteral("Chrono Disk Map");
+        program.version = chrono_disk_map::programVersion();
+        program.firstReleaseYear = 2026;
+        program.repositoryUrl = chrono_disk_map::repositoryPage.toString();
+        program.icon = QIcon(QStringLiteral(":/chrono-disk-map.svg"));
+        program.licenseFile = licenseFilePath();
+        auto* about = new CAboutBox(program, m_window);
+        about->setAttribute(Qt::WA_DeleteOnClose);
+        chrono_disk_map::whenScaled(about, [about] { about->rescale(); });
+        // Its size and place kept, as every window's (2.3)
+        new chrono_disk_map::WindowPlace(about, QStringLiteral("about"));
+        // Check for Update always checks, even when Settings > General says Never (11.2); a found update is offered
+        // in its own box, the other answers stand beside the button (11.6)
+        connect(about, &CAboutBox::checkForUpdateRequested, m_updater, &chrono_disk_map::Updater::checkNow);
+        chrono_disk_map::Updater* updater = m_updater;
+        const auto showAnswer = [about, updater] {
+            using State = chrono_disk_map::Updater::State;
+            const State state = updater->state();
+            const bool own = state == State::Checking || state == State::Current || state == State::Unreachable
+                             || state == State::NotInstalled;
+            about->setUpdateAnswer(own ? updater->message() : QString());
+        };
+        connect(m_updater, &chrono_disk_map::Updater::stateChanged, about, showAnswer);
+        chrono_disk_map::showTranslated(about, showAnswer);
+        m_about = about;
     }
     m_about->show();
     m_about->raise();

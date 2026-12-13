@@ -15,9 +15,11 @@
 #include <QtMath>
 
 // --- Version ------------------------------------------------------------
-// theme_painter.cpp 2.0.48
+// theme_painter.cpp 2.0.54
 
 // --- Version history ----------------------------------------------------
+// v2.0.54: Scroll bars of section 2.6: no arrows, no border, the groove with 4 px rounded end corners, the handle a
+//          pill 2 px in from both sides
 // v2.0.48: RealPixels takes the control's own pixels: above 100% every outline lay one pixel outside the control
 //          and its rounded corners were cut off to a light dot (the owner); differs from Chrono IP Scanner's copy
 // v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
@@ -32,6 +34,8 @@ namespace {
 constexpr int buttonRounding = 3;
 constexpr int fieldRounding = 3;
 constexpr int indicatorRounding = 2;
+constexpr int scrollBarCorner = 4;      // the end corners of a scroll bar (application-requirements.md 2.6)
+constexpr int scrollBarHandleSide = 2;  // between a scroll bar's handle and its sides
 
 QColor colour(ThemeColour name)
 {
@@ -220,35 +224,29 @@ void paintArrow(QPainter& painter, const QRectF& area, Qt::ArrowType direction, 
 
 void paintScrollBar(const QStyle& style, const QStyleOptionSlider& bar, QPainter& painter, const QWidget* widget)
 {
+    // application-requirements.md 2.6: no border and no arrows; the groove over the whole bar with rounded end
+    // corners; the handle a pill, a margin in from both sides and reaching the ends of its place.
     const QRect handle = style.subControlRect(QStyle::CC_ScrollBar, &bar, QStyle::SC_ScrollBarSlider, widget);
-    const QRect less = style.subControlRect(QStyle::CC_ScrollBar, &bar, QStyle::SC_ScrollBarSubLine, widget);
-    const QRect more = style.subControlRect(QStyle::CC_ScrollBar, &bar, QStyle::SC_ScrollBarAddLine, widget);
     const bool horizontal = bar.orientation == Qt::Horizontal;
-    const QColor arrows = enabled(bar) ? colour(ThemeColour::Icon) : colour(ThemeColour::DisabledText);
-    {
-        const RealPixels real(painter, bar.rect);
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(colour(ThemeColour::ScrollbarGroove));
-        painter.drawRect(QRectF(real.rect()));
-    }
-    if (!less.isEmpty()) {
-        const RealPixels real(painter, less);
-        paintArrow(painter, QRectF(real.rect()), horizontal ? Qt::LeftArrow : Qt::UpArrow, arrows);
-    }
-    if (!more.isEmpty()) {
-        const RealPixels real(painter, more);
-        paintArrow(painter, QRectF(real.rect()), horizontal ? Qt::RightArrow : Qt::DownArrow, arrows);
-    }
+    painter.save();
+    painter.setRenderHint(QPainter::Antialiasing);
+    const qreal corner = scaledSize(scrollBarCorner);
+    QPainterPath groove;
+    groove.addRoundedRect(QRectF(bar.rect), corner, corner);
+    painter.fillPath(groove, colour(ThemeColour::ScrollbarGroove));
     if (!handle.isEmpty() && bar.maximum > bar.minimum) {
-        const RealPixels real(painter, handle);
+        const int side = scaledSize(scrollBarHandleSide);
+        const QRectF shown =
+            horizontal ? QRectF(handle).adjusted(0, side, 0, -side) : QRectF(handle).adjusted(side, 0, -side, 0);
         const bool active = (bar.activeSubControls & QStyle::SC_ScrollBarSlider) != 0
                             && (bar.state & (QStyle::State_MouseOver | QStyle::State_Sunken)) != 0;
-        const QRectF shown = QRectF(real.rect()).adjusted(scaledSize(2), scaledSize(2), -scaledSize(2), -scaledSize(2));
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(active ? colour(ThemeColour::ScrollbarHandleHover) : colour(ThemeColour::ScrollbarHandle));
-        const qreal rounding = qMin(shown.width(), shown.height()) / 2;
-        painter.drawRoundedRect(shown, rounding, rounding);
+        const qreal rounding = (horizontal ? shown.height() : shown.width()) / 2;
+        QPainterPath pill;
+        pill.addRoundedRect(shown, rounding, rounding);
+        painter.fillPath(pill,
+                         active ? colour(ThemeColour::ScrollbarHandleHover) : colour(ThemeColour::ScrollbarHandle));
     }
+    painter.restore();
 }
 
 void paintSlider(const QStyle& style, const QStyleOptionSlider& slider, QPainter& painter, const QWidget* widget)

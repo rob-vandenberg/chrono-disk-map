@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 2.0.47
+# tests/CMakeLists.txt 2.0.54
 
 # --- Version history ----------------------------------------------------
+# v2.0.54: test_about_window replaces test_about_box: the shared CAboutBox
 # v2.0.47: The user interface tests run with the computer's language set to US English, whatever this machine's
 # v1.0.44: test_single_instance
 # v1.0.43: test_keyboard_shortcuts
@@ -76,7 +77,7 @@ target_compile_definitions(test_appearance PRIVATE CHRONO_DISK_MAP_FONTS="${PROJ
 add_ui_test(test_settings_window)
 add_ui_test(test_keyboard_shortcuts)
 add_ui_test(test_update)
-add_ui_test(test_about_box)
+add_ui_test(test_about_window)
 add_core_test(test_release_check)
 # The restart: a probe program that is the old copy, and the test that runs it (application-requirements.md 11.5)
 qt_add_executable(restart_probe restart_probe.cpp)

@@ -52,6 +52,24 @@
     </message>
 </context>
 <context>
+    <name>CAboutBox</name>
+    <message>
+        <location filename="../src/ui/c_about_box.cpp" line="+347"/>
+        <source>About %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check for Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
         <location filename="../src/core/command_line.cpp" line="+37"/>
@@ -1144,13 +1162,13 @@
 <context>
     <name>ViewManager</name>
     <message>
-        <location filename="../src/ui/view_manager.cpp" line="+149"/>
+        <location filename="../src/ui/view_manager.cpp" line="+159"/>
         <source>Cannot scan &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+175"/>
+        <location line="+222"/>
         <source>Cannot open the snapshot &quot;%1&quot;.
 %2</source>
         <translation type="unfinished"></translation>
@@ -1398,32 +1416,9 @@
     </message>
 </context>
 <context>
-    <name>chrono_disk_map::AboutBox</name>
-    <message>
-        <location filename="../src/ui/about_box.cpp" line="+368"/>
-        <source>About Chrono Disk Map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Copyright © 2026 Rob Vandenberg</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Check for Update</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>chrono_disk_map::GeneralSection</name>
     <message>
-        <location filename="../src/ui/settings/section_general.cpp" line="+67"/>
+        <location filename="../src/ui/settings/section_general.cpp" line="+99"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1443,7 +1438,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+27"/>
         <location line="+117"/>
         <source>Factory reset</source>
         <translation type="unfinished"></translation>
@@ -1531,7 +1526,7 @@
 <context>
     <name>chrono_disk_map::SettingsWindow</name>
     <message>
-        <location filename="../src/ui/settings/settings_window.cpp" line="+182"/>
+        <location filename="../src/ui/settings/settings_window.cpp" line="+183"/>
         <source>%1 - Settings</source>
         <translation type="unfinished"></translation>
     </message>

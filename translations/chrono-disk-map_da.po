@@ -1358,23 +1358,19 @@ msgctxt "ViewWindow|"
 msgid "Ready"
 msgstr "Klar"
 
-#: ../src/ui/about_box.cpp:368
-msgctxt "chrono_disk_map::AboutBox|"
-msgid "About Chrono Disk Map"
-msgstr "Om Chrono Disk Map"
+#: ../src/ui/c_about_box.cpp:347
+#, qt-format
+msgctxt "CAboutBox|"
+msgid "About %1"
+msgstr "Om %1"
 
-#: ../src/ui/about_box.cpp:369
-msgctxt "chrono_disk_map::AboutBox|"
-msgid "Copyright © 2026 Rob Vandenberg"
-msgstr "Copyright © 2026 Rob Vandenberg"
-
-#: ../src/ui/about_box.cpp:370
-msgctxt "chrono_disk_map::AboutBox|"
+#: ../src/ui/c_about_box.cpp:349
+msgctxt "CAboutBox|"
 msgid "Check for Update"
 msgstr "Søg efter opdatering"
 
-#: ../src/ui/about_box.cpp:371
-msgctxt "chrono_disk_map::AboutBox|"
+#: ../src/ui/c_about_box.cpp:350
+msgctxt "CAboutBox|"
 msgid "Close"
 msgstr "Luk"
 
