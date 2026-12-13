@@ -40,9 +40,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 2.0.50
+// test_settings_window.cpp 2.0.52
 
 // --- Version history ----------------------------------------------------
+// v2.0.52: A scroll bar's 2 pixels of room on its sides only, none at its ends
 // v2.0.50: Check Now's answer leaves the window's height and scroll bar alone; 2 pixels of room around a scroll bar
 // v2.0.48: A discarded scale is not shown again; Check Now's answer only after a click in this window
 // v2.0.47: The 13 languages, the one in use at the top; a language shown at once, Cancel and Restore Defaults
@@ -108,7 +109,7 @@ private slots:
     void a_discarded_scale_is_not_shown_again_when_settings_opens_again();
     void check_now_s_answer_is_gone_when_settings_opens_again();
     void check_now_s_answer_changes_neither_the_height_nor_the_scroll_bar();
-    void a_scroll_bar_keeps_2_pixels_of_room_on_every_side();
+    void a_scroll_bar_keeps_2_pixels_of_room_on_its_sides_only();
 
 private:
     QTemporaryDir m_folder;
@@ -591,7 +592,7 @@ void TestSettingsWindow::check_now_s_answer_changes_neither_the_height_nor_the_s
     QVERIFY(!page->verticalScrollBar()->isVisible());
 }
 
-void TestSettingsWindow::a_scroll_bar_keeps_2_pixels_of_room_on_every_side()
+void TestSettingsWindow::a_scroll_bar_keeps_2_pixels_of_room_on_its_sides_only()
 {
     m_appearance->setScale(100);
     QScrollBar bar(Qt::Vertical);
@@ -607,9 +608,9 @@ void TestSettingsWindow::a_scroll_bar_keeps_2_pixels_of_room_on_every_side()
     option.singleStep = bar.singleStep();
     const QRect up = bar.style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSubLine, &bar);
     const QRect down = bar.style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarAddLine, &bar);
-    QCOMPARE(up.topLeft(), QPoint(2, 2));
+    QCOMPARE(up.topLeft(), QPoint(2, 0));
     QCOMPARE(up.right(), bar.width() - 3);
-    QCOMPARE(down.bottom(), bar.height() - 3);
+    QCOMPARE(down.bottom(), bar.height() - 1);
     QCOMPARE(down.right(), bar.width() - 3);
     // A click in the room hits no part; a click on the arrow hits the arrow
     QCOMPARE(bar.style()->hitTestComplexControl(QStyle::CC_ScrollBar, &option, QPoint(1, 100), &bar),

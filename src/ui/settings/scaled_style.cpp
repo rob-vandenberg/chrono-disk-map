@@ -16,9 +16,10 @@
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// scaled_style.cpp 2.0.50
+// scaled_style.cpp 2.0.52
 
 // --- Version history ----------------------------------------------------
+// v2.0.52: The scroll bar's 2 pixels of room only on its sides, none at its ends
 // v2.0.50: Every scroll bar keeps 2 pixels of room on all four sides: 4 pixels thicker, its parts moved in
 // v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
 //          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
@@ -332,23 +333,25 @@ bool isPlacedDirectly(QStyle::SubElement element)
     }
 }
 
-// Every scroll bar of the program keeps this room on all four sides, at 100% (the owner, 13 December 2026).
+// Every scroll bar of the program keeps this room on its two sides, never at its ends, at 100% (the owner, 13 December
+// 2026).
 constexpr int scrollBarRoom = 2;
 
-// The scroll bar's own option made smaller by the room on each side; the style places the parts of a scroll bar
-// from its top left corner, so they are moved by the room afterwards. Returns that room, or 0 for an option that is
-// not the whole scroll bar: an option given on again is not made smaller twice.
-int movedIn(QStyle::ComplexControl control, const QStyleOptionComplex* option, const QWidget* widget,
+// The scroll bar's own option made thinner by the room on each side; the style places the parts of a scroll bar
+// from its top left corner, so they are moved by the room afterwards. Returns that move, or (0,0) for an option that
+// is not the whole scroll bar: an option given on again is not made smaller twice.
+QPoint movedIn(QStyle::ComplexControl control, const QStyleOptionComplex* option, const QWidget* widget,
             QStyleOptionSlider* inside)
 {
     const auto* bar = qstyleoption_cast<const QStyleOptionSlider*>(option);
     if (control != QStyle::CC_ScrollBar || bar == nullptr || widget == nullptr || bar->rect != widget->rect()) {
-        return 0;
+        return {};
     }
     *inside = *bar;
     const int room = scaledSize(scrollBarRoom);
-    inside->rect = QRect(QPoint(0, 0), bar->rect.size() - QSize(2 * room, 2 * room));
-    return room;
+    const QPoint move = bar->orientation == Qt::Vertical ? QPoint(room, 0) : QPoint(0, room);
+    inside->rect = QRect(QPoint(0, 0), bar->rect.size() - QSize(2 * move.x(), 2 * move.y()));
+    return move;
 }
 
 } // namespace
@@ -422,10 +425,12 @@ QSize ScaledStyle::sizeFromContents(ContentsType type, const QStyleOption* optio
                                     const QWidget* widget) const
 {
     const QSize size = scaledSizeFromContents(type, option, contents, widget);
-    // A scroll bar as thick and long as before, with its room on all four sides on top.
+    // A scroll bar as long as before and thicker by its room on both sides.
     if (type == CT_ScrollBar) {
         const int room = scaledSize(scrollBarRoom);
-        return size + QSize(2 * room, 2 * room);
+        const auto* bar = qstyleoption_cast<const QStyleOptionSlider*>(option);
+        const bool vertical = bar == nullptr || bar->orientation == Qt::Vertical;
+        return size + (vertical ? QSize(2 * room, 0) : QSize(0, 2 * room));
     }
     if (const auto* slider = qstyleoption_cast<const QStyleOptionSlider*>(option); type == CT_Slider && slider != nullptr) {
         return roomForTheHandle(*slider, size, widget);
@@ -511,8 +516,8 @@ QRect ScaledStyle::subControlRect(ComplexControl control, const QStyleOptionComp
     // dropdown, the buttons of a number box, the handle of a slider - is
     // asked at 100% and scaled, so it matches what is drawn.
     QStyleOptionSlider inside;
-    if (const int room = movedIn(control, option, widget, &inside); room > 0) {
-        return subControlRect(control, &inside, part, widget).translated(room, room);
+    if (const QPoint move = movedIn(control, option, widget, &inside); !move.isNull()) {
+        return subControlRect(control, &inside, part, widget).translated(move);
     }
     const double factor = scaleFactor();
     if (factor == 1.0 || measuringAtFullSize) {
@@ -544,8 +549,8 @@ QStyle::SubControl ScaledStyle::hitTestComplexControl(ComplexControl control, co
                                                       const QPoint& position, const QWidget* widget) const
 {
     QStyleOptionSlider inside;
-    if (const int room = movedIn(control, option, widget, &inside); room > 0) {
-        return hitTestComplexControl(control, &inside, position - QPoint(room, room), widget);
+    if (const QPoint move = movedIn(control, option, widget, &inside); !move.isNull()) {
+        return hitTestComplexControl(control, &inside, position - move, widget);
     }
     const double factor = scaleFactor();
     if (factor == 1.0 || measuringAtFullSize) {
@@ -642,9 +647,9 @@ void ScaledStyle::drawComplexControl(ComplexControl control, const QStyleOptionC
     // as large as the program draws them already.
     // The scroll bar, the slider and the number boxes from the theme's named colours.
     QStyleOptionSlider inside;
-    if (const int room = movedIn(control, option, widget, &inside); room > 0) {
+    if (const QPoint move = movedIn(control, option, widget, &inside); !move.isNull()) {
         painter->save();
-        painter->translate(room, room);
+        painter->translate(move);
         drawComplexControl(control, &inside, painter, widget);
         painter->restore();
         return;

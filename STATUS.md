@@ -1,6 +1,6 @@
 # Status of Chrono Disk Map
 
-Version 2.0.50, built. Steps 1 to 28 of `ROADMAP.md` are done: a chosen place is scanned and shown as a map,
+Version 2.0.52, built. Steps 1 to 28 of `ROADMAP.md` are done: a chosen place is scanned and shown as a map,
 with hover, tooltips, selection, zoom, navigation, the filter, colour tags, several views, file system changes,
 export, snapshots and the command line. The program has its own fonts and theme, UI scaling from 50% to 200%, the
 Settings window with General, the five map sections and Keyboard shortcuts, updates with restart and factory reset,
