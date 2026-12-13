@@ -31,9 +31,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// about_box.cpp 1.0.42
+// about_box.cpp 2.0.50
 
 // --- Version history ----------------------------------------------------
+// v2.0.50: The scroll bar's parts come 2 pixels in from the style; the handle keeps its place in the border
 // v1.0.42: Its size kept at 100% and its place, by WindowPlace (2.3); the pixel geometry dropped
 // v1.0.34: Copied from Chrono IP Scanner 1.5.131 for Chrono Disk Map
 // v1.5.131: Colours by name from the theme file; licence field 580 x 286; answer 320 px; Check for Update; Page Up
@@ -261,8 +262,9 @@ protected:
         painter.fillRect(rect(), QColor(colors.border));
         painter.fillRect(rect().adjusted(border, border, -border, -border), QColor(colors.groove));
         // The handle stands inside the border with a little room on each side; nothing to scroll leaves no handle.
+        // The style already places the parts 2 pixels in from the edges, which is that little room.
         if (maximum() > minimum()) {
-            const int room = border + scaledSize(2);
+            const int room = border;
             const QRectF shown = QRectF(handle).adjusted(room, scaledSize(1), -room, -scaledSize(1));
             painter.setPen(Qt::NoPen);
             painter.setBrush(QColor(colors.handle));

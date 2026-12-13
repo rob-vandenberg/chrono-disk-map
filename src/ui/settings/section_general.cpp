@@ -14,15 +14,17 @@
 #include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QRadioButton>
+#include <QResizeEvent>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QSlider>
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_general.cpp 2.0.48
+// section_general.cpp 2.0.50
 
 // --- Version history ----------------------------------------------------
+// v2.0.50: Check Now's answer asks for the height it needs at its real width: no taller window, no scroll bar
 // v2.0.48: Check Now's answer only after Check Now was clicked in this window (the owner)
 // v2.0.47: The 13 languages, the one in use at the top; a choice is shown at once and Cancel puts the old one back;
 //          Restore Defaults chooses the computer's language (application-requirements.md 8.1)
@@ -46,6 +48,35 @@ constexpr double updatesWider = 1.3;
 constexpr int besideEachOther = 6;   // between controls beside each other (gap E)
 constexpr int sliderToPercent = 12;  // from the UI scaling slider to its percentage (gap F)
 
+// The answer of Check Now: it wraps when it is long, and asks for the height its text needs at the width it really
+// has. Qt's own measure of a wrapping text guesses a narrower width, and takes its smallest height at its narrowest,
+// one word on each line: General asked for more height than it needs, the window grew and its scroll bar showed.
+class AnswerLabel : public QLabel
+{
+public:
+    bool hasHeightForWidth() const override { return false; }
+    QSize sizeHint() const override { return atRealWidth(QLabel::sizeHint()); }
+    QSize minimumSizeHint() const override { return atRealWidth(QLabel::minimumSizeHint()); }
+
+protected:
+    void resizeEvent(QResizeEvent* event) override
+    {
+        QLabel::resizeEvent(event);
+        if (event->size().width() != event->oldSize().width()) {
+            updateGeometry();
+        }
+    }
+
+private:
+    [[nodiscard]] QSize atRealWidth(QSize size) const
+    {
+        if (!text().isEmpty()) {
+            size.setHeight(QLabel::heightForWidth(width()));
+        }
+        return size;
+    }
+};
+
 } // namespace
 
 GeneralSection::GeneralSection(const SettingsContext& context)
@@ -58,7 +89,7 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     , m_scaleText(new QLabel)
     , m_updates(new QComboBox)
     , m_checkNow(new QPushButton)
-    , m_updateAnswer(new QLabel)
+    , m_updateAnswer(new AnswerLabel)
 {
     // Each heading in the language in use, also after it changes
     const auto heading = [this](const char* text) {

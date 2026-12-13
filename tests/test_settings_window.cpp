@@ -23,6 +23,8 @@
 #include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QSlider>
@@ -38,9 +40,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 2.0.48
+// test_settings_window.cpp 2.0.50
 
 // --- Version history ----------------------------------------------------
+// v2.0.50: Check Now's answer leaves the window's height and scroll bar alone; 2 pixels of room around a scroll bar
 // v2.0.48: A discarded scale is not shown again; Check Now's answer only after a click in this window
 // v2.0.47: The 13 languages, the one in use at the top; a language shown at once, Cancel and Restore Defaults
 // v1.0.46: Page Up and Page Down change the section outside a number field
@@ -104,6 +107,8 @@ private slots:
     void the_factory_reset_asks_first_and_cancel_deletes_nothing();
     void a_discarded_scale_is_not_shown_again_when_settings_opens_again();
     void check_now_s_answer_is_gone_when_settings_opens_again();
+    void check_now_s_answer_changes_neither_the_height_nor_the_scroll_bar();
+    void a_scroll_bar_keeps_2_pixels_of_room_on_every_side();
 
 private:
     QTemporaryDir m_folder;
@@ -562,6 +567,55 @@ void TestSettingsWindow::check_now_s_answer_is_gone_when_settings_opens_again()
     QVERIFY(!answer->text().isEmpty());
     window->close();
     QTRY_VERIFY(window.isNull());
+}
+
+void TestSettingsWindow::check_now_s_answer_changes_neither_the_height_nor_the_scroll_bar()
+{
+    m_appearance->setScale(100);
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QCoreApplication::processEvents();
+    auto* answer = window.findChild<QLabel*>(QStringLiteral("updateAnswer"));
+    QScrollArea* page = nullptr;
+    for (QWidget* at = answer; at != nullptr && page == nullptr; at = at->parentWidget())
+        page = qobject_cast<QScrollArea*>(at);
+    QVERIFY(page);
+    const int height = window.height();
+    QVERIFY(!page->verticalScrollBar()->isVisible());
+    // An answer that fits on its line
+    answer->setText(QStringLiteral("You have the newest version, 2.0.49."));
+    for (int turn = 0; turn < 5; ++turn)
+        QCoreApplication::processEvents();
+    QCOMPARE(window.height(), height);
+    QVERIFY(!page->verticalScrollBar()->isVisible());
+}
+
+void TestSettingsWindow::a_scroll_bar_keeps_2_pixels_of_room_on_every_side()
+{
+    m_appearance->setScale(100);
+    QScrollBar bar(Qt::Vertical);
+    QCOMPARE(bar.sizeHint().width(), 14 + 2 * 2);
+    bar.resize(bar.sizeHint().width(), 200);
+    bar.setRange(0, 100);
+    QStyleOptionSlider option;
+    option.initFrom(&bar);
+    option.orientation = Qt::Vertical;
+    option.minimum = 0;
+    option.maximum = 100;
+    option.pageStep = bar.pageStep();
+    option.singleStep = bar.singleStep();
+    const QRect up = bar.style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSubLine, &bar);
+    const QRect down = bar.style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarAddLine, &bar);
+    QCOMPARE(up.topLeft(), QPoint(2, 2));
+    QCOMPARE(up.right(), bar.width() - 3);
+    QCOMPARE(down.bottom(), bar.height() - 3);
+    QCOMPARE(down.right(), bar.width() - 3);
+    // A click in the room hits no part; a click on the arrow hits the arrow
+    QCOMPARE(bar.style()->hitTestComplexControl(QStyle::CC_ScrollBar, &option, QPoint(1, 100), &bar),
+             QStyle::SC_None);
+    QCOMPARE(bar.style()->hitTestComplexControl(QStyle::CC_ScrollBar, &option, up.center(), &bar),
+             QStyle::SC_ScrollBarSubLine);
 }
 
 QTEST_MAIN(TestSettingsWindow)

@@ -452,3 +452,15 @@ rounded the enlarged 100% rectangle outwards, so the outline lay a pixel outside
 corners were cut off; it now takes the pixels where the middles of the first and last pixel land, the control's
 own rectangle at every scale. Found with probes in scratchpad/. Tests: `test_settings_window`, `test_ui_scaling`,
 `test_update`, `test_language_switch`, `test_about_box`, `test_appearance`.
+
+## 2.0.49 and 2.0.50 (13 December 2026)
+
+2.0.49: the scroll bar groove had the window's own colour, so its arrows floated on the window; it now has the
+colour of lists and fields, #1a1c1f dark and #ffffff light (the owner). 2.0.50: (1) every scroll bar of the program
+keeps 2 pixels of room on all four sides (the owner): the style makes it 4 pixels thicker and longer and places,
+draws and hits its parts inside that room; the About box's handle keeps its place inside its own border. (2) Check
+Now's answer made the Settings window 10 pixels higher and showed General's scroll bar, already in 2.0.47: the
+wrapping answer was measured at a guessed width (2 lines) and its smallest height at its narrowest width (one word
+on each line), so General asked for 537 pixels where 465 were shown. The answer now asks for the height its text
+needs at the width it really has. Found with scratchpad/answerprobe. Tests: `test_settings_window`,
+`test_ui_scaling`, `test_about_box`.
