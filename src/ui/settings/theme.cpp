@@ -7,9 +7,10 @@
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// theme.cpp 1.0.41
+// theme.cpp 2.0.49
 
 // --- Version history ----------------------------------------------------
+// v2.0.49: The scroll bar groove in the colour of lists and fields: #1a1c1f dark, #ffffff light
 // v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
 //          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
 // v1.0.28: Copied whole from Chrono IP Scanner 1.5.131 (application-requirements.md 9.3.4, 10.3)
@@ -57,7 +58,7 @@ constexpr Colours darkColours{
     0xff1a1c1e, // mid
     0xff0f1012, // dark
     0xff000000, // shadow
-    0xff202326, // scrollbar_groove
+    0xff1a1c1f, // scrollbar_groove
     0xff4e5155, // scrollbar_handle
     0xff3daee9, // scrollbar_handle_hover
     0xff4e5155, // slider_groove
@@ -111,7 +112,7 @@ constexpr Colours lightColours{
     0xffc6c8ca, // mid
     0xff888e93, // dark
     0xff474a4c, // shadow
-    0xffeff0f1, // scrollbar_groove
+    0xffffffff, // scrollbar_groove
     0xffb8babc, // scrollbar_handle
     0xff3daee9, // scrollbar_handle_hover
     0xffc6c8ca, // slider_groove
