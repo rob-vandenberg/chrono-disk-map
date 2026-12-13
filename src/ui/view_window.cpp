@@ -28,7 +28,7 @@
 #include <QMimeDatabase>
 #include <QMap>
 #include <QMenu>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QUrl>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -38,9 +38,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// view_window.cpp 1.0.31
+// view_window.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.31: A filter text in the danger colour follows a change of theme (P1)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr(), the filter row and the status set again on a change of language
@@ -324,7 +325,7 @@ void ViewWindow::removeAllTags()
 {
     if (m_filterRun.isFiltering()) {
         // The tags may not change under a running filter (9.6)
-        QMessageBox::information(this, tr("Tag Consistency Check"),
+        CMessageBox::information(this, tr("Tag Consistency Check"),
                                  tr("Please wait the end of filtering process"));
         return;
     }
@@ -355,7 +356,7 @@ void ViewWindow::fillMenu(QMenu& menu, NodeIndex node)
     const QMimeType kind = folder ? QMimeDatabase().mimeTypeForName(QStringLiteral("inode/directory"))
                                   : QMimeDatabase().mimeTypeForFile(path);
     auto failed = [this](const QString& what) {
-        QMessageBox::warning(this, QStringLiteral("Chrono Disk Map"), tr("%1 could not be started.").arg(what));
+        CMessageBox::warning(this, QStringLiteral("Chrono Disk Map"), tr("%1 could not be started.").arg(what));
     };
     auto icon = [](const QString& name) { return name.startsWith(QLatin1Char('/')) ? QIcon(name)
                                                                                    : QIcon::fromTheme(name); };
@@ -533,7 +534,7 @@ void ViewWindow::renameElement(NodeIndex node)
         return;
     QString error;
     if (!m_scanner->renameElement(node, newName, &error))
-        QMessageBox::warning(this, tr("Rename"), tr("%1 Nothing was changed.").arg(error));
+        CMessageBox::warning(this, tr("Rename"), tr("%1 Nothing was changed.").arg(error));
 }
 
 void ViewWindow::moveToTrash(NodeIndex node)
@@ -546,14 +547,14 @@ void ViewWindow::moveToTrash(NodeIndex node)
     const QString path = tree.path(node);
     const QString name = tree.name(node);
     // The confirmation names the element and its whole size, also under a filter (6.5)
-    const QMessageBox::StandardButton answer = QMessageBox::question(
+    const CMessageBox::StandardButton answer = CMessageBox::question(
         this, tr("Move to Trash"),
         tr("Move \"%1\" (%2) to the Trash?").arg(name, sizeText(tree.node(node).diskSize)),
-        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
-    if (answer != QMessageBox::Yes)
+        CMessageBox::Yes | CMessageBox::Cancel, CMessageBox::Cancel);
+    if (answer != CMessageBox::Yes)
         return;
     if (!QFile::moveToTrash(path)) {
-        QMessageBox::warning(this, tr("Move to Trash"),
+        CMessageBox::warning(this, tr("Move to Trash"),
                              tr("\"%1\" could not be moved to the Trash. Nothing was changed.").arg(path));
         return;
     }

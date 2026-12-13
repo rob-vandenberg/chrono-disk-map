@@ -5,21 +5,24 @@
 #include "ui/command_runner.h"
 #include "ui/main_window.h"
 #include "ui/program_restart.h"
+#include "ui/c_message_box.h"
 #include "ui/updater.h"
 #include "ui/view_manager.h"
 #include "ui/settings/appearance.h"
+#include "ui/settings/program_scale.h"
 #include "ui/window_spacing.h"
 
 #include <QApplication>
 #include <QIcon>
-#include <QMessageBox>
 #include <QSettings>
+#include <QStyle>
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 1.0.33
+// main.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox told the program's scaling and icons at start; Qt's own message boxes still spaced
 // v1.0.33: The Updater and the one restart after the event loop
 // v1.0.31: The theme and scale handed to the Settings window
 // v1.0.30: Qt's message boxes spaced and scaled
@@ -44,7 +47,17 @@ int main(int argc, char* argv[])
 
     QApplication::setOrganizationName(QStringLiteral("chrono-disk-map"));  // settings in ~/.config/chrono-disk-map/
     chrono_disk_map::useProgramFont();
-    // Qt's message boxes keep the spacing standard and scale with the program
+    // The program's message boxes (CMessageBox, application-requirements.md 2.1) scale with the program and show its
+    // own icons, from the style, in the theme in use
+    CMessageBox::setScaling([](int pixelsAtFullSize) { return chrono_disk_map::scaledSize(pixelsAtFullSize); });
+    CMessageBox::setIcons([](CMessageBox::Icon icon) {
+        const QStyle::StandardPixmap pixmap = icon == CMessageBox::Information ? QStyle::SP_MessageBoxInformation
+                                            : icon == CMessageBox::Warning     ? QStyle::SP_MessageBoxWarning
+                                            : icon == CMessageBox::Critical    ? QStyle::SP_MessageBoxCritical
+                                                                               : QStyle::SP_MessageBoxQuestion;
+        return QApplication::style()->standardIcon(pixmap);
+    });
+    // The message boxes Qt's own dialogs still show keep the spacing standard and scale with the program
     chrono_disk_map::spaceMessageBoxes();
     installUsEnglish();
 
@@ -78,7 +91,7 @@ int main(int argc, char* argv[])
     window.show();
     if (!readable) {
         // Nothing of a command line that cannot be read is run; the program starts as without one (15.4)
-        QMessageBox::warning(&window, QStringLiteral("Chrono Disk Map"),
+        CMessageBox::warning(&window, QStringLiteral("Chrono Disk Map"),
                              QCoreApplication::translate("main", "The command line cannot be read.\n%1").arg(error));
         commands.clear();
     }

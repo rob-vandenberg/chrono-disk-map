@@ -21,7 +21,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QPlainTextEdit>
 #include <QProgressDialog>
 #include <QSaveFile>
@@ -31,9 +31,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// export_window.cpp 1.0.30
+// export_window.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
 // v1.0.29: Every text through tr() (a modal window: built in the language in use)
 // v1.0.28: Noto Sans Mono for the preview and the template (application-requirements.md 14)
@@ -385,14 +386,14 @@ bool ExportWindow::exportToFile(const QString& path)
         QApplication::restoreOverrideCursor();
         if (written)
             return true;
-        QMessageBox::warning(this, tr("Export to file"),
+        CMessageBox::warning(this, tr("Export to file"),
                              tr("\"%1\" could not be written.\n%2").arg(path, error));
         return false;
     }
     // The whole export, a part at a time, so the window shows how far it is and can be cancelled
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) {
-        QMessageBox::warning(this, tr("Export to file"),
+        CMessageBox::warning(this, tr("Export to file"),
                              tr("\"%1\" cannot be written.\n%2").arg(path, file.errorString()));
         return false;
     }
@@ -414,7 +415,7 @@ bool ExportWindow::exportToFile(const QString& path)
         }
     }
     if (!done || !file.commit()) {
-        QMessageBox::warning(this, tr("Export to file"),
+        CMessageBox::warning(this, tr("Export to file"),
                              tr("\"%1\" could not be written.\n%2").arg(path, file.errorString()));
         return false;
     }
@@ -465,7 +466,7 @@ void ExportWindow::askStoreConfiguration()
     const auto same = std::find_if(m_configurations.begin(), m_configurations.end(),
                                    [&name](const ExportConfiguration& known) { return known.name == name; });
     if (same != m_configurations.end() && same->binary) {
-        QMessageBox::warning(this, tr("Store configuration"),
+        CMessageBox::warning(this, tr("Store configuration"),
                              tr("\"%1\" cannot be replaced. Please choose another name.").arg(name));
         return;
     }
@@ -478,11 +479,11 @@ void ExportWindow::askDeleteConfiguration()
     if (index < 0 || m_configurations[static_cast<std::size_t>(index)].builtIn)
         return;
     const QString name = m_list->currentText();
-    QMessageBox question(QMessageBox::Question, tr("Delete configuration"),
+    CMessageBox question(CMessageBox::Question, tr("Delete configuration"),
                          tr("Delete the configuration \"%1\"?").arg(name),
-                         QMessageBox::Yes | QMessageBox::Cancel, this);
-    question.setDefaultButton(QMessageBox::Cancel);
-    if (question.exec() != QMessageBox::Yes)
+                         CMessageBox::Yes | CMessageBox::Cancel, this);
+    question.setDefaultButton(CMessageBox::Cancel);
+    if (question.exec() != CMessageBox::Yes)
         return;
     m_configurations.erase(m_configurations.begin() + index);
     storeExportConfigurations(m_configurations);
@@ -494,7 +495,7 @@ bool ExportWindow::importConfiguration(const QString& path)
     ExportConfiguration configuration;
     QString error;
     if (!readExportConfigurationFile(path, configuration, &error)) {
-        QMessageBox::warning(this, tr("Import configuration"),
+        CMessageBox::warning(this, tr("Import configuration"),
                              tr("\"%1\" cannot be imported.\n%2").arg(path, error));
         return false;
     }
@@ -525,7 +526,7 @@ bool ExportWindow::exportConfiguration(const QString& path)
 {
     QString error;
     if (!writeExportConfigurationFile(path, currentConfiguration(), &error)) {
-        QMessageBox::warning(this, tr("Export configuration"),
+        CMessageBox::warning(this, tr("Export configuration"),
                              tr("\"%1\" cannot be written.\n%2").arg(path, error));
         return false;
     }

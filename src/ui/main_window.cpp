@@ -20,7 +20,7 @@
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QMenuBar>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QMimeData>
 #include <QSettings>
 #include <QStatusBar>
@@ -30,9 +30,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.34
+// main_window.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: F1 opens About; Help > Check for updates removed (Q60)
 // v1.0.31: Edit > Preferences...
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
@@ -340,7 +341,7 @@ void MainWindow::dropEvent(QDropEvent* event)
         if (looksLikeSnapshot(url.toLocalFile(), &error))
             emit snapshotRequested(url.toLocalFile(), nullptr);
         else
-            QMessageBox::warning(this, QStringLiteral("Chrono Disk Map"),
+            CMessageBox::warning(this, QStringLiteral("Chrono Disk Map"),
                                  tr("\"%1\" cannot be opened.\n%2").arg(url.toLocalFile(), error));
     }
     event->acceptProposedAction();

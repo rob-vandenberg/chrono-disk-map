@@ -17,7 +17,7 @@
 #include <QDialogButtonBox>
 #include <QEvent>
 #include <QKeyEvent>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QListWidget>
@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.38
+// settings_window.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.38: First and smallest 760 x 526: added up from the gaps of section 4, measured from what is drawn
 // v1.0.37: First and smallest 760 x 566: General fits exactly, the Factory reset frame level with the sidebar
 // v1.0.36: First and smallest 760 x 563 at 100%, the content only, without the title bar
@@ -218,10 +219,10 @@ void SettingsWindow::restoreDefaults()
 {
     // Asked first, the same in every program and every section (application-requirements.md, section 5.3 rule 3);
     // Cancel is what Enter and Esc choose.
-    QMessageBox ask(QMessageBox::Warning, tr("Restore defaults"), tr("Restore the default values on this page?"),
-                    QMessageBox::Cancel, this);
-    QPushButton* restore = ask.addButton(tr("Restore Defaults"), QMessageBox::AcceptRole);
-    ask.setDefaultButton(QMessageBox::Cancel);
+    CMessageBox ask(CMessageBox::Warning, tr("Restore defaults"), tr("Restore the default values on this page?"),
+                    CMessageBox::Cancel, this);
+    QPushButton* restore = ask.addButton(tr("Restore Defaults"), CMessageBox::AcceptRole);
+    ask.setDefaultButton(CMessageBox::Cancel);
     ask.exec();
     if (ask.clickedButton() == restore) {
         m_sections.at(m_sidebar->currentRow())->showDefaults();
@@ -238,15 +239,15 @@ void SettingsWindow::cancel()
     }
     // The warning on Cancel, Esc and the close button (application-requirements.md, section 5.3 rule 7): Discard
     // alone on the left, Save and Cancel on the right.
-    QMessageBox ask(QMessageBox::Warning, tr("Unsaved changes"), tr("Save the changes you made in Settings?"),
-                    QMessageBox::Save | QMessageBox::Cancel, this);
-    QPushButton* discard = ask.addButton(tr("Discard"), QMessageBox::ResetRole);
-    ask.setDefaultButton(QMessageBox::Cancel);
-    ask.setEscapeButton(QMessageBox::Cancel);
+    CMessageBox ask(CMessageBox::Warning, tr("Unsaved changes"), tr("Save the changes you made in Settings?"),
+                    CMessageBox::Save | CMessageBox::Cancel, this);
+    QPushButton* discard = ask.addButton(tr("Discard"), CMessageBox::ResetRole);
+    ask.setDefaultButton(CMessageBox::Cancel);
+    ask.setEscapeButton(CMessageBox::Cancel);
     ask.exec();
     if (ask.clickedButton() == discard) {
         reject();
-    } else if (ask.clickedButton() == ask.button(QMessageBox::Save)) {
+    } else if (ask.clickedButton() == ask.button(CMessageBox::Save)) {
         accept();
     }
 }

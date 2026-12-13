@@ -18,7 +18,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QMimeData>
 #include <QPushButton>
 #include <QSettings>
@@ -28,9 +28,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// start_dialog.cpp 1.0.39
+// start_dialog.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.39: "A folder...": a dialog opens next (the owner)
 // v1.0.35: Place icons 64 px, names 120 px wide on one line (the owner)
 // v1.0.30: Every size at 100%, scaled with the UI scaling (application-requirements.md 10)
@@ -229,7 +230,7 @@ void StartDialog::startPath()
     const QString path = QDir::cleanPath(m_path->text().trimmed());
     const QString reason = whyNotScannable(path);
     if (!reason.isEmpty()) {
-        QMessageBox::warning(this, tr("Choose your Space"),
+        CMessageBox::warning(this, tr("Choose your Space"),
                              tr("Cannot scan \"%1\".\n%2").arg(m_path->text(), reason));
         return;  // the dialog stays open (3.1.4)
     }
@@ -259,7 +260,7 @@ void StartDialog::startSnapshot()
     else
         looksLikeSnapshot(file, &error);
     if (!error.isEmpty()) {
-        QMessageBox::warning(this, tr("Choose your Space"),
+        CMessageBox::warning(this, tr("Choose your Space"),
                              tr("\"%1\" cannot be opened.\n%2").arg(file, error));
         return;
     }

@@ -4,7 +4,7 @@
 
 #include <QApplication>
 #include <QFile>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QSettings>
 #include <QStandardPaths>
 #include <QPlainTextEdit>
@@ -16,9 +16,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// test_export_window.cpp 0.2.18
+// test_export_window.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v0.2.18: Initial release
 
 // The export window (SPECIFICATION.md 13.1): preview, export to a file, storing, deleting, importing and exporting
@@ -37,7 +38,7 @@ private slots:
 
 private:
     static FileTree makeTree();
-    static void answerNextQuestion(QMessageBox::StandardButton button);
+    static void answerNextQuestion(CMessageBox::StandardButton button);
 };
 
 void TestExportWindow::initTestCase()
@@ -64,10 +65,10 @@ FileTree TestExportWindow::makeTree()
     return tree;
 }
 
-void TestExportWindow::answerNextQuestion(QMessageBox::StandardButton button)
+void TestExportWindow::answerNextQuestion(CMessageBox::StandardButton button)
 {
     QTimer::singleShot(0, [button] {
-        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        auto* box = qobject_cast<CMessageBox*>(QApplication::activeModalWidget());
         QVERIFY(box);
         box->button(button)->click();
     });
@@ -103,7 +104,7 @@ void TestExportWindow::the_whole_export_goes_to_a_file_or_says_why_not()
     QVERIFY(written.open(QIODevice::ReadOnly));
     QCOMPARE(QString::fromUtf8(written.readAll()), QStringLiteral("Total size: 4.8MB\nFolders   : 0\nFiles     : 2\n"));
     // A place that cannot be written: a message, and nothing is left behind
-    answerNextQuestion(QMessageBox::Ok);
+    answerNextQuestion(CMessageBox::Ok);
     QVERIFY(!window.exportToFile(place.filePath(QStringLiteral("missing/sum.txt"))));
 }
 
@@ -122,10 +123,10 @@ void TestExportWindow::a_stored_configuration_is_kept_and_can_be_deleted()
     QVERIFY(!stored.back().builtIn);
     ExportWindow window(tree, tree.root(), nullptr);
     window.chooseConfiguration(QStringLiteral("Mine"));
-    answerNextQuestion(QMessageBox::Cancel);  // asked first: Cancel keeps it
+    answerNextQuestion(CMessageBox::Cancel);  // asked first: Cancel keeps it
     window.deleteAction->trigger();
     QCOMPARE(loadExportConfigurations().back().name, QStringLiteral("Mine"));
-    answerNextQuestion(QMessageBox::Yes);
+    answerNextQuestion(CMessageBox::Yes);
     window.deleteAction->trigger();
     QCOMPARE(loadExportConfigurations().size(), builtInExportConfigurations().size());
 }
@@ -151,7 +152,7 @@ void TestExportWindow::a_configuration_travels_as_a_file()
     QVERIFY(other.open(QIODevice::WriteOnly));
     other.write("<html/>");
     other.close();
-    answerNextQuestion(QMessageBox::Ok);
+    answerNextQuestion(CMessageBox::Ok);
     QVERIFY(!window.importConfiguration(other.fileName()));
 }
 

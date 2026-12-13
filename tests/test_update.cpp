@@ -14,7 +14,7 @@
 #include <QComboBox>
 #include <QFile>
 #include <QLabel>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -22,9 +22,10 @@
 #include <QtTest>
 
 // --- Version ------------------------------------------------------------
-// test_update.cpp 1.0.34
+// test_update.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: Help > Check for updates is gone (Q60): its test with it
 // v1.0.33: Copied from Chrono IP Scanner 1.5.132 for Chrono Disk Map: the offer through the view manager, General
 //          in the Settings window, Help > Check for updates (Q59)
@@ -207,12 +208,12 @@ private slots:
         QString title;
         QString text;
         QTimer::singleShot(0, [&title, &text] {
-            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            auto* box = qobject_cast<CMessageBox*>(QApplication::activeModalWidget());
             QVERIFY(box != nullptr);
             title = box->windowTitle();
             text = box->text();
             QCOMPARE(box->buttons().size(), 1);
-            box->button(QMessageBox::Close)->click();
+            box->button(CMessageBox::Close)->click();
         });
         updater.cancelAnsweredForTests();
         QCOMPARE(title, QStringLiteral("Installation cancelled"));

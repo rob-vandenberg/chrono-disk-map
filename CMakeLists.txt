@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.39 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.40 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.39
+# CMakeLists.txt 1.0.40
 
 # --- Version history ----------------------------------------------------
+# v1.0.40: CMessageBox (c_message_box.cpp, copied unchanged from the shared code)
 # v1.0.39: The start dialog says "A folder..."
 # v1.0.38: Page gaps measured from what is drawn (drawn_column, drawn_gap, drawn_room); Settings 760 x 526
 # v1.0.37: Settings first and smallest 760 x 566, the exact fit of General
@@ -153,6 +154,8 @@ add_library(chrono_disk_map_ui STATIC
     src/ui/toolbar_icon.cpp
     src/ui/toolbar_icon.h
     src/ui/about_box.cpp
+    src/ui/c_message_box.cpp
+    src/ui/c_message_box.h
     src/ui/about_box.h
     src/ui/fixed_dialog.cpp
     src/ui/fixed_dialog.h

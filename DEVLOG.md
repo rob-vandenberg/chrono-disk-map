@@ -367,3 +367,11 @@ box; the first heading stays on the sidebar's top line by its box; the person's 
 The start dialog's folder item reads "A folder...", since the folder picker opens next (the owner). The first of
 the blocks that bring the program in line with application-requirements.md (the owner's changelist of 13 December;
 the Localization section struck). Test: `test_start_dialog`.
+
+## 1.0.40 (13 December 2026)
+
+Every message box is now a `CMessageBox`, copied unchanged from the shared code (`c_message_box.h` and `.cpp`
+1.0.3); `main.cpp` hands it the program's scaling and its own icons from the style. The spacing filter for Qt's
+message boxes stays for the boxes Qt's own file dialogs show (the shared README, item 5). Measured: the Factory reset
+question is 250 x 64 at 50 %, 500 x 128 at 100 % and 1000 x 256 at 200 %, its text wrapped alike at every scale.
+Tests: `test_export_window`, `test_settings_window`, `test_update`, `test_views`, `test_start_dialog`.

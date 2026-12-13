@@ -8,7 +8,7 @@
 #include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QLabel>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QProgressBar>
 #include <QPushButton>
 #include <QStyle>
@@ -16,9 +16,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// update_available_dialog.cpp 1.0.33
+// update_available_dialog.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.33: Copied from Chrono IP Scanner 1.5.132 for Chrono Disk Map
 // v1.5.131: The buttons and titles of application-requirements.md 11.4: Skip This Update, Update, Close; only Stop;
 //           Installing update with Cancel; Update complete with Restart and Later; Download stopped and Installation
@@ -205,7 +206,7 @@ void UpdateAvailableDialog::showState()
 void UpdateAvailableDialog::confirm(const QString& title, const QString& text)
 {
     // Only Close (section 11.4 steps 2 and 3).
-    QMessageBox box(QMessageBox::Information, title, text, QMessageBox::Close, parentWidget());
+    CMessageBox box(CMessageBox::Information, title, text, CMessageBox::Close, parentWidget());
     box.exec();
 }
 

@@ -48,7 +48,7 @@ rewritten (10.3). Chrono Disk Map has no Localization section (the owner, Q45).
 | 27 | 1.0.35 | Last check: every window measured at the 31 scales from 50% to 200%, looked at in both themes at 50%, 100% and 200%; `./build.sh` (10.7, 10.9) | Done |
 | 27a | 1.0.38 | The page gaps of application-requirements.md section 4 measured from what is drawn; the Settings window 760 x 526 at 100%, General's exact fit at every scale | Done |
 | 27b | 1.0.39 | The start dialog says "A folder..." (a dialog opens next) | Done |
-| 27c | 1.0.40 | CMessageBox replaces every Qt message box (application-requirements.md 2.1) | Open |
+| 27c | 1.0.40 | CMessageBox replaces every Qt message box (application-requirements.md 2.1) | Done |
 | 27d | 1.0.41 | The whole slider in the named colours; theme and scaling files at their newest version (9.2, 9.3, 10.3) | Open |
 | 27e | 1.0.42 | About, Export, Log console and start dialog remember their size; Properties a fixed dialog box (2.3, 2.5, 16) | Open |
 | 27f | 1.0.43 | The Keyboard shortcuts section (19) | Open |

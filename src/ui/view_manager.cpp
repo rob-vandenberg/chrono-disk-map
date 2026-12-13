@@ -24,14 +24,15 @@
 #include <QMdiArea>
 #include <QMenu>
 #include <QMdiSubWindow>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QSettings>
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// view_manager.cpp 1.0.34
+// view_manager.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.34: showAbout: the About window; a found update closes it
 // v1.0.33: The update offer, the Restart and the factory reset; Help > Check for updates checks by hand (Q59)
 // v1.0.31: Edit > Preferences... opens the Settings window; its changes are shown at once, saved by OK and Apply;
@@ -302,7 +303,7 @@ void ViewManager::showSettings(const AppSettings& settings)
 void ViewManager::warn(const QString& text)
 {
     if (!m_unattended) {
-        QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"), text);
+        CMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"), text);
         return;
     }
     std::fprintf(stderr, "%s\n", text.toLocal8Bit().constData());
@@ -371,7 +372,7 @@ void ViewManager::newMasterScan()
     Scanner* scanner = view->scanner();
     QString error;
     if (!scanner->start(scanner->startPlace(), &error)) {
-        QMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
+        CMessageBox::warning(m_window, QStringLiteral("Chrono Disk Map"),
                              tr("Cannot scan \"%1\" again.\n%2")
                                  .arg(QFile::decodeName(scanner->startPlace()), error));
         return;

@@ -16,7 +16,7 @@
 #include <QFile>
 #include <QLineEdit>
 #include <QListWidget>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
@@ -28,9 +28,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 1.0.33
+// test_settings_window.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.33: The factory reset warning
 // v1.0.32: Settings > General: Language, Theme and UI scaling
 // v1.0.31: Initial release: the Settings window of application-requirements.md, with the sections of Chrono Disk Map
@@ -43,7 +44,7 @@ namespace {
 void answerNextBox(const QString& words)
 {
     QTimer::singleShot(0, [words] {
-        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        auto* box = qobject_cast<CMessageBox*>(QApplication::activeModalWidget());
         QVERIFY(box);
         for (QAbstractButton* button : box->buttons())
             if (button->text() == words) {
@@ -338,13 +339,13 @@ void TestSettingsWindow::the_factory_reset_asks_first_and_cancel_deletes_nothing
     QString text;
     QStringList buttons;
     QTimer::singleShot(0, [&] {
-        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        auto* box = qobject_cast<CMessageBox*>(QApplication::activeModalWidget());
         QVERIFY(box);
         title = box->windowTitle();
         text = box->text();
         for (QAbstractButton* button : box->buttons())
             buttons << button->text();
-        box->button(QMessageBox::Cancel)->click();
+        box->button(CMessageBox::Cancel)->click();
     });
     erase->click();
     QCOMPARE(title, QStringLiteral("Factory reset"));

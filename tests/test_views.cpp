@@ -25,7 +25,7 @@
 #include <QInputDialog>
 #include <QMenu>
 #include <QMimeData>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QTimer>
 #include <QPushButton>
 #include <QMdiArea>
@@ -40,9 +40,10 @@
 #include <QToolButton>
 
 // --- Version ------------------------------------------------------------
-// test_views.cpp 1.0.31
+// test_views.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.31: The settings dialog's tab icons are gone with the dialog (the Settings window's sidebar has no icons)
 // v1.0.29: US English installed, as in the program, for the plural forms
 // v1.0.28: A filter that cannot be read turns the theme's danger colour
@@ -99,7 +100,7 @@ private slots:
 private:
     static void makePlace(const QTemporaryDir& place);
     static void waitUntilReady(ViewWindow* view);
-    static void answerNextQuestion(QMessageBox::StandardButton button);
+    static void answerNextQuestion(CMessageBox::StandardButton button);
     static NodeIndex nodeNamed(const FileTree& tree, const QString& name);
     AppSettings m_settings;
 };
@@ -369,10 +370,10 @@ void TestViews::the_filter_shows_only_what_matches_and_keeps_the_last_valid_one(
     QTRY_COMPARE_WITH_TIMEOUT(window.masterStatusText(), QStringLiteral("Master status: Ready"), 5000);
 }
 
-void TestViews::answerNextQuestion(QMessageBox::StandardButton button)
+void TestViews::answerNextQuestion(CMessageBox::StandardButton button)
 {
     QTimer::singleShot(0, [button] {
-        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        auto* box = qobject_cast<CMessageBox*>(QApplication::activeModalWidget());
         QVERIFY(box);
         box->button(button)->click();
     });
@@ -435,7 +436,7 @@ void TestViews::tags_follow_their_keys_and_a_tag_filter_follows_the_tags()
     // Ctrl+0 while the filter runs again after a tag change: a message, and the tags stay (9.6)
     window.tagActions[2]->trigger();
     QVERIFY(view->isFiltering());
-    answerNextQuestion(QMessageBox::Ok);
+    answerNextQuestion(CMessageBox::Ok);
     window.removeTagsAction->trigger();
     QCOMPARE(tree.node(photos).tag(), 4);
     // Once the filter is done, Ctrl+0 takes every tag in the view away
@@ -464,12 +465,12 @@ void TestViews::move_to_trash_asks_first_and_takes_the_element_out()
     const qint64 photosSize = tree.node(photos).diskSize;
     view->zoomInto(nodeNamed(tree, QStringLiteral("2024")));
     // Cancel changes nothing
-    answerNextQuestion(QMessageBox::Cancel);
+    answerNextQuestion(CMessageBox::Cancel);
     view->moveToTrash(photos);
     QVERIFY(QFileInfo::exists(place.filePath(QStringLiteral("photos"))));
     QCOMPARE(tree.node(tree.root()).diskSize, total);
     // Yes moves it to the Trash: it leaves the map, the totals shrink, a focus inside it moves up
-    answerNextQuestion(QMessageBox::Yes);
+    answerNextQuestion(CMessageBox::Yes);
     view->moveToTrash(photos);
     QVERIFY(!QFileInfo::exists(place.filePath(QStringLiteral("photos"))));
     QCOMPARE(tree.node(tree.root()).diskSize, total - photosSize);
@@ -860,7 +861,7 @@ void TestViews::a_file_that_is_no_snapshot_keeps_the_start_dialog_open()
     dialog.show();
     QSignalSpy requested(&dialog, &StartDialog::snapshotRequested);
     dialog.snapshotField()->setText(notes.fileName());
-    answerNextQuestion(QMessageBox::Ok);
+    answerNextQuestion(CMessageBox::Ok);
     dialog.startSnapshot();
     QVERIFY(requested.isEmpty());
     QVERIFY(dialog.isVisible());
@@ -882,7 +883,7 @@ void TestViews::a_file_that_is_no_snapshot_keeps_the_start_dialog_open()
     cut.write(in.readAll().chopped(10));
     cut.close();
     dialog.snapshotField()->setText(cut.fileName());
-    answerNextQuestion(QMessageBox::Ok);
+    answerNextQuestion(CMessageBox::Ok);
     dialog.startSnapshot();
     QCOMPARE(requested.count(), 1);
     QVERIFY(dialog.isVisible());

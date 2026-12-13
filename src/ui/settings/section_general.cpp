@@ -10,7 +10,7 @@
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QMessageBox>
+#include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
@@ -18,9 +18,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_general.cpp 1.0.38
+// section_general.cpp 1.0.40
 
 // --- Version history ----------------------------------------------------
+// v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.38: 12 pixels from the UI scaling slider to its percentage, 6 between the Check for updates dropdown and
 //          Check Now (application-requirements.md section 4, gaps E and F)
 // v1.0.33: Check for updates (with Check Now) and Factory reset (Delete All Settings), as in Chrono IP Scanner
@@ -213,13 +214,13 @@ void GeneralSection::askFactoryReset()
 {
     // The warning first (section 12.1): Reset alone on the left, Cancel on the right; Cancel is what Enter and Esc
     // choose
-    QMessageBox ask(QMessageBox::Warning, tr("Factory reset"),
+    CMessageBox ask(CMessageBox::Warning, tr("Factory reset"),
                     tr("Every profile, template and setting will be deleted. Backup your data first if you want to "
                        "keep them. A factory reset cannot be undone."),
-                    QMessageBox::Cancel, this);
-    QPushButton* reset = ask.addButton(tr("Reset"), QMessageBox::ResetRole);
-    ask.setDefaultButton(QMessageBox::Cancel);
-    ask.setEscapeButton(QMessageBox::Cancel);
+                    CMessageBox::Cancel, this);
+    QPushButton* reset = ask.addButton(tr("Reset"), CMessageBox::ResetRole);
+    ask.setDefaultButton(CMessageBox::Cancel);
+    ask.setEscapeButton(CMessageBox::Cancel);
     ask.exec();
     if (ask.clickedButton() == reset)
         emit factoryResetRequested();

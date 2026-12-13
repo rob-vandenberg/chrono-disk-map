@@ -17,6 +17,9 @@ Conventions:
 5. **[Linux]** marks a deliberate difference from the reference program, explained in chapter 16.
 6. Every text the program shows goes through the translation call (R-25). The program is US English only until the
    translations follow; the log console's lines and the messages on the terminal are data and stay as written.
+7. Every message box is a `CMessageBox`, the shared message box of the Chrono programs (application-requirements.md
+   2.1): it scales completely with the UI scaling, its text wrapping at 500 pixels at 100 %, and shows the program's
+   own icons. Only the message boxes Qt's own dialogs show are Qt's, spaced by the program.
 
 ## 1. Words
 
