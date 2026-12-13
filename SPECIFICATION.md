@@ -471,6 +471,8 @@ section (the owner, Q45).
 
 4. "Check for updates": a dropdown with Daily, Weekly, Monthly, Quarterly and Never (one, seven, 30 and 90 days; the
    default Daily), 30% wider than its longest item, and "Check Now" to its right with its answer beside it. The
+   answer stands only after Check Now was clicked in the Settings window that is open: a window opened again starts
+   without it. The
    check, the offer, the download with GitHub's SHA-256 fingerprint, the install through PackageKit and the Restart
    follow section 11 of `application-requirements.md` exactly (the owner, Q46). The program looks for the releases
    of `rob-vandenberg/chrono-disk-map` carrying a file ending in `-amd64.deb` or `-x86_64.rpm`; a copy not installed

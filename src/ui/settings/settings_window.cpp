@@ -34,9 +34,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.46
+// settings_window.cpp 2.0.48
 
 // --- Version history ----------------------------------------------------
+// v2.0.48: Deleted when it closes: shown again, it kept the values that were discarded (the owner)
 // v1.0.46: Page Up and Page Down go to the section above and below, outside a number field (the owner)
 // v1.0.43: The keyboard shortcuts in the sections' context
 // v1.0.41: First and smallest 760 x 529: the slider now draws 22 pixels high (its whole height, handle included)
@@ -346,6 +347,11 @@ void SettingsWindow::done(int result)
     }
     m_context.settings.setValue(positionKey, pos());
     QDialog::done(result);
+    // closeEvent takes every close event to ask about unsaved changes first, so WA_DeleteOnClose never acts and
+    // done() only hides the window. Shown again, it would keep every value that was discarded and set it again at
+    // the next touch; a window opened again is made new, from what is saved.
+    if (testAttribute(Qt::WA_DeleteOnClose))
+        deleteLater();
 }
 
 void SettingsWindow::showEvent(QShowEvent* event)

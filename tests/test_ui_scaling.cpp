@@ -9,6 +9,9 @@
 #include "ui/start_dialog.h"
 
 #include <QApplication>
+#include <QDialog>
+#include <QPushButton>
+#include <QVBoxLayout>
 #include <QScreen>
 #include <QSettings>
 #include <QStandardPaths>
@@ -17,9 +20,10 @@
 #include <QToolBar>
 
 // --- Version ------------------------------------------------------------
-// test_ui_scaling.cpp 1.0.30
+// test_ui_scaling.cpp 2.0.48
 
 // --- Version history ----------------------------------------------------
+// v2.0.48: A button's corners show the window behind it at every scale
 // v1.0.30: Initial release: sizes, windows, the map and the stored scale follow the UI scaling
 
 using namespace chrono_disk_map;
@@ -37,6 +41,7 @@ private slots:
     void a_window_grows_and_shrinks_again_with_the_scale();
     void the_toolbar_icons_and_the_map_scale_too();
     void a_stored_scale_is_shown_and_a_wrong_one_gives_100_percent();
+    void a_button_s_corners_show_the_window_behind_it_at_every_scale();
 
 private:
     QTemporaryDir m_folder;
@@ -127,6 +132,28 @@ void TestUiScaling::a_stored_scale_is_shown_and_a_wrong_one_gives_100_percent()
     store.setValue(QStringLiteral("appearance/scale"), QStringLiteral("big"));
     Appearance appearance(store);
     QCOMPARE(appearance.scale(), 100);
+}
+
+void TestUiScaling::a_button_s_corners_show_the_window_behind_it_at_every_scale()
+{
+    // Above 100% the rounded outline lay a pixel outside the button, and each corner showed a light dot (the owner)
+    QDialog window;
+    auto* layout = new QVBoxLayout(&window);
+    auto* button = new QPushButton(QStringLiteral("Cancel"));
+    layout->addWidget(button);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    for (const int scale : {75, 100, 125, 150, 200}) {
+        setProgramScale(scale);
+        QCoreApplication::processEvents();
+        const QImage shot = window.grab().toImage();
+        const qreal ratio = shot.devicePixelRatio();
+        const QColor behind = window.palette().color(QPalette::Window);
+        const QRect place(QPointF(button->pos() * ratio).toPoint(), (QSizeF(button->size()) * ratio).toSize());
+        for (const QPoint corner : {place.topLeft(), place.topRight(), place.bottomLeft(), place.bottomRight()})
+            QVERIFY2(shot.pixelColor(corner) == behind,
+                     qPrintable(QStringLiteral("%1%: %2").arg(scale).arg(shot.pixelColor(corner).name())));
+    }
 }
 
 QTEST_MAIN(TestUiScaling)

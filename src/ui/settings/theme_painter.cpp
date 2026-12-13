@@ -12,11 +12,14 @@
 #include <QTransform>
 #include <QStyleOption>
 #include <QWidget>
+#include <QtMath>
 
 // --- Version ------------------------------------------------------------
-// theme_painter.cpp 1.0.41
+// theme_painter.cpp 2.0.48
 
 // --- Version history ----------------------------------------------------
+// v2.0.48: RealPixels takes the control's own pixels: above 100% every outline lay one pixel outside the control
+//          and its rounded corners were cut off to a light dot (the owner); differs from Chrono IP Scanner's copy
 // v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
 //          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
 // v1.0.28: Copied whole from Chrono IP Scanner 1.5.131 (application-requirements.md 9.3.4, 10.3)
@@ -45,6 +48,16 @@ bool hasFocusOrHover(const QStyleOption& option)
     return enabled(option) && (option.state & (QStyle::State_HasFocus | QStyle::State_MouseOver)) != 0;
 }
 
+// The device pixels of a rectangle drawn through this mapping: where the middles of its first and last pixel land.
+// The copier of ScaledStyle lays the middle of the first and the last pixel of a control drawn at 100% onto the
+// middle of the real ones; rounded outwards instead, the edges fell a pixel outside the control above 100%.
+QRect devicePixels(const QTransform& mapping, const QRect& rect)
+{
+    const QPointF first = mapping.map(QPointF(rect.left() + 0.5, rect.top() + 0.5));
+    const QPointF last = mapping.map(QPointF(rect.right() + 0.5, rect.bottom() + 0.5));
+    return QRect(QPoint(qFloor(first.x()), qFloor(first.y())), QPoint(qFloor(last.x()), qFloor(last.y())));
+}
+
 // Draws in device pixels: a painter enlarged or reduced (the copier of ScaledStyle) is undone for the drawing, so a
 // one-pixel line stays one whole pixel. The rectangle given is in the painter's own coordinates.
 class RealPixels
@@ -52,7 +65,7 @@ class RealPixels
 public:
     RealPixels(QPainter& painter, const QRect& rect)
         : m_painter(painter)
-        , m_rect(painter.transform().mapRect(QRectF(rect)).toAlignedRect())
+        , m_rect(devicePixels(painter.transform(), rect))
         , m_mapping(painter.transform())
     {
         m_painter.save();
@@ -65,7 +78,7 @@ public:
 
     [[nodiscard]] QRect rect() const { return m_rect; }
     // Another rectangle in the same painter coordinates as the one given, in device pixels.
-    [[nodiscard]] QRect map(const QRect& rect) const { return m_mapping.mapRect(QRectF(rect)).toAlignedRect(); }
+    [[nodiscard]] QRect map(const QRect& rect) const { return devicePixels(m_mapping, rect); }
     // The rectangle moved in by half a pixel on each side: a 1 pixel pen on it covers whole pixels.
     [[nodiscard]] QRectF outline() const { return QRectF(m_rect).adjusted(0.5, 0.5, -0.5, -0.5); }
 

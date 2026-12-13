@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 2.0.47 LANGUAGES CXX)
+project(chrono-disk-map VERSION 2.0.48 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 2.0.47
+# CMakeLists.txt 2.0.48
 
 # --- Version history ----------------------------------------------------
+# v2.0.48: Settings deleted when it closes; Check Now's answer after a click; button corners above 100%
 # v2.0.47: 13 languages (the owner set 2.0); Noto Sans JP beside the program in fonts/
 # v1.0.46: Page Up and Page Down change the Settings section
 # v1.0.45: The detail tips in their old wording

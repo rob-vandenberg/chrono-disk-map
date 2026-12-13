@@ -6,9 +6,10 @@
 #include <QString>
 
 // --- Version ------------------------------------------------------------
-// section_general.h 2.0.47
+// section_general.h 2.0.48
 
 // --- Version history ----------------------------------------------------
+// v2.0.48: Whether Check Now was clicked in this window
 // v2.0.47: The 13 languages, the one in use at the top, and the language in use when Settings opened
 // v1.0.33: Check for updates and Factory reset (application-requirements.md 11.1 and 12.1)
 // v1.0.32: Language, Theme and UI scaling (application-requirements.md 3.5.1, 8, 9 and 10)
@@ -66,6 +67,7 @@ private:
     Theme m_themeBefore = Theme::System;
     int m_scaleBefore = 100;
     QString m_languageBefore;
+    bool m_asked = false;  // Check Now was clicked in this window: only then its answer stands beside it
 };
 
 SettingsSection* createGeneralSection(const SettingsContext& context);

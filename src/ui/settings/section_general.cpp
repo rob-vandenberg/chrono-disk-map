@@ -20,9 +20,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_general.cpp 2.0.47
+// section_general.cpp 2.0.48
 
 // --- Version history ----------------------------------------------------
+// v2.0.48: Check Now's answer only after Check Now was clicked in this window (the owner)
 // v2.0.47: The 13 languages, the one in use at the top; a choice is shown at once and Cancel puts the old one back;
 //          Restore Defaults chooses the computer's language (application-requirements.md 8.1)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
@@ -117,6 +118,8 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     updatesRow->addWidget(m_updateAnswer, 1);
     rows()->addLayout(updatesRow);
     if (m_context.updater != nullptr) {
+        // The answer stands only after a click here: a window opened again starts without the last one (the owner)
+        connect(m_checkNow, &QPushButton::clicked, this, [this] { m_asked = true; });
         connect(m_checkNow, &QPushButton::clicked, m_context.updater, &Updater::checkNow);
         connect(m_context.updater, &Updater::stateChanged, this, &GeneralSection::showUpdateAnswer);
     }
@@ -269,7 +272,7 @@ void GeneralSection::showUpdateAnswer()
     // A found update is offered in its own dialog box; the other answers stand here (section 11.1 item 5)
     const bool own = state == State::Checking || state == State::Current || state == State::Unreachable
                      || state == State::NotInstalled;
-    m_updateAnswer->setText(own ? m_context.updater->message() : QString());
+    m_updateAnswer->setText(own && m_asked ? m_context.updater->message() : QString());
 }
 
 void GeneralSection::revert()

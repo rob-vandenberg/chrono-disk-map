@@ -439,3 +439,16 @@ from Qt), Qt's texts for Portuguese and Norwegian in `translations/qt/`, and Not
 computer without a Japanese font, with its licence and the package check. Tests: `test_appearance`,
 `test_language_switch` (every file loads, German and back, every word fits in every language),
 `test_settings_window`; the interface tests run with the computer's language set to US English.
+
+## 2.0.48 (13 December 2026)
+
+Three faults the owner found in 2.0.47. (1) A discarded UI scaling came back: the Settings window was never deleted
+when it closed, because its closeEvent takes every close event to ask about unsaved changes, so WA_DeleteOnClose
+never acted and QDialog::done only hid it; Edit > Preferences... showed the same window again with every discarded
+value, and the next touch set it again. The window is now deleted when it finishes, and opens new from what is
+saved. (2) Check Now's answer stood again in a new Settings window: it now stands only after Check Now was clicked
+in that window. (3) Light dots on the corners of every button above 100% UI scaling: theme_painter's RealPixels
+rounded the enlarged 100% rectangle outwards, so the outline lay a pixel outside the control and its rounded
+corners were cut off; it now takes the pixels where the middles of the first and last pixel land, the control's
+own rectangle at every scale. Found with probes in scratchpad/. Tests: `test_settings_window`, `test_ui_scaling`,
+`test_update`, `test_language_switch`, `test_about_box`, `test_appearance`.

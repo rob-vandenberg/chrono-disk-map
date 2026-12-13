@@ -2,6 +2,7 @@
 #include "core/us_english.h"
 #include "ui/app_settings.h"
 #include "ui/main_window.h"
+#include "ui/updater.h"
 #include "ui/view_manager.h"
 #include "ui/view_window.h"
 #include "ui/settings/appearance.h"
@@ -15,6 +16,7 @@
 #include <QComboBox>
 #include <QFile>
 #include <QLineEdit>
+#include <QLabel>
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
@@ -28,14 +30,18 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QPointer>
+#include <QStyle>
+#include <QStyleOptionSlider>
 #include <QTimer>
 
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 2.0.47
+// test_settings_window.cpp 2.0.48
 
 // --- Version history ----------------------------------------------------
+// v2.0.48: A discarded scale is not shown again; Check Now's answer only after a click in this window
 // v2.0.47: The 13 languages, the one in use at the top; a language shown at once, Cancel and Restore Defaults
 // v1.0.46: Page Up and Page Down change the section outside a number field
 // v1.0.43: Keyboard shortcuts in the section list
@@ -96,6 +102,8 @@ private slots:
     void the_theme_and_scale_show_at_once_and_cancel_puts_them_back();
     void apply_stores_the_theme_and_scale_that_changed_only();
     void the_factory_reset_asks_first_and_cancel_deletes_nothing();
+    void a_discarded_scale_is_not_shown_again_when_settings_opens_again();
+    void check_now_s_answer_is_gone_when_settings_opens_again();
 
 private:
     QTemporaryDir m_folder;
@@ -480,6 +488,80 @@ void TestSettingsWindow::the_factory_reset_asks_first_and_cancel_deletes_nothing
     erase->click();
     QCOMPARE(reset.count(), 1);
     m_store->remove(QStringLiteral("updates"));
+}
+
+void TestSettingsWindow::a_discarded_scale_is_not_shown_again_when_settings_opens_again()
+{
+    m_appearance->setScale(115);
+    m_appearance->saveScale();
+    AppSettings settings;
+    MainWindow main;
+    ViewManager views(&main, settings);
+    views.setAppearance(m_store.get(), m_appearance.get());
+    main.show();
+    views.showPreferences();
+    QPointer<SettingsWindow> window = main.findChild<SettingsWindow*>();
+    QVERIFY(window);
+    window->findChild<QSlider*>(QStringLiteral("scale"))->setValue(100);
+    QCOMPARE(m_appearance->scale(), 100);
+    answerNextBox(QStringLiteral("Discard"));
+    window->close();
+    QCOMPARE(m_appearance->scale(), 115);
+    // Closed, the window is gone; opened again it is made new from what is saved
+    QTRY_VERIFY(window.isNull());
+    views.showPreferences();
+    auto* again = main.findChild<SettingsWindow*>();
+    QVERIFY(again);
+    auto* slider = again->findChild<QSlider*>(QStringLiteral("scale"));
+    QCOMPARE(slider->value(), 115);
+    // A click on the handle keeps the saved scale
+    const QStyle* style = slider->style();
+    QStyleOptionSlider option;
+    option.initFrom(slider);
+    option.minimum = slider->minimum();
+    option.maximum = slider->maximum();
+    option.sliderPosition = slider->value();
+    option.sliderValue = slider->value();
+    option.orientation = slider->orientation();
+    const QRect handle = style->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderHandle, slider);
+    QTest::mouseClick(slider, Qt::LeftButton, {}, handle.center());
+    QCOMPARE(m_appearance->scale(), 115);
+    again->close();
+    QTRY_VERIFY(main.findChild<SettingsWindow*>() == nullptr);
+    m_appearance->setScale(100);
+    m_appearance->saveScale();
+}
+
+void TestSettingsWindow::check_now_s_answer_is_gone_when_settings_opens_again()
+{
+    QTemporaryDir folder;
+    QSettings updates(folder.filePath(QStringLiteral("updates.conf")), QSettings::IniFormat);
+    Updater updater(updates);
+    updater.setInstallKindForTests(InstallKind::None);
+    AppSettings settings;
+    MainWindow main;
+    ViewManager views(&main, settings);
+    views.setAppearance(m_store.get(), m_appearance.get());
+    views.setUpdater(&updater);
+    main.show();
+    views.showPreferences();
+    QPointer<SettingsWindow> window = main.findChild<SettingsWindow*>();
+    auto* answer = window->findChild<QLabel*>(QStringLiteral("updateAnswer"));
+    QVERIFY(answer->text().isEmpty());
+    window->findChild<QPushButton*>(QStringLiteral("checkNow"))->click();
+    QVERIFY(answer->text().startsWith(QStringLiteral("This copy was not installed from a package")));
+    window->close();
+    QTRY_VERIFY(window.isNull());
+    // The checker still knows its answer; a window opened again does not show it until Check Now is clicked
+    QCOMPARE(updater.state(), Updater::State::NotInstalled);
+    views.showPreferences();
+    window = main.findChild<SettingsWindow*>();
+    answer = window->findChild<QLabel*>(QStringLiteral("updateAnswer"));
+    QVERIFY(answer->text().isEmpty());
+    window->findChild<QPushButton*>(QStringLiteral("checkNow"))->click();
+    QVERIFY(!answer->text().isEmpty());
+    window->close();
+    QTRY_VERIFY(window.isNull());
 }
 
 QTEST_MAIN(TestSettingsWindow)
