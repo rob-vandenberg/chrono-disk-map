@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 2.0.50 LANGUAGES CXX)
+project(chrono-disk-map VERSION 2.0.51 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 2.0.50
+# CMakeLists.txt 2.0.51
 
 # --- Version history ----------------------------------------------------
+# v2.0.51: The About box's scroll bar drawn by the style like every other one
 # v2.0.50: 2 pixels of room around every scroll bar; Check Now's answer keeps the window's height
 # v2.0.49: The scroll bar groove in the colour of lists and fields
 # v2.0.48: Settings deleted when it closes; Check Now's answer after a click; button corners above 100%

@@ -21,7 +21,6 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollBar>
@@ -31,9 +30,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// about_box.cpp 2.0.50
+// about_box.cpp 2.0.51
 
 // --- Version history ----------------------------------------------------
+// v2.0.51: The licence's scroll bar a normal one, drawn by the style: no border of its own (master 2.6, 9.2)
 // v2.0.50: The scroll bar's parts come 2 pixels in from the style; the handle keeps its place in the border
 // v1.0.42: Its size kept at 100% and its place, by WindowPlace (2.3); the pixel geometry dropped
 // v1.0.34: Copied from Chrono IP Scanner 1.5.131 for Chrono Disk Map
@@ -237,57 +237,6 @@ private:
     mutable int m_lastVisibleRow = 0;
 };
 
-// The scroll bar beside the licence text, outside its border (section 6.1, item 6): always shown, with arrows at both
-// ends, in the colours of section 6. Where its parts are, and so what a click does, is the style's own.
-class AboutScrollBar : public QScrollBar
-{
-public:
-    AboutScrollBar()
-        : QScrollBar(Qt::Vertical)
-    {
-    }
-
-protected:
-    void paintEvent(QPaintEvent* /*event*/) override
-    {
-        const AboutColors colors = colorsInUse();
-        QStyleOptionSlider option;
-        initStyleOption(&option);
-        const QRect up = style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSubLine, this);
-        const QRect down = style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarAddLine, this);
-        const QRect handle = style()->subControlRect(QStyle::CC_ScrollBar, &option, QStyle::SC_ScrollBarSlider, this);
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        const int border = scaledSize(fieldBorder);
-        painter.fillRect(rect(), QColor(colors.border));
-        painter.fillRect(rect().adjusted(border, border, -border, -border), QColor(colors.groove));
-        // The handle stands inside the border with a little room on each side; nothing to scroll leaves no handle.
-        // The style already places the parts 2 pixels in from the edges, which is that little room.
-        if (maximum() > minimum()) {
-            const int room = border;
-            const QRectF shown = QRectF(handle).adjusted(room, scaledSize(1), -room, -scaledSize(1));
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(QColor(colors.handle));
-            painter.drawRoundedRect(shown, shown.width() / 3.0, shown.width() / 3.0);
-        }
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(isEnabled() && maximum() > minimum() ? QColor(colors.handle) : QColor(colors.border));
-        const auto arrow = [&painter](const QRect& area, bool pointsUp) {
-            const QPointF centre = QRectF(area).center();
-            const double half = area.width() / 4.0;
-            const double tip = pointsUp ? -half / 2.0 : half / 2.0;
-            QPainterPath path;
-            path.moveTo(centre.x() - half, centre.y() - tip);
-            path.lineTo(centre.x() + half, centre.y() - tip);
-            path.lineTo(centre.x(), centre.y() + tip);
-            path.closeSubpath();
-            painter.drawPath(path);
-        };
-        arrow(up, true);
-        arrow(down, false);
-    }
-};
-
 } // namespace
 
 AboutBox::AboutBox(QSettings& settings, Updater& updater, QWidget* parent)
@@ -295,7 +244,7 @@ AboutBox::AboutBox(QSettings& settings, Updater& updater, QWidget* parent)
     , m_settings(settings)
     , m_updater(updater)
     , m_licence(new QPlainTextEdit)
-    , m_scrollBar(new AboutScrollBar)
+    , m_scrollBar(new QScrollBar(Qt::Vertical))
     , m_check(new QPushButton)
     , m_answer(new QLabel)
 {

@@ -25,9 +25,10 @@
 #include <QtTest>
 
 // --- Version ------------------------------------------------------------
-// test_about_box.cpp 1.0.42
+// test_about_box.cpp 2.0.51
 
 // --- Version history ----------------------------------------------------
+// v2.0.51: The licence's scroll bar has no border: its edge is the 2 pixel margin
 // v1.0.42: The About box keeps its size at 100% and its place
 // v1.0.34: Initial release, from Chrono IP Scanner's test_about.cpp 1.5.131: the About window through Help > About
 
@@ -141,8 +142,9 @@ void verifyColors(AboutBox* about, bool dark)
     QCOMPARE(pixelOf(about, QPoint(2, 2)), QColor(dark ? "#202326" : "#eff0f1"));
     QCOMPARE(pixelOf(about, field), QColor(dark ? "#505357" : "#b8babc"));
     QCOMPARE(pixelOf(about, field + QPoint(scaledSize(1) + 2, scaledSize(1) + 2)), QColor(dark ? "#1a1c1f" : "#ffffff"));
+    // The scroll bar has no border: its edge is the 2 pixel margin, in the window's colour; inside it the groove
     QCOMPARE(pixelOf(about, scrollBar->mapTo(about, QPoint(0, scrollBar->height() / 2))),
-             QColor(dark ? "#505357" : "#b8babc"));
+             QColor(dark ? "#202326" : "#eff0f1"));
     QCOMPARE(about->palette().color(QPalette::WindowText), QColor(dark ? "#fcfcfc" : "#232629"));
     QCOMPARE(about->palette().color(QPalette::Link), QColor(dark ? "#1d99f3" : "#2980b9"));
     QCOMPARE(about->palette().color(QPalette::Highlight), QColor("#3daee9"));
