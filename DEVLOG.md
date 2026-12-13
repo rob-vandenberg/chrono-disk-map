@@ -426,3 +426,16 @@ Page Up and Page Down go to the Settings section above and below, wherever the f
 lists and dropdowns included; a number field keeps them; nothing happens at the first and the last section (the
 owner). The master no longer gives Page Up and Page Down to the UI scaling slider. The window watches the keys
 before the field with the focus gets them. Tests: `test_settings_window`, `test_keyboard_shortcuts`.
+
+## 2.0.47 (13 December 2026)
+
+Roadmap step 28: the program speaks the 13 languages of the requirements (8.2): US and UK English, Spanish,
+Portuguese (Portugal), French, German, Dutch, Italian, Norwegian (Bokmål), Swedish, Finnish, Danish and Japanese.
+The owner set the version to 2.0. Settings > General lists them in their own words, the language in use at the top;
+a choice shows at once and Cancel puts the old one back. The first start takes the computer's language when the
+program has it, else US English; Restore Defaults takes it again; an unknown stored language shows US English.
+Twelve new `.po` files (texts Chrono IP Scanner has word for word are taken from it, Qt's own message box texts
+from Qt), Qt's texts for Portuguese and Norwegian in `translations/qt/`, and Noto Sans JP beside the program for a
+computer without a Japanese font, with its licence and the package check. Tests: `test_appearance`,
+`test_language_switch` (every file loads, German and back, every word fits in every language),
+`test_settings_window`; the interface tests run with the computer's language set to US English.

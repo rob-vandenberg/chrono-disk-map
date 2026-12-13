@@ -16,6 +16,8 @@
 #include <QFile>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
+#include <QMenuBar>
 #include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QRadioButton>
@@ -28,10 +30,13 @@
 #include <QTest>
 #include <QTimer>
 
+#include <algorithm>
+
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 1.0.46
+// test_settings_window.cpp 2.0.47
 
 // --- Version history ----------------------------------------------------
+// v2.0.47: The 13 languages, the one in use at the top; a language shown at once, Cancel and Restore Defaults
 // v1.0.46: Page Up and Page Down change the section outside a number field
 // v1.0.43: Keyboard shortcuts in the section list
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
@@ -85,7 +90,9 @@ private slots:
     void the_map_colours_count_as_changes();
     void a_red_filter_takes_the_new_theme_s_danger_colour();
     void closing_the_main_window_asks_about_unsaved_settings_first();
-    void general_offers_us_english_the_three_themes_and_the_scale();
+    void general_offers_13_languages_the_three_themes_and_the_scale();
+    void a_language_shows_at_once_and_cancel_puts_the_old_one_back();
+    void the_language_in_use_stands_at_the_top_and_restore_defaults_takes_the_computer_s();
     void the_theme_and_scale_show_at_once_and_cancel_puts_them_back();
     void apply_stores_the_theme_and_scale_that_changed_only();
     void the_factory_reset_asks_first_and_cancel_deletes_nothing();
@@ -316,13 +323,26 @@ void TestSettingsWindow::closing_the_main_window_asks_about_unsaved_settings_fir
     QCOMPARE(settings.levelContrast, AppSettings().levelContrast);
 }
 
-void TestSettingsWindow::general_offers_us_english_the_three_themes_and_the_scale()
+void TestSettingsWindow::general_offers_13_languages_the_three_themes_and_the_scale()
 {
     SettingsWindow window(*m_store, *m_appearance, AppSettings());
     auto* language = window.findChild<QComboBox*>(QStringLiteral("language"));
     QVERIFY(language);
-    QCOMPARE(language->count(), 1);
-    QCOMPARE(language->itemText(0), QStringLiteral("English (United States)"));
+    // Each in its own words; the one in use first, then the others in the order of their names
+    QStringList names;
+    for (int index = 0; index < language->count(); ++index)
+        names << language->itemText(index);
+    QCOMPARE(names, QStringList({QStringLiteral("English (United States)"), QStringLiteral("Dansk"),
+                                 QStringLiteral("Deutsch"), QStringLiteral("English (United Kingdom)"),
+                                 QStringLiteral("Español"), QStringLiteral("Français"), QStringLiteral("Italiano"),
+                                 QStringLiteral("Nederlands"), QStringLiteral("Norsk bokmål"),
+                                 QStringLiteral("Português (Portugal)"), QStringLiteral("Suomi"),
+                                 QStringLiteral("Svenska"), QStringLiteral("日本語")}));
+    QStringList others = names.mid(1);
+    std::sort(others.begin(), others.end());
+    QCOMPARE(others, names.mid(1));
+    QCOMPARE(language->currentData().toString(), QStringLiteral("en_US"));
+    QCOMPARE(language->maxVisibleItems(), 20);
     QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeLight"))->text(), QStringLiteral("Light"));
     QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeDark"))->text(), QStringLiteral("Dark"));
     QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeSystem"))->text(), QStringLiteral("Follow the system"));
@@ -333,6 +353,59 @@ void TestSettingsWindow::general_offers_us_english_the_three_themes_and_the_scal
     QCOMPARE(scale->singleStep(), 5);
     QCOMPARE(scale->tickInterval(), 25);
     QCOMPARE(scale->value(), 100);
+}
+
+void TestSettingsWindow::a_language_shows_at_once_and_cancel_puts_the_old_one_back()
+{
+    AppSettings settings;
+    MainWindow main;
+    ViewManager views(&main, settings);
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    auto* language = window.findChild<QComboBox*>(QStringLiteral("language"));
+    language->setCurrentIndex(language->findData(QStringLiteral("de")));
+    QCOMPARE(m_appearance->language(), QStringLiteral("de"));
+    QCoreApplication::processEvents();  // Qt tells every window of the new language with a posted event
+    // Both the Settings window and the main window speak German at once
+    QCOMPARE(window.findChild<QRadioButton*>(QStringLiteral("themeLight"))->text(), QStringLiteral("Hell"));
+    QCOMPARE(main.menuBar()->actions().first()->menu()->title(), QStringLiteral("Datei"));
+    QVERIFY(buttonNamed(window, QStringLiteral("Abbrechen")));
+    // The list keeps its order while languages are tried
+    QCOMPARE(language->itemData(0).toString(), QStringLiteral("en_US"));
+    QCOMPARE(m_store->value(QStringLiteral("appearance/language")).toString(), QStringLiteral("en_US"));
+    answerNextBox(QStringLiteral("Verwerfen"));
+    window.cancel();
+    QCOMPARE(m_appearance->language(), QStringLiteral("en_US"));
+    QCoreApplication::processEvents();
+    QCOMPARE(main.menuBar()->actions().first()->menu()->title(), QStringLiteral("File"));
+    QCOMPARE(m_store->value(QStringLiteral("appearance/language")).toString(), QStringLiteral("en_US"));
+}
+
+void TestSettingsWindow::the_language_in_use_stands_at_the_top_and_restore_defaults_takes_the_computer_s()
+{
+    {
+        SettingsWindow window(*m_store, *m_appearance, AppSettings());
+        window.show();
+        auto* language = window.findChild<QComboBox*>(QStringLiteral("language"));
+        language->setCurrentIndex(language->findData(QStringLiteral("nl")));
+        window.accept();
+        QCOMPARE(m_store->value(QStringLiteral("appearance/language")).toString(), QStringLiteral("nl"));
+    }
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    window.show();
+    auto* language = window.findChild<QComboBox*>(QStringLiteral("language"));
+    QCOMPARE(language->itemText(0), QStringLiteral("Nederlands"));
+    QCOMPARE(language->itemText(1), QStringLiteral("Dansk"));
+    QCOMPARE(language->currentIndex(), 0);
+    // The tests run with the computer's language set to US English (tests/CMakeLists.txt)
+    answerNextBox(QStringLiteral("Standaard herstellen"));
+    buttonNamed(window, QStringLiteral("Standaard herstellen"))->click();
+    QCOMPARE(language->currentData().toString(), QStringLiteral("en_US"));
+    QCOMPARE(m_appearance->language(), QStringLiteral("en_US"));
+    // The theme the other tests start from
+    window.findChild<QRadioButton*>(QStringLiteral("themeLight"))->click();
+    window.accept();
+    QCOMPARE(m_store->value(QStringLiteral("appearance/language")).toString(), QStringLiteral("en_US"));
 }
 
 void TestSettingsWindow::the_theme_and_scale_show_at_once_and_cancel_puts_them_back()

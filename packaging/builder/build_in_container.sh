@@ -6,9 +6,10 @@
 # Copyright (C) 2026 Rob Vandenberg
 #
 # --- Version ------------------------------------------------------------
-# build_in_container.sh 1.0.33
+# build_in_container.sh 2.0.47
 #
 # --- Version history ----------------------------------------------------
+# v2.0.47: The Japanese font's licence beside the other fonts' licence
 # v1.0.33: Qt's TLS plugin, for the update check on GitHub
 # v1.0.29: The translations and their build helper are copied in
 # v1.0.28: The program's own fonts (Noto Sans, Noto Sans Mono) are built in; their licence ships beside Qt's
@@ -117,7 +118,7 @@ licence() {
 }
 licence qt /work/packaging/licences/LGPL-3.0.txt /work/packaging/licences/GPL-3.0.txt \
     /work/packaging/licences/GPL-2.0.txt "$QT"/sbom/*.spdx*
-licence noto-fonts /work/fonts/OFL.txt
+licence noto-fonts /work/fonts/OFL.txt /work/fonts/NotoSansCJK-OFL.txt
 find "$LICENCES" -type f -exec chmod 0644 {} +
 
 # The program starts here, with no screen, and keeps running: a first check before the packages.

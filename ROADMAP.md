@@ -55,4 +55,4 @@ rewritten (10.3). Chrono Disk Map has no Localization section (the owner, Q45).
 | 27g | 1.0.44 | Single instance (17) | Done |
 | 27h | 1.0.45 | The toolbar tips of Less and More detail in their old wording ("Ctrl -", "Ctrl +") | Done |
 | 27i | 1.0.46 | Page Up and Page Down change the Settings section, outside a number field | Done |
-| 28 | 1.0.47 | Add language translations | Open |
+| 28 | 2.0.47 | Add language translations | Done |

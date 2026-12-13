@@ -3,10 +3,13 @@
 #include "settings/settings_section.h"
 #include "settings/theme.h"
 
+#include <QString>
+
 // --- Version ------------------------------------------------------------
-// section_general.h 1.0.33
+// section_general.h 2.0.47
 
 // --- Version history ----------------------------------------------------
+// v2.0.47: The 13 languages, the one in use at the top, and the language in use when Settings opened
 // v1.0.33: Check for updates and Factory reset (application-requirements.md 11.1 and 12.1)
 // v1.0.32: Language, Theme and UI scaling (application-requirements.md 3.5.1, 8, 9 and 10)
 // v1.0.31: Initial release: the first section, still without groups (they come in roadmap steps 24 and 25)
@@ -45,6 +48,8 @@ private:
     // Check Now's answer beside it; Check Now greyed while a check runs (section 11.1 item 5)
     void showUpdateAnswer();
     void showTheme(Theme theme);
+    // The 13 languages, the one in use when Settings opened at the top (application-requirements.md 8.1)
+    void showLanguages();
     // The percentage beside the slider, and the scale in use once the slider is let go
     void showScale();
 
@@ -60,6 +65,7 @@ private:
     QLabel* m_updateAnswer;
     Theme m_themeBefore = Theme::System;
     int m_scaleBefore = 100;
+    QString m_languageBefore;
 };
 
 SettingsSection* createGeneralSection(const SettingsContext& context);

@@ -2,15 +2,19 @@
 
 #include "settings/theme.h"
 
+#include <QList>
 #include <QObject>
+#include <QString>
 #include <QStringList>
 
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// appearance.h 1.0.32
+// appearance.h 2.0.47
 
 // --- Version history ----------------------------------------------------
+// v2.0.47: The 13 languages, the computer's language at the first start, the language shown at once and saved
+//          like the theme; the Japanese font when the computer has none (application-requirements.md 8)
 // v1.0.32: saveTheme and saveScale, each on its own, for Settings > General
 // v1.0.30: The UI scaling, stored as appearance/scale
 // v1.0.28: Initial release: the theme part of Chrono IP Scanner's Appearance (application-requirements.md 9);
@@ -21,7 +25,7 @@ class QSettings;
 
 namespace chrono_disk_map {
 
-// The theme and the scale the program is shown in. What is chosen is shown at once, and kept only when it is saved.
+// The theme, the scale and the language the program is shown in. What is chosen is shown at once, and kept only when it is saved.
 class Appearance : public QObject
 {
     Q_OBJECT
@@ -42,6 +46,23 @@ public:
     void saveTheme();
     void saveScale();
 
+    // The language in use, a code such as en_US, nl or pt_PT (application-requirements.md 8.3 item 7)
+    QString language() const { return m_language; }
+    // Shown at once, in every open window; kept only when it is saved
+    void setLanguage(const QString& code);
+    void saveLanguage();
+
+    struct Language
+    {
+        QString code;
+        QString name;  // in the language itself, never translated (8.1)
+    };
+    // The 13 languages the program has, in the order of their own names (application-requirements.md 8.2 item 4)
+    static QList<Language> languages();
+    // The language of a first start: the computer's (a QLocale name such as nl_BE) when the program has it, else
+    // US English (8.1 item 8)
+    static QString defaultLanguage(const QString& computer);
+
 signals:
     // The colours or the theme changed; what keeps colours of its own makes them again.
     void themeChanged();
@@ -52,6 +73,7 @@ private:
 
     QSettings& m_settings;
     Theme m_theme = Theme::System;
+    QString m_language;
 };
 
 inline constexpr const char* darkOption = "--dark";
@@ -63,7 +85,8 @@ std::optional<Theme> themeAsked(const QStringList& arguments);
 QStringList withoutThemeOptions(QStringList arguments);
 
 // Noto Sans 10pt as the program's font, from the program's own copies, never the desktop's font or size
-// (application-requirements.md 14).
+// (application-requirements.md 14). A computer without a Japanese font gets the Noto Sans JP beside the program for
+// the characters Noto Sans lacks (8.3 item 8).
 void useProgramFont();
 // Noto Sans Mono, the font of every monospaced text, at the program's size.
 QFont monospacedFont();

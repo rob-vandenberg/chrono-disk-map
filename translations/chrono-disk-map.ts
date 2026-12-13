@@ -356,7 +356,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/main_window.cpp" line="+88"/>
+        <location filename="../src/ui/main_window.cpp" line="+89"/>
         <source>Ready</source>
         <translation type="unfinished"></translation>
     </message>
@@ -574,7 +574,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+55"/>
         <source>Chrono Disk Map (root) %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1423,7 +1423,7 @@
 <context>
     <name>chrono_disk_map::GeneralSection</name>
     <message>
-        <location filename="../src/ui/settings/section_general.cpp" line="+66"/>
+        <location filename="../src/ui/settings/section_general.cpp" line="+67"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1444,12 +1444,12 @@
     </message>
     <message>
         <location line="+25"/>
-        <location line="+90"/>
+        <location line="+117"/>
         <source>Factory reset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-79"/>
+        <location line="-106"/>
         <source>Delete All Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1500,12 +1500,12 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>%1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+76"/>
         <source>Every profile, template and setting will be deleted. Backup your data first if you want to keep them. A factory reset cannot be undone.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1531,7 +1531,7 @@
 <context>
     <name>chrono_disk_map::SettingsWindow</name>
     <message>
-        <location filename="../src/ui/settings/settings_window.cpp" line="+176"/>
+        <location filename="../src/ui/settings/settings_window.cpp" line="+182"/>
         <source>%1 - Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1889,7 +1889,7 @@ Restart to use the new version.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/app/main.cpp" line="+95"/>
+        <location filename="../src/app/main.cpp" line="+108"/>
         <source>The command line cannot be read.
 %1</source>
         <translation type="unfinished"></translation>

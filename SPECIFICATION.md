@@ -451,8 +451,17 @@ The five groups of the requirements document, in its order and with its defaults
 Check for updates (with Check Now) and Factory reset (Delete All Settings). Chrono Disk Map has no Localization
 section (the owner, Q45).
 
-1. "Language": a dropdown with the languages the program ships, each in its own words; for now only "English
-   (United States)" (the owner, Q48). Stored as `appearance/language`.
+1. "Language": a dropdown with the 13 languages of `application-requirements.md` 8.2, each in its own words and
+   never translated: Dansk, Deutsch, English (United Kingdom), English (United States), Español, Français, Italiano,
+   Nederlands, Norsk bokmål, Português (Portugal), Suomi, Svenska and 日本語. The language in use when Settings opens
+   stands at the top, the others follow in the order of their names; 20 rows before a scroll bar. A choice is shown
+   at once in every open window. Stored as `appearance/language`, a code (`en_US`, `en_GB`, `nl`, `pt_PT`, `nb`, ...).
+   The first start of each person stores the computer's language when the program has it (language with country
+   first, then the language alone: `nl_BE` gives `nl`; another English gives US English, Brazilian Portuguese gives
+   US English), otherwise US English; Restore Defaults chooses that language again. A stored language the program
+   does not have shows US English. Qt's own texts (buttons, file dialogs) come from Qt's translation of the language,
+   or from the program's own `translations/qt/qtbase_pt_PT.ts` and `qtbase_nb.ts`, which Qt lacks. On a computer
+   without a Japanese font, Noto Sans JP from `fonts/` beside the program shows the Japanese characters.
 2. "Theme": the round buttons "Light", "Dark" and "Follow the system"; a click shows the theme at once. Stored as
    `appearance/theme`. A theme asked with `--dark` or `--light` for one run is stored only when the person picks
    one here.
@@ -470,7 +479,7 @@ section (the owner, Q45).
    folder (`~/.config/chrono-disk-map/`) after the event loop has ended and starts the program again. Snapshots and
    exports the person saved elsewhere are not touched.
 
-Cancel puts the theme and scale back as they were saved last.
+Cancel puts the language, theme and scale back as they were saved last.
 
 ### 14.1 Geometry
 

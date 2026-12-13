@@ -1,0 +1,1843 @@
+msgid ""
+msgstr ""
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: fi\n"
+"X-Qt-Contexts: true\n"
+
+#: ../src/core/age_text.cpp:22
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n year(s) ago"
+msgid_plural "%n year(s) ago"
+msgstr[0] "%n vuosi sitten"
+msgstr[1] "%n vuotta sitten"
+
+#: ../src/core/age_text.cpp:23
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n month(s) ago"
+msgid_plural "%n month(s) ago"
+msgstr[0] "%n kuukausi sitten"
+msgstr[1] "%n kuukautta sitten"
+
+#: ../src/core/age_text.cpp:24
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n week(s) ago"
+msgid_plural "%n week(s) ago"
+msgstr[0] "%n viikko sitten"
+msgstr[1] "%n viikkoa sitten"
+
+#: ../src/core/age_text.cpp:25
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n day(s) ago"
+msgid_plural "%n day(s) ago"
+msgstr[0] "%n päivä sitten"
+msgstr[1] "%n päivää sitten"
+
+#: ../src/core/age_text.cpp:26
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n hour(s) ago"
+msgid_plural "%n hour(s) ago"
+msgstr[0] "%n tunti sitten"
+msgstr[1] "%n tuntia sitten"
+
+#: ../src/core/age_text.cpp:27
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n minute(s) ago"
+msgid_plural "%n minute(s) ago"
+msgstr[0] "%n minuutti sitten"
+msgstr[1] "%n minuuttia sitten"
+
+#: ../src/core/age_text.cpp:34
+msgctxt "AgeText|"
+msgid "just now"
+msgstr "juuri nyt"
+
+#: ../src/core/command_line.cpp:37 ../src/core/command_line.cpp:42
+#, qt-format
+msgctxt "CommandLine|"
+msgid "\"%1\" needs a path."
+msgstr "\"%1\" tarvitsee polun."
+
+#: ../src/core/command_line.cpp:48
+msgctxt "CommandLine|"
+msgid "\"filter\" needs a filter."
+msgstr "\"filter\" tarvitsee suodattimen."
+
+#: ../src/core/command_line.cpp:50
+msgctxt "CommandLine|"
+msgid "\"filter\" needs a \"scan\" or \"load\" before it."
+msgstr "\"filter\" tarvitsee ennen itseään komennon \"scan\" tai \"load\"."
+
+#: ../src/core/command_line.cpp:55
+msgctxt "CommandLine|"
+msgid "\"export\" needs the name of a configuration and a file."
+msgstr "\"export\" tarvitsee asetuksen nimen ja tiedoston."
+
+#: ../src/core/command_line.cpp:57
+msgctxt "CommandLine|"
+msgid "\"export\" needs a \"scan\" or \"load\" before it."
+msgstr "\"export\" tarvitsee ennen itseään komennon \"scan\" tai \"load\"."
+
+#: ../src/core/command_line.cpp:61
+#, qt-format
+msgctxt "CommandLine|"
+msgid "\"%1\" is not a command. The commands are scan, load, filter, export and autoclose."
+msgstr "\"%1\" ei ole komento. Komennot ovat scan, load, filter, export ja autoclose."
+
+#: ../src/core/export_configurations.cpp:134
+msgctxt "ExportConfigurations|"
+msgid "This is no export configuration of Chrono Disk Map."
+msgstr "Tämä ei ole Chrono Disk Mapin vientiasetus."
+
+#: ../src/core/export_configurations.cpp:156
+#, qt-format
+msgctxt "ExportConfigurations|"
+msgid "The file is damaged: %1"
+msgstr "Tiedosto on vioittunut: %1"
+
+#: ../src/core/export_configurations.cpp:158
+msgctxt "ExportConfigurations|"
+msgid "The configuration has no name."
+msgstr "Asetuksella ei ole nimeä."
+
+#: ../src/ui/export_window.cpp:123
+msgctxt "ExportWindow|"
+msgid "Chrono Disk Map - Export current view focus"
+msgstr "Chrono Disk Map - Vie nykyinen näkymä"
+
+#: ../src/ui/export_window.cpp:135 ../src/ui/export_window.cpp:393
+#: ../src/ui/export_window.cpp:400 ../src/ui/export_window.cpp:422
+#: ../src/ui/export_window.cpp:436
+msgctxt "ExportWindow|"
+msgid "Export to file"
+msgstr "Vie tiedostoon"
+
+#: ../src/ui/export_window.cpp:137 ../src/ui/export_window.cpp:465
+#: ../src/ui/export_window.cpp:473
+msgctxt "ExportWindow|"
+msgid "Store configuration"
+msgstr "Tallenna asetus"
+
+#: ../src/ui/export_window.cpp:138 ../src/ui/export_window.cpp:486
+msgctxt "ExportWindow|"
+msgid "Delete configuration"
+msgstr "Poista asetus"
+
+#: ../src/ui/export_window.cpp:140 ../src/ui/export_window.cpp:502
+#: ../src/ui/export_window.cpp:523
+msgctxt "ExportWindow|"
+msgid "Import configuration"
+msgstr "Tuo asetus"
+
+#: ../src/ui/export_window.cpp:141 ../src/ui/export_window.cpp:533
+#: ../src/ui/export_window.cpp:542
+msgctxt "ExportWindow|"
+msgid "Export configuration"
+msgstr "Vie asetus"
+
+#: ../src/ui/export_window.cpp:146 ../src/ui/export_window.cpp:147
+msgctxt "ExportWindow|"
+msgid "Edit configuration"
+msgstr "Muokkaa asetusta"
+
+#: ../src/ui/export_window.cpp:151
+msgctxt "ExportWindow|"
+msgid "Configuration"
+msgstr "Asetus"
+
+#: ../src/ui/export_window.cpp:159
+msgctxt "ExportWindow|"
+msgid "Example: TextFile|*.txt"
+msgstr "Esimerkki: Tekstitiedosto|*.txt"
+
+#: ../src/ui/export_window.cpp:161 ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "It doesn't matter"
+msgstr "Ei väliä"
+
+#: ../src/ui/export_window.cpp:161
+msgctxt "ExportWindow|"
+msgid "Files first"
+msgstr "Tiedostot ensin"
+
+#: ../src/ui/export_window.cpp:161
+msgctxt "ExportWindow|"
+msgid "Folders first"
+msgstr "Kansiot ensin"
+
+#: ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "Sort by size"
+msgstr "Lajittele koon mukaan"
+
+#: ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "Sort by name"
+msgstr "Lajittele nimen mukaan"
+
+#: ../src/ui/export_window.cpp:164
+msgctxt "ExportWindow|"
+msgid "Descending"
+msgstr "Laskeva"
+
+#: ../src/ui/export_window.cpp:169
+msgctxt "ExportWindow|"
+msgid "Preferred file name"
+msgstr "Ensisijainen tiedostonimi"
+
+#: ../src/ui/export_window.cpp:170
+msgctxt "ExportWindow|"
+msgid "Preferred file extension"
+msgstr "Ensisijainen tiedostopääte"
+
+#: ../src/ui/export_window.cpp:171
+msgctxt "ExportWindow|"
+msgid "Block sorting"
+msgstr "Lohkolajittelu"
+
+#: ../src/ui/export_window.cpp:172
+msgctxt "ExportWindow|"
+msgid "Fine sorting"
+msgstr "Tarkka lajittelu"
+
+#: ../src/ui/export_window.cpp:178
+msgctxt "ExportWindow|"
+msgid "Global parameters"
+msgstr "Yleiset parametrit"
+
+#: ../src/ui/export_window.cpp:179
+msgctxt "ExportWindow|"
+msgid "Header"
+msgstr "Ylätunniste"
+
+#: ../src/ui/export_window.cpp:180
+msgctxt "ExportWindow|"
+msgid "Detail"
+msgstr "Rivi"
+
+#: ../src/ui/export_window.cpp:181
+msgctxt "ExportWindow|"
+msgid "Footer"
+msgstr "Alatunniste"
+
+#: ../src/ui/export_window.cpp:183
+msgctxt "ExportWindow|"
+msgid "This is a hard coded binary configuration, edit and preview not available"
+msgstr "Tämä on sisäänrakennettu binäärinen asetus; muokkaus ja esikatselu eivät ole käytettävissä"
+
+#: ../src/ui/export_window.cpp:185
+msgctxt "ExportWindow|"
+msgid "Preview (may show partial data)"
+msgstr "Esikatselu (voi näyttää osittaiset tiedot)"
+
+#: ../src/ui/export_window.cpp:394 ../src/ui/export_window.cpp:423
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" could not be written.\n%2"
+msgstr "Kohdetta \"%1\" ei voitu kirjoittaa.\n%2"
+
+#: ../src/ui/export_window.cpp:401 ../src/ui/export_window.cpp:534
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be written.\n%2"
+msgstr "Kohdetta \"%1\" ei voi kirjoittaa.\n%2"
+
+#: ../src/ui/export_window.cpp:405
+msgctxt "ExportWindow|"
+msgid "Exporting..."
+msgstr "Viedään..."
+
+#: ../src/ui/export_window.cpp:405
+msgctxt "ExportWindow|"
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: ../src/ui/export_window.cpp:465
+msgctxt "ExportWindow|"
+msgid "Name:"
+msgstr "Nimi:"
+
+#: ../src/ui/export_window.cpp:474
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be replaced. Please choose another name."
+msgstr "Kohdetta \"%1\" ei voi korvata. Valitse toinen nimi."
+
+#: ../src/ui/export_window.cpp:487
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "Delete the configuration \"%1\"?"
+msgstr "Poistetaanko asetus \"%1\"?"
+
+#: ../src/ui/export_window.cpp:503
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be imported.\n%2"
+msgstr "Kohdetta \"%1\" ei voi tuoda.\n%2"
+
+#: ../src/ui/export_window.cpp:524 ../src/ui/export_window.cpp:544
+msgctxt "ExportWindow|"
+msgid "Export configuration (*.cdmexport)"
+msgstr "Vientiasetus (*.cdmexport)"
+
+#: ../src/core/filter.cpp:144
+msgctxt "Filter|"
+msgid "An empty condition"
+msgstr "Tyhjä ehto"
+
+#: ../src/core/filter.cpp:150
+msgctxt "Filter|"
+msgid "A folder condition without a name"
+msgstr "Kansioehto ilman nimeä"
+
+#: ../src/core/filter.cpp:166
+#, qt-format
+msgctxt "Filter|"
+msgid "No file class named \"%1\""
+msgstr "Tiedostoluokkaa \"%1\" ei ole"
+
+#: ../src/core/filter.cpp:173
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown attribute in \"%1\""
+msgstr "Tuntematon määrite kohteessa \"%1\""
+
+#: ../src/core/filter.cpp:186
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown tag in \"%1\""
+msgstr "Tuntematon merkintä kohteessa \"%1\""
+
+#: ../src/core/filter.cpp:200
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown prefix \"%1\""
+msgstr "Tuntematon etuliite \"%1\""
+
+#: ../src/core/filter.cpp:217
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown unit \"%1\""
+msgstr "Tuntematon yksikkö \"%1\""
+
+#: ../src/ui/log_console.cpp:38
+msgctxt "LogConsole|"
+msgid "Chrono Disk Map Log Console"
+msgstr "Chrono Disk Map - lokikonsoli"
+
+#: ../src/ui/log_console.cpp:39 ../src/ui/log_console.cpp:40
+msgctxt "LogConsole|"
+msgid "Trash log"
+msgstr "Tyhjennä loki"
+
+#: ../src/ui/log_console.cpp:41 ../src/ui/log_console.cpp:42
+msgctxt "LogConsole|"
+msgid "Dismiss console"
+msgstr "Sulje konsoli"
+
+#: ../src/ui/main_window.cpp:89
+msgctxt "MainWindow|"
+msgid "Ready"
+msgstr "Valmis"
+
+#: ../src/ui/main_window.cpp:248
+msgctxt "MainWindow|"
+msgid "File"
+msgstr "Tiedosto"
+
+#: ../src/ui/main_window.cpp:249
+msgctxt "MainWindow|"
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: ../src/ui/main_window.cpp:250
+msgctxt "MainWindow|"
+msgid "Windows"
+msgstr "Ikkunat"
+
+#: ../src/ui/main_window.cpp:251
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr "Ohje"
+
+#: ../src/ui/main_window.cpp:252
+msgctxt "MainWindow|"
+msgid "Toolbar"
+msgstr "Työkalurivi"
+
+#: ../src/ui/main_window.cpp:253
+msgctxt "MainWindow|"
+msgid "New"
+msgstr "Uusi"
+
+#: ../src/ui/main_window.cpp:254
+msgctxt "MainWindow|"
+msgid "New view"
+msgstr "Uusi näkymä"
+
+#: ../src/ui/main_window.cpp:255
+msgctxt "MainWindow|"
+msgid "Export to file"
+msgstr "Vie tiedostoon"
+
+#: ../src/ui/main_window.cpp:256
+msgctxt "MainWindow|"
+msgid "Exit"
+msgstr "Lopeta"
+
+#: ../src/ui/main_window.cpp:257
+msgctxt "MainWindow|"
+msgid "Preferences..."
+msgstr "Asetukset..."
+
+#: ../src/ui/main_window.cpp:258
+msgctxt "MainWindow|"
+msgid "Show Log Console"
+msgstr "Näytä lokikonsoli"
+
+#: ../src/ui/main_window.cpp:259
+msgctxt "MainWindow|"
+msgid "Tile Horizontally"
+msgstr "Vierekkäin vaakasuunnassa"
+
+#: ../src/ui/main_window.cpp:260
+msgctxt "MainWindow|"
+msgid "Tile Vertically"
+msgstr "Vierekkäin pystysuunnassa"
+
+#: ../src/ui/main_window.cpp:261
+msgctxt "MainWindow|"
+msgid "Cascade"
+msgstr "Limittäin"
+
+#: ../src/ui/main_window.cpp:262
+msgctxt "MainWindow|"
+msgid "Minimize All"
+msgstr "Pienennä kaikki"
+
+#: ../src/ui/main_window.cpp:263
+msgctxt "MainWindow|"
+msgid "Close"
+msgstr "Sulje"
+
+#: ../src/ui/main_window.cpp:264
+msgctxt "MainWindow|"
+msgid "Support website"
+msgstr "Tukisivusto"
+
+#: ../src/ui/main_window.cpp:265
+msgctxt "MainWindow|"
+msgid "About"
+msgstr "Tietoja"
+
+#: ../src/ui/main_window.cpp:266 ../src/ui/main_window.cpp:267
+msgctxt "MainWindow|"
+msgid "Go back"
+msgstr "Takaisin"
+
+#: ../src/ui/main_window.cpp:287
+msgctxt "MainWindow|"
+msgid "Show unaccessible (or not yet scanned) space"
+msgstr "Näytä tila, johon ei ole pääsyä (tai jota ei ole vielä tarkistettu)"
+
+#: ../src/ui/main_window.cpp:404
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Detail level %1"
+msgstr "Tarkkuustaso %1"
+
+#: ../src/ui/main_window.cpp:268 ../src/ui/main_window.cpp:269
+msgctxt "MainWindow|"
+msgid "Go forward"
+msgstr "Eteenpäin"
+
+#: ../src/ui/main_window.cpp:270 ../src/ui/main_window.cpp:271
+msgctxt "MainWindow|"
+msgid "Upper level"
+msgstr "Taso ylöspäin"
+
+#: ../src/ui/main_window.cpp:272 ../src/ui/main_window.cpp:273
+msgctxt "MainWindow|"
+msgid "Home"
+msgstr "Alku"
+
+#: ../src/ui/main_window.cpp:274 ../src/ui/main_window.cpp:275
+msgctxt "MainWindow|"
+msgid "Perform a new master scan"
+msgstr "Tee uusi päätarkistus"
+
+#: ../src/ui/main_window.cpp:276 ../src/ui/main_window.cpp:277
+msgctxt "MainWindow|"
+msgid "Scan entire view using master scan"
+msgstr "Tarkista koko näkymä päätarkistuksella"
+
+#: ../src/ui/main_window.cpp:278 ../src/ui/main_window.cpp:279
+msgctxt "MainWindow|"
+msgid "Less detail"
+msgstr "Vähemmän yksityiskohtia"
+
+#: ../src/ui/main_window.cpp:280 ../src/ui/main_window.cpp:281
+msgctxt "MainWindow|"
+msgid "More detail"
+msgstr "Enemmän yksityiskohtia"
+
+#: ../src/ui/main_window.cpp:282 ../src/ui/main_window.cpp:283
+msgctxt "MainWindow|"
+msgid "File Classes style"
+msgstr "Tiedostoluokkien tyyli"
+
+#: ../src/ui/main_window.cpp:284 ../src/ui/main_window.cpp:285
+msgctxt "MainWindow|"
+msgid "Show free space"
+msgstr "Näytä vapaa tila"
+
+#: ../src/ui/main_window.cpp:286
+msgctxt "MainWindow|"
+msgid "Show unaccessible space"
+msgstr "Näytä tila, johon ei ole pääsyä"
+
+#: ../src/ui/main_window.cpp:288
+msgctxt "MainWindow|"
+msgid "Tag red"
+msgstr "Punainen merkintä"
+
+#: ../src/ui/main_window.cpp:289
+msgctxt "MainWindow|"
+msgid "Tag yellow"
+msgstr "Keltainen merkintä"
+
+#: ../src/ui/main_window.cpp:290
+msgctxt "MainWindow|"
+msgid "Tag green"
+msgstr "Vihreä merkintä"
+
+#: ../src/ui/main_window.cpp:291
+msgctxt "MainWindow|"
+msgid "Tag blue"
+msgstr "Sininen merkintä"
+
+#: ../src/ui/main_window.cpp:292
+msgctxt "MainWindow|"
+msgid "Remove all tags"
+msgstr "Poista kaikki merkinnät"
+
+#: ../src/ui/main_window.cpp:305
+#, qt-format
+msgctxt "MainWindow|"
+msgid "%n message(s) in the log console. Click to open."
+msgid_plural "%n message(s) in the log console. Click to open."
+msgstr[0] "%n viesti lokikonsolissa. Avaa napsauttamalla."
+msgstr[1] "%n viestiä lokikonsolissa. Avaa napsauttamalla."
+
+#: ../src/ui/main_window.cpp:349
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Master status: %1"
+msgstr "Päätila: %1"
+
+#: ../src/ui/main_window.cpp:351
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Master status: %1 %2%"
+msgstr "Päätila: %1 %2%"
+
+#: ../src/ui/main_window.cpp:373
+#, qt-format
+msgctxt "MainWindow|"
+msgid "\"%1\" cannot be opened.\n%2"
+msgstr "Kohdetta \"%1\" ei voi avata.\n%2"
+
+#: ../src/ui/main_window.cpp:428
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Chrono Disk Map (root) %1"
+msgstr "Chrono Disk Map (root) %1"
+
+#: ../src/ui/settings/section_map.cpp:104
+msgctxt "MapSection|"
+msgid "Element font size"
+msgstr "Elementtien fonttikoko"
+
+#: ../src/ui/settings/section_map.cpp:105
+#: ../src/ui/settings/section_map.cpp:108
+msgctxt "MapSection|"
+msgid "Small"
+msgstr "Pieni"
+
+#: ../src/ui/settings/section_map.cpp:106
+#: ../src/ui/settings/section_map.cpp:109
+msgctxt "MapSection|"
+msgid "Big"
+msgstr "Suuri"
+
+#: ../src/ui/settings/section_map.cpp:107
+msgctxt "MapSection|"
+msgid "Minimum element size (pixel)"
+msgstr "Elementin vähimmäiskoko (pikseliä)"
+
+#: ../src/ui/settings/section_map.cpp:110
+msgctxt "MapSection|"
+msgid "Element proportions"
+msgstr "Elementtien mittasuhteet"
+
+#: ../src/ui/settings/section_map.cpp:111
+msgctxt "MapSection|"
+msgid "Tall"
+msgstr "Korkeat"
+
+#: ../src/ui/settings/section_map.cpp:112
+msgctxt "MapSection|"
+msgid "Wide"
+msgstr "Leveät"
+
+#: ../src/ui/settings/section_map.cpp:113
+msgctxt "MapSection|"
+msgid "Initial detail level"
+msgstr "Alkuperäinen tarkkuustaso"
+
+#: ../src/ui/settings/section_map.cpp:115
+msgctxt "MapSection|"
+msgid "Map"
+msgstr "Kartta"
+
+#: ../src/ui/settings/section_map.cpp:117
+msgctxt "MapSection|"
+msgid "Show free space on new views"
+msgstr "Näytä vapaa tila uusissa näkymissä"
+
+#: ../src/ui/settings/section_map.cpp:119
+msgctxt "MapSection|"
+msgid "Show unknown space on new views"
+msgstr "Näytä tuntematon tila uusissa näkymissä"
+
+#: ../src/ui/settings/section_map.cpp:120
+msgctxt "MapSection|"
+msgid "Sort items"
+msgstr "Lajittele kohteet"
+
+#: ../src/ui/settings/section_map.cpp:127
+msgctxt "MapSection|"
+msgid "Zoom animation duration"
+msgstr "Zoomausanimaation kesto"
+
+#: ../src/ui/settings/section_map.cpp:129
+msgctxt "MapSection|"
+msgid "Fast"
+msgstr "Nopea"
+
+#: ../src/ui/settings/section_map.cpp:129
+msgctxt "MapSection|"
+msgid "Slow"
+msgstr "Hidas"
+
+#: ../src/ui/settings/section_map.cpp:131
+msgctxt "MapSection|"
+msgid "DynaZoom (elements do arrange during zoom)"
+msgstr "DynaZoom (elementit järjestyvät zoomauksen aikana)"
+
+#: ../src/ui/settings/section_map.cpp:132
+msgctxt "MapSection|"
+msgid "Animation smoothness (framerate)"
+msgstr "Animaation sujuvuus (kuvanopeus)"
+
+#: ../src/ui/settings/section_map.cpp:134
+#: ../src/ui/settings/section_map.cpp:166
+msgctxt "MapSection|"
+msgid "Smooth"
+msgstr "Sujuva"
+
+#: ../src/ui/settings/section_map.cpp:134
+msgctxt "MapSection|"
+msgid "Jerky"
+msgstr "Nykivä"
+
+#: ../src/ui/settings/section_map.cpp:136
+msgctxt "MapSection|"
+msgid "DynaSmooth (framerate depends on user interaction)"
+msgstr "DynaSmooth (kuvanopeus riippuu käyttäjän toimista)"
+
+#: ../src/ui/settings/section_map.cpp:143
+msgctxt "MapSection|"
+msgid "File system"
+msgstr "Tiedostojärjestelmä"
+
+#: ../src/ui/settings/section_map.cpp:145
+msgctxt "MapSection|"
+msgid "File system changes detection"
+msgstr "Tiedostojärjestelmän muutosten havaitseminen"
+
+#: ../src/ui/settings/section_map.cpp:146
+msgctxt "MapSection|"
+msgid "Main window"
+msgstr "Pääikkuna"
+
+#: ../src/ui/settings/section_map.cpp:148
+msgctxt "MapSection|"
+msgid "Flash window after scan if hidden"
+msgstr "Vilkuta ikkunaa tarkistuksen jälkeen, jos se on piilossa"
+
+#: ../src/ui/settings/section_map.cpp:149
+msgctxt "MapSection|"
+msgid "Element tooltip"
+msgstr "Elementin työkaluvihje"
+
+#: ../src/ui/settings/section_map.cpp:150
+msgctxt "MapSection|"
+msgid "Keep open on change"
+msgstr "Pidä auki muutoksessa"
+
+#: ../src/ui/settings/section_map.cpp:152
+msgctxt "MapSection|"
+msgid "Show file date and time"
+msgstr "Näytä tiedoston päivämäärä ja aika"
+
+#: ../src/ui/settings/section_map.cpp:153
+msgctxt "MapSection|"
+msgid "Show file age"
+msgstr "Näytä tiedoston ikä"
+
+#: ../src/ui/settings/section_map.cpp:154
+msgctxt "MapSection|"
+msgid "Log"
+msgstr "Loki"
+
+#: ../src/ui/settings/section_map.cpp:155
+msgctxt "MapSection|"
+msgid "Log scan warnings"
+msgstr "Kirjaa tarkistuksen varoitukset lokiin"
+
+#: ../src/ui/settings/section_map.cpp:162
+msgctxt "MapSection|"
+msgid "Level contrast"
+msgstr "Tasojen kontrasti"
+
+#: ../src/ui/settings/section_map.cpp:163
+msgctxt "MapSection|"
+msgid "Flat"
+msgstr "Tasainen"
+
+#: ../src/ui/settings/section_map.cpp:164
+msgctxt "MapSection|"
+msgid "Deep"
+msgstr "Syvä"
+
+#: ../src/ui/settings/section_map.cpp:165
+msgctxt "MapSection|"
+msgid "Border contrast"
+msgstr "Reunojen kontrasti"
+
+#: ../src/ui/settings/section_map.cpp:167
+msgctxt "MapSection|"
+msgid "Hard"
+msgstr "Kova"
+
+#: ../src/ui/settings/section_map.cpp:168
+msgctxt "MapSection|"
+msgid "Hilight halo levels"
+msgstr "Korostushehkun tasot"
+
+#: ../src/ui/settings/section_map.cpp:169
+msgctxt "MapSection|"
+msgid "Quiet"
+msgstr "Hillitty"
+
+#: ../src/ui/settings/section_map.cpp:170
+msgctxt "MapSection|"
+msgid "Psychedelic"
+msgstr "Psykedeelinen"
+
+#: ../src/ui/settings/section_map.cpp:171
+msgctxt "MapSection|"
+msgid "Effects"
+msgstr "Tehosteet"
+
+#: ../src/ui/settings/section_map.cpp:172
+msgctxt "MapSection|"
+msgid "Mouse hover"
+msgstr "Hiiri päällä"
+
+#: ../src/ui/settings/section_map.cpp:173
+msgctxt "MapSection|"
+msgid "Drop shadow"
+msgstr "Varjo"
+
+#: ../src/ui/map_widget.cpp:386
+msgctxt "MapWidget|"
+msgid "Free space"
+msgstr "Vapaa tila"
+
+#: ../src/ui/map_widget.cpp:386
+msgctxt "MapWidget|"
+msgid "Unknown space"
+msgstr "Tuntematon tila"
+
+#: ../src/ui/map_widget.cpp:616
+msgctxt "MapWidget|"
+msgid "Containing: %Ln item(s)"
+msgid_plural "Containing: %Ln item(s)"
+msgstr[0] "Sisältää: %Ln kohde"
+msgstr[1] "Sisältää: %Ln kohdetta"
+
+#: ../src/ui/map_widget.cpp:617
+msgctxt "MapWidget|"
+msgid "(Double click to zoom)"
+msgstr "(Zoomaa kaksoisnapsauttamalla)"
+
+#: ../src/ui/map_widget.cpp:626
+msgctxt "MapWidget|"
+msgid "Created"
+msgstr "Luotu"
+
+#: ../src/ui/map_widget.cpp:627
+msgctxt "MapWidget|"
+msgid "Modified"
+msgstr "Muokattu"
+
+#: ../src/ui/map_widget.cpp:628
+msgctxt "MapWidget|"
+msgid "Accessed"
+msgstr "Käytetty"
+
+#: ../src/ui/map_widget.cpp:630
+#, qt-format
+msgctxt "MapWidget|"
+msgid "%1: "
+msgstr "%1: "
+
+#: ../src/ui/properties_dialog.cpp:51
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "%1 (%2 bytes)"
+msgstr "%1 (%2 tavua)"
+
+#: ../src/ui/properties_dialog.cpp:68
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "Properties - %1"
+msgstr "Ominaisuudet - %1"
+
+#: ../src/ui/properties_dialog.cpp:80
+msgctxt "PropertiesDialog|"
+msgid "Name:"
+msgstr "Nimi:"
+
+#: ../src/ui/properties_dialog.cpp:81
+msgctxt "PropertiesDialog|"
+msgid "Place:"
+msgstr "Sijainti:"
+
+#: ../src/ui/properties_dialog.cpp:84
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "Link to %1"
+msgstr "Linkki kohteeseen %1"
+
+#: ../src/ui/properties_dialog.cpp:87
+msgctxt "PropertiesDialog|"
+msgid "Kind:"
+msgstr "Laji:"
+
+#: ../src/ui/properties_dialog.cpp:88
+msgctxt "PropertiesDialog|"
+msgid "Size:"
+msgstr "Koko:"
+
+#: ../src/ui/properties_dialog.cpp:89
+msgctxt "PropertiesDialog|"
+msgid "Size on disk:"
+msgstr "Koko levyllä:"
+
+#: ../src/ui/properties_dialog.cpp:91
+msgctxt "PropertiesDialog|"
+msgid "Contains:"
+msgstr "Sisältää:"
+
+#: ../src/ui/properties_dialog.cpp:91
+msgctxt "PropertiesDialog|"
+msgid "%Ln item(s)"
+msgid_plural "%Ln item(s)"
+msgstr[0] "%Ln kohde"
+msgstr[1] "%Ln kohdetta"
+
+#: ../src/ui/properties_dialog.cpp:93 ../src/ui/properties_dialog.cpp:96
+msgctxt "PropertiesDialog|"
+msgid "Owner:"
+msgstr "Omistaja:"
+
+#: ../src/ui/properties_dialog.cpp:93
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "%1 (group %2)"
+msgstr "%1 (ryhmä %2)"
+
+#: ../src/ui/properties_dialog.cpp:94
+msgctxt "PropertiesDialog|"
+msgid "Permissions:"
+msgstr "Oikeudet:"
+
+#: ../src/ui/properties_dialog.cpp:96
+msgctxt "PropertiesDialog|"
+msgid "(no longer on the disk)"
+msgstr "(ei enää levyllä)"
+
+#: ../src/ui/properties_dialog.cpp:98
+msgctxt "PropertiesDialog|"
+msgid "Created:"
+msgstr "Luotu:"
+
+#: ../src/ui/properties_dialog.cpp:99
+msgctxt "PropertiesDialog|"
+msgid "Modified:"
+msgstr "Muokattu:"
+
+#: ../src/ui/properties_dialog.cpp:100
+msgctxt "PropertiesDialog|"
+msgid "Accessed:"
+msgstr "Käytetty:"
+
+#: ../src/ui/c_message_box.cpp:91
+msgctxt "QMessageBox|"
+msgid "Show Details..."
+msgstr "Näytä yksityiskohdat…"
+
+#: ../src/ui/c_message_box.cpp:96
+msgctxt "QMessageBox|"
+msgid "Hide Details..."
+msgstr "Piilota yksityiskohdat…"
+
+#: ../src/ui/c_message_box.cpp:989
+#, qt-format
+msgctxt "QMessageBox|"
+msgid "<h3>About Qt</h3><p>This program uses Qt version %1.</p>"
+msgstr "<h3>Tietoja Qt:stä</h3><p>Tämä ohjelma käyttää Qt-versiota %1.</p>"
+
+#: ../src/ui/c_message_box.cpp:991
+#, qt-format
+msgctxt "QMessageBox|"
+msgid "<p>Qt is a C++ toolkit for cross-platform application development.</p><p>Qt provides single-source portability across all major desktop operating systems. It is also available for embedded Linux and other embedded and mobile operating systems.</p><p>Qt is available under multiple licensing options designed to accommodate the needs of our various users.</p><p>Qt licensed under our commercial license agreement is appropriate for development of proprietary/commercial software where you do not want to share any source code with third parties or otherwise cannot comply with the terms of GNU (L)GPL.</p><p>Qt licensed under GNU (L)GPL is appropriate for the development of Qt&nbsp;applications provided you can comply with the terms and conditions of the respective licenses.</p><p>Please see <a href=\"https://%2/\">%2</a> for an overview of Qt licensing.</p><p>Copyright (C) The Qt Company Ltd. and other contributors.</p><p>Qt and the Qt logo are trademarks of The Qt Company Ltd.</p><p>Qt is The Qt Company Ltd. product developed as an open source project. See <a href=\"https://%3/\">%3</a> for more information.</p>"
+msgstr "<p>Qt on C++-työkalupakki usealla alustalla toimivien sovellusten kehittämiseen.</p><p>Qt tarjoaa yhden lähdekoodin siirrettävyyden kaikkien tärkeimpien työpöytäkäyttöjärjestelmien välillä. Se on saatavilla myös sulautetulle Linuxille ja muille sulautetuille ja mobiileille käyttöjärjestelmille.</p><p>Qt on saatavilla useilla lisensointivaihtoehdoilla, jotka on suunniteltu eri käyttäjiemme tarpeisiin.</p><p>Kaupallisella lisenssisopimuksellamme lisensoitu Qt sopii suljetun/kaupallisen ohjelmiston kehittämiseen, kun et halua jakaa lähdekoodia kolmansille osapuolille tai et muuten voi noudattaa GNU (L)GPL:n ehtoja.</p><p>GNU (L)GPL:llä lisensoitu Qt sopii Qt&nbsp;-sovellusten kehittämiseen, kunhan voit noudattaa kyseisten lisenssien ehtoja.</p><p>Katso Qt:n lisensoinnin yleiskatsaus osoitteesta <a href=\"https://%2/\">%2</a>.</p><p>Copyright (C) The Qt Company Ltd. ja muut tekijät.</p><p>Qt ja Qt-logo ovat The Qt Company Ltd:n tavaramerkkejä.</p><p>Qt on The Qt Company Ltd:n tuote, joka on kehitetty avoimen lähdekoodin projektina. Lisätietoja on osoitteessa <a href=\"https://%3/\">%3</a>.</p>"
+
+#: ../src/ui/c_message_box.cpp:1010
+msgctxt "QMessageBox|"
+msgid "About Qt"
+msgstr "Tietoja Qt:stä"
+
+#: ../src/core/scanner.cpp:240
+msgctxt "Scanner|"
+msgid "This element cannot be renamed."
+msgstr "Tämän elementin nimeä ei voi muuttaa."
+
+#: ../src/core/scanner.cpp:244
+msgctxt "Scanner|"
+msgid "Please give a name."
+msgstr "Anna nimi."
+
+#: ../src/core/scanner.cpp:246
+msgctxt "Scanner|"
+msgid "A name cannot hold \"/\"."
+msgstr "Nimessä ei voi olla merkkiä \"/\"."
+
+#: ../src/core/scanner.cpp:257
+#, qt-format
+msgctxt "Scanner|"
+msgid "\"%1\" already exists."
+msgstr "\"%1\" on jo olemassa."
+
+#: ../src/core/scanner.cpp:259
+#, qt-format
+msgctxt "Scanner|"
+msgid "\"%1\" could not be renamed."
+msgstr "Kohteen \"%1\" nimeä ei voitu muuttaa."
+
+#: ../src/ui/settings/settings_sections.cpp:22
+msgctxt "SettingsSections|"
+msgid "General"
+msgstr "Yleiset"
+
+#: ../src/ui/settings/settings_sections.cpp:23
+msgctxt "SettingsSections|"
+msgid "Geometry"
+msgstr "Mitat"
+
+#: ../src/ui/settings/settings_sections.cpp:24
+msgctxt "SettingsSections|"
+msgid "Animation"
+msgstr "Animaatio"
+
+#: ../src/ui/settings/settings_sections.cpp:25
+msgctxt "SettingsSections|"
+msgid "Behavior"
+msgstr "Toiminta"
+
+#: ../src/ui/settings/settings_sections.cpp:26
+msgctxt "SettingsSections|"
+msgid "Look"
+msgstr "Ulkoasu"
+
+#: ../src/ui/settings/settings_sections.cpp:27
+msgctxt "SettingsSections|"
+msgid "Styles"
+msgstr "Tyylit"
+
+#: ../src/ui/settings/settings_sections.cpp:28
+msgctxt "SettingsSections|"
+msgid "Keyboard shortcuts"
+msgstr "Pikanäppäimet"
+
+#: ../src/core/snapshot.cpp:70
+msgctxt "Snapshot|"
+msgid "This is no snapshot of Chrono Disk Map."
+msgstr "Tämä ei ole Chrono Disk Mapin tilannevedos."
+
+#: ../src/core/snapshot.cpp:75
+msgctxt "Snapshot|"
+msgid "This snapshot was made by a newer version of Chrono Disk Map."
+msgstr "Tämän tilannevedoksen teki Chrono Disk Mapin uudempi versio."
+
+#: ../src/core/snapshot.cpp:132
+msgctxt "Snapshot|"
+msgid "The snapshot is damaged."
+msgstr "Tilannevedos on vioittunut."
+
+#: ../src/ui/start_dialog.cpp:71
+msgctxt "StartDialog|"
+msgid "No path was given."
+msgstr "Polkua ei annettu."
+
+#: ../src/ui/start_dialog.cpp:74
+msgctxt "StartDialog|"
+msgid "The path does not exist."
+msgstr "Polkua ei ole olemassa."
+
+#: ../src/ui/start_dialog.cpp:76
+msgctxt "StartDialog|"
+msgid "The path is not a folder."
+msgstr "Polku ei ole kansio."
+
+#: ../src/ui/start_dialog.cpp:78
+msgctxt "StartDialog|"
+msgid "You have no permission to read this folder."
+msgstr "Sinulla ei ole oikeutta lukea tätä kansiota."
+
+#: ../src/ui/start_dialog.cpp:90 ../src/ui/start_dialog.cpp:237
+#: ../src/ui/start_dialog.cpp:267
+msgctxt "StartDialog|"
+msgid "Choose your Space"
+msgstr "Valitse tilasi"
+
+#: ../src/ui/start_dialog.cpp:91
+msgctxt "StartDialog|"
+msgid "Drives or Paths"
+msgstr "Asemat tai polut"
+
+#: ../src/ui/start_dialog.cpp:92
+msgctxt "StartDialog|"
+msgid "Snapshots"
+msgstr "Tilannevedokset"
+
+#: ../src/ui/start_dialog.cpp:93
+msgctxt "StartDialog|"
+msgid "A folder..."
+msgstr "Kansio..."
+
+#: ../src/ui/start_dialog.cpp:94
+msgctxt "StartDialog|"
+msgid "Path:"
+msgstr "Polku:"
+
+#: ../src/ui/start_dialog.cpp:95 ../src/ui/start_dialog.cpp:98
+msgctxt "StartDialog|"
+msgid "Start"
+msgstr "Aloita"
+
+#: ../src/ui/start_dialog.cpp:96
+msgctxt "StartDialog|"
+msgid "Drop here a snapshot, or choose one"
+msgstr "Pudota tilannevedos tähän tai valitse sellainen"
+
+#: ../src/ui/start_dialog.cpp:97
+msgctxt "StartDialog|"
+msgid "File:"
+msgstr "Tiedosto:"
+
+#: ../src/ui/start_dialog.cpp:223
+msgctxt "StartDialog|"
+msgid "Choose a folder to scan"
+msgstr "Valitse tarkistettava kansio"
+
+#: ../src/ui/start_dialog.cpp:238
+#, qt-format
+msgctxt "StartDialog|"
+msgid "Cannot scan \"%1\".\n%2"
+msgstr "Kohdetta \"%1\" ei voi tarkistaa.\n%2"
+
+#: ../src/ui/start_dialog.cpp:248
+msgctxt "StartDialog|"
+msgid "Choose a snapshot"
+msgstr "Valitse tilannevedos"
+
+#: ../src/ui/start_dialog.cpp:250
+msgctxt "StartDialog|"
+msgid "Snapshots (*.cdmsnap)"
+msgstr "Tilannevedokset (*.cdmsnap)"
+
+#: ../src/ui/start_dialog.cpp:261
+msgctxt "StartDialog|"
+msgid "Please choose a snapshot file."
+msgstr "Valitse tilannevedostiedosto."
+
+#: ../src/ui/start_dialog.cpp:263
+msgctxt "StartDialog|"
+msgid "The file does not exist."
+msgstr "Tiedostoa ei ole olemassa."
+
+#: ../src/ui/start_dialog.cpp:268
+#, qt-format
+msgctxt "StartDialog|"
+msgid "\"%1\" cannot be opened.\n%2"
+msgstr "Kohdetta \"%1\" ei voi avata.\n%2"
+
+#: ../src/ui/view_manager.cpp:149
+#, qt-format
+msgctxt "ViewManager|"
+msgid "Cannot scan \"%1\".\n%2"
+msgstr "Kohdetta \"%1\" ei voi tarkistaa.\n%2"
+
+#: ../src/ui/view_manager.cpp:324
+#, qt-format
+msgctxt "ViewManager|"
+msgid "Cannot open the snapshot \"%1\".\n%2"
+msgstr "Tilannevedosta \"%1\" ei voi avata.\n%2"
+
+#: ../src/ui/view_manager.cpp:378
+#, qt-format
+msgctxt "ViewManager|"
+msgid "Cannot scan \"%1\" again.\n%2"
+msgstr "Kohdetta \"%1\" ei voi tarkistaa uudelleen.\n%2"
+
+#: ../src/ui/view_manager.cpp:464
+msgctxt "ViewManager|"
+msgid "Filtering..."
+msgstr "Suodatetaan..."
+
+#: ../src/ui/view_manager.cpp:464
+msgctxt "ViewManager|"
+msgid "Ready"
+msgstr "Valmis"
+
+#: ../src/ui/view_manager.cpp:470
+msgctxt "ViewManager|"
+msgid "Scanning..."
+msgstr "Tarkistetaan..."
+
+#: ../src/ui/view_window.cpp:134 ../src/ui/view_window.cpp:136
+msgctxt "ViewWindow|"
+msgid "Filter"
+msgstr "Suodatin"
+
+#: ../src/ui/view_window.cpp:135
+msgctxt "ViewWindow|"
+msgid "Look at \"Help/Filtering help\" to learn how to filter"
+msgstr "Katso suodattamisen ohjeet kohdasta \"Ohje/Suodatuksen ohje\""
+
+#: ../src/ui/view_window.cpp:142 ../src/ui/view_window.cpp:704
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "filtering %1%"
+msgstr "suodatetaan %1%"
+
+#: ../src/ui/view_window.cpp:328
+msgctxt "ViewWindow|"
+msgid "Tag Consistency Check"
+msgstr "Merkintöjen tarkistus"
+
+#: ../src/ui/view_window.cpp:329
+msgctxt "ViewWindow|"
+msgid "Please wait the end of filtering process"
+msgstr "Odota, että suodatus päättyy"
+
+#: ../src/ui/view_window.cpp:359
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "%1 could not be started."
+msgstr "Ohjelmaa %1 ei voitu käynnistää."
+
+#: ../src/ui/view_window.cpp:364
+msgctxt "ViewWindow|"
+msgid "Open"
+msgstr "Avaa"
+
+#: ../src/ui/view_window.cpp:367 ../src/ui/view_window.cpp:390
+msgctxt "ViewWindow|"
+msgid "Open with"
+msgstr "Avaa sovelluksella"
+
+#: ../src/ui/view_window.cpp:380
+msgctxt "ViewWindow|"
+msgid "Other Application..."
+msgstr "Muu sovellus..."
+
+#: ../src/ui/view_window.cpp:391
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Open \"%1\" with:"
+msgstr "Avaa \"%1\" sovelluksella:"
+
+#: ../src/ui/view_window.cpp:398
+msgctxt "ViewWindow|"
+msgid "Open containing folder"
+msgstr "Avaa sisältävä kansio"
+
+#: ../src/ui/view_window.cpp:400
+msgctxt "ViewWindow|"
+msgid "Open Terminal Here"
+msgstr "Avaa pääte tässä"
+
+#: ../src/ui/view_window.cpp:404
+msgctxt "ViewWindow|"
+msgid "The terminal"
+msgstr "Pääte"
+
+#: ../src/ui/view_window.cpp:414
+msgctxt "ViewWindow|"
+msgid "Actions"
+msgstr "Toiminnot"
+
+#: ../src/ui/view_window.cpp:426
+msgctxt "ViewWindow|"
+msgid "Compress"
+msgstr "Pakkaa"
+
+#: ../src/ui/view_window.cpp:428
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Here (as %1)"
+msgstr "Tähän (muodossa %1)"
+
+#: ../src/ui/view_window.cpp:434
+msgctxt "ViewWindow|"
+msgid "Compress..."
+msgstr "Pakkaa..."
+
+#: ../src/ui/view_window.cpp:440
+msgctxt "ViewWindow|"
+msgid "Extract Here"
+msgstr "Pura tähän"
+
+#: ../src/ui/view_window.cpp:442
+msgctxt "ViewWindow|"
+msgid "The archive tool"
+msgstr "Arkistotyökalu"
+
+#: ../src/ui/view_window.cpp:447
+msgctxt "ViewWindow|"
+msgid "Send to device"
+msgstr "Lähetä laitteeseen"
+
+#: ../src/ui/view_window.cpp:451
+msgctxt "ViewWindow|"
+msgid "Looking for devices..."
+msgstr "Etsitään laitteita..."
+
+#: ../src/ui/view_window.cpp:464 ../src/ui/view_window.cpp:477
+msgctxt "ViewWindow|"
+msgid "No device within reach"
+msgstr "Ei laitteita kantamalla"
+
+#: ../src/ui/view_window.cpp:484
+msgctxt "ViewWindow|"
+msgid "Copy"
+msgstr "Kopioi"
+
+#: ../src/ui/view_window.cpp:486
+msgctxt "ViewWindow|"
+msgid "Cut"
+msgstr "Leikkaa"
+
+#: ../src/ui/view_window.cpp:488
+msgctxt "ViewWindow|"
+msgid "Copy path"
+msgstr "Kopioi polku"
+
+#: ../src/ui/view_window.cpp:489
+msgctxt "ViewWindow|"
+msgid "Rename..."
+msgstr "Nimeä uudelleen..."
+
+#: ../src/ui/view_window.cpp:495
+msgctxt "ViewWindow|"
+msgid "Zoom in"
+msgstr "Lähennä"
+
+#: ../src/ui/view_window.cpp:499 ../src/ui/view_window.cpp:551
+#: ../src/ui/view_window.cpp:557
+msgctxt "ViewWindow|"
+msgid "Move to Trash"
+msgstr "Siirrä roskakoriin"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Red"
+msgstr "Punainen"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Yellow"
+msgstr "Keltainen"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Green"
+msgstr "Vihreä"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Blue"
+msgstr "Sininen"
+
+#: ../src/ui/view_window.cpp:511
+msgctxt "ViewWindow|"
+msgid "Remove tag"
+msgstr "Poista merkintä"
+
+#: ../src/ui/view_window.cpp:514
+msgctxt "ViewWindow|"
+msgid "Properties"
+msgstr "Ominaisuudet"
+
+#: ../src/ui/view_window.cpp:530 ../src/ui/view_window.cpp:537
+msgctxt "ViewWindow|"
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+#: ../src/ui/view_window.cpp:531
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "New name for \"%1\":"
+msgstr "Uusi nimi kohteelle \"%1\":"
+
+#: ../src/ui/view_window.cpp:537
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "%1 Nothing was changed."
+msgstr "%1 Mitään ei muutettu."
+
+#: ../src/ui/view_window.cpp:552
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Move \"%1\" (%2) to the Trash?"
+msgstr "Siirretäänkö \"%1\" (%2) roskakoriin?"
+
+#: ../src/ui/view_window.cpp:558
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "\"%1\" could not be moved to the Trash. Nothing was changed."
+msgstr "Kohdetta \"%1\" ei voitu siirtää roskakoriin. Mitään ei muutettu."
+
+#: ../src/ui/view_window.cpp:706
+msgctxt "ViewWindow|"
+msgid "Snapshot"
+msgstr "Tilannevedos"
+
+#: ../src/ui/view_window.cpp:707
+msgctxt "ViewWindow|"
+msgid "full scan..."
+msgstr "täysi tarkistus..."
+
+#: ../src/ui/view_window.cpp:707
+msgctxt "ViewWindow|"
+msgid "Ready"
+msgstr "Valmis"
+
+#: ../src/ui/about_box.cpp:368
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "About Chrono Disk Map"
+msgstr "Tietoja: Chrono Disk Map"
+
+#: ../src/ui/about_box.cpp:369
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Copyright © 2026 Rob Vandenberg"
+msgstr "Tekijänoikeus © 2026 Rob Vandenberg"
+
+#: ../src/ui/about_box.cpp:370
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Check for Update"
+msgstr "Tarkista päivitys"
+
+#: ../src/ui/about_box.cpp:371
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Close"
+msgstr "Sulje"
+
+#: ../src/ui/settings/section_general.cpp:67
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Language"
+msgstr "Kieli"
+
+#: ../src/ui/settings/section_general.cpp:79
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Theme"
+msgstr "Teema"
+
+#: ../src/ui/settings/section_general.cpp:87
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "UI scaling"
+msgstr "Käyttöliittymän skaalaus"
+
+#: ../src/ui/settings/section_general.cpp:103
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Check for updates"
+msgstr "Tarkista päivitykset"
+
+#: ../src/ui/settings/section_general.cpp:128
+#: ../src/ui/settings/section_general.cpp:245
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Factory reset"
+msgstr "Tehdasasetukset"
+
+#: ../src/ui/settings/section_general.cpp:139
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Delete All Settings"
+msgstr "Poista kaikki asetukset"
+
+#: ../src/ui/settings/section_general.cpp:140
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Check Now"
+msgstr "Tarkista nyt"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Daily"
+msgstr "Päivittäin"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Weekly"
+msgstr "Viikoittain"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Monthly"
+msgstr "Kuukausittain"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Quarterly"
+msgstr "Neljännesvuosittain"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Never"
+msgstr "Ei koskaan"
+
+#: ../src/ui/settings/section_general.cpp:147
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Light"
+msgstr "Vaalea"
+
+#: ../src/ui/settings/section_general.cpp:148
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Dark"
+msgstr "Tumma"
+
+#: ../src/ui/settings/section_general.cpp:149
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Follow the system"
+msgstr "Järjestelmän mukaan"
+
+#: ../src/ui/settings/section_general.cpp:150
+#: ../src/ui/settings/section_general.cpp:170
+#, qt-format
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "%1%"
+msgstr "%1 %"
+
+#: ../src/ui/settings/section_general.cpp:246
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Every profile, template and setting will be deleted. Backup your data first if you want to keep them. A factory reset cannot be undone."
+msgstr "Kaikki profiilit, mallit ja asetukset poistetaan. Varmuuskopioi tietosi ensin, jos haluat säilyttää ne. Tehdasasetusten palautusta ei voi kumota."
+
+#: ../src/ui/settings/section_general.cpp:249
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Reset"
+msgstr "Palauta"
+
+#: ../src/ui/settings/key_capture_dialog.cpp:20
+msgctxt "chrono_disk_map::KeyCaptureDialog|"
+msgid "Press the new key"
+msgstr "Paina uutta näppäintä"
+
+#: ../src/ui/settings/key_capture_dialog.cpp:21
+#, qt-format
+msgctxt "chrono_disk_map::KeyCaptureDialog|"
+msgid "Press a key for \"%1\""
+msgstr "Paina näppäintä toiminnolle \"%1\""
+
+#: ../src/ui/settings/settings_window.cpp:182
+#, qt-format
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "%1 - Settings"
+msgstr "%1 - Asetukset"
+
+#: ../src/ui/settings/settings_window.cpp:187
+#: ../src/ui/settings/settings_window.cpp:232
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Restore Defaults"
+msgstr "Palauta oletukset"
+
+#: ../src/ui/settings/settings_window.cpp:230
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Restore defaults"
+msgstr "Palauta oletukset"
+
+#: ../src/ui/settings/settings_window.cpp:230
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Restore the default values on this page?"
+msgstr "Palautetaanko tämän sivun oletusarvot?"
+
+#: ../src/ui/settings/settings_window.cpp:250
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Unsaved changes"
+msgstr "Tallentamattomat muutokset"
+
+#: ../src/ui/settings/settings_window.cpp:250
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Save the changes you made in Settings?"
+msgstr "Tallennetaanko asetuksiin tekemäsi muutokset?"
+
+#: ../src/ui/settings/settings_window.cpp:252
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Discard"
+msgstr "Hylkää"
+
+#: ../src/ui/settings/section_shortcuts.cpp:132
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "Add a key"
+msgstr "Lisää näppäin"
+
+#: ../src/ui/settings/section_shortcuts.cpp:137
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "no key"
+msgstr "ei näppäintä"
+
+#: ../src/ui/settings/section_shortcuts.cpp:150
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "Remove this key"
+msgstr "Poista tämä näppäin"
+
+#: ../src/ui/settings/section_shortcuts.cpp:168
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "Keyboard shortcuts"
+msgstr "Pikanäppäimet"
+
+#: ../src/ui/settings/section_shortcuts.cpp:171
+#, qt-format
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "The %1 key is reserved and cannot be assigned."
+msgstr "Näppäin %1 on varattu, eikä sitä voi määrittää."
+
+#: ../src/ui/settings/section_shortcuts.cpp:180
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "This key has already been assigned"
+msgstr "Tämä näppäin on jo käytössä"
+
+#: ../src/ui/settings/section_shortcuts.cpp:182
+#, qt-format
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "%1 is assigned to \"%2\". Reassign it to \"%3\"?"
+msgstr "%1 on määritetty toiminnolle \"%2\". Määritetäänkö se toiminnolle \"%3\"?"
+
+#: ../src/ui/settings/section_styles.cpp:107
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Drive"
+msgstr "Asema"
+
+#: ../src/ui/settings/section_styles.cpp:108
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Folder"
+msgstr "Kansio"
+
+#: ../src/ui/settings/section_styles.cpp:109
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "File (default)"
+msgstr "Tiedosto (oletus)"
+
+#: ../src/ui/settings/section_styles.cpp:110
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Free space"
+msgstr "Vapaa tila"
+
+#: ../src/ui/settings/section_styles.cpp:111
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Unknown space"
+msgstr "Tuntematon tila"
+
+#: ../src/ui/settings/section_styles.cpp:175
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "New class"
+msgstr "Uusi luokka"
+
+#: ../src/ui/settings/section_styles.cpp:197
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Default view style"
+msgstr "Näkymän oletustyyli"
+
+#: ../src/ui/settings/section_styles.cpp:198
+#: ../src/ui/settings/section_styles.cpp:200
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Flat colors"
+msgstr "Tasaiset värit"
+
+#: ../src/ui/settings/section_styles.cpp:199
+#: ../src/ui/settings/section_styles.cpp:203
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "File classes"
+msgstr "Tiedostoluokat"
+
+#: ../src/ui/settings/section_styles.cpp:204
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Add a class"
+msgstr "Lisää luokka"
+
+#: ../src/ui/settings/section_styles.cpp:205
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Delete the selected class"
+msgstr "Poista valittu luokka"
+
+#: ../src/ui/settings/section_styles.cpp:206
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Description"
+msgstr "Kuvaus"
+
+#: ../src/ui/settings/section_styles.cpp:207
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Extensions"
+msgstr "Päätteet"
+
+#: ../src/ui/settings/section_styles.cpp:208
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Class color"
+msgstr "Luokan väri"
+
+#: ../src/ui/update_available_dialog.cpp:109
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Download stopped"
+msgstr "Lataus pysäytetty"
+
+#: ../src/ui/update_available_dialog.cpp:110
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "The download has been stopped.\nThe partially downloaded file has been removed."
+msgstr "Lataus on pysäytetty.\nOsittain ladattu tiedosto on poistettu."
+
+#: ../src/ui/update_available_dialog.cpp:114
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Installation cancelled"
+msgstr "Asennus peruutettu"
+
+#: ../src/ui/update_available_dialog.cpp:114
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "The installation has been cancelled.\nThe update has not been installed."
+msgstr "Asennus on peruutettu.\nPäivitystä ei ole asennettu."
+
+#: ../src/ui/update_available_dialog.cpp:132
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Skip This Update"
+msgstr "Ohita tämä päivitys"
+
+#: ../src/ui/update_available_dialog.cpp:133
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update"
+msgstr "Päivitä"
+
+#: ../src/ui/update_available_dialog.cpp:134
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Stop"
+msgstr "Pysäytä"
+
+#: ../src/ui/update_available_dialog.cpp:135
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Install"
+msgstr "Asenna"
+
+#: ../src/ui/update_available_dialog.cpp:136
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Restart"
+msgstr "Käynnistä uudelleen"
+
+#: ../src/ui/update_available_dialog.cpp:158
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update complete"
+msgstr "Päivitys valmis"
+
+#: ../src/ui/update_available_dialog.cpp:159
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Installing update"
+msgstr "Asennetaan päivitystä"
+
+#: ../src/ui/update_available_dialog.cpp:160
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update downloaded"
+msgstr "Päivitys ladattu"
+
+#: ../src/ui/update_available_dialog.cpp:161
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update available"
+msgstr "Päivitys saatavilla"
+
+#: ../src/ui/update_available_dialog.cpp:164
+#, qt-format
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "What is new in version %1 (on GitHub)"
+msgstr "Uutta versiossa %1 (GitHubissa)"
+
+#: ../src/ui/update_available_dialog.cpp:167
+#, qt-format
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Saved in %1"
+msgstr "Tallennettu kansioon %1"
+
+#: ../src/ui/update_available_dialog.cpp:183
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: ../src/ui/update_available_dialog.cpp:186
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Later"
+msgstr "Myöhemmin"
+
+#: ../src/ui/update_available_dialog.cpp:189
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Close"
+msgstr "Sulje"
+
+#: ../src/ui/updater.cpp:125
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Version %1 is available. You have version %2."
+msgstr "Versio %1 on saatavilla. Sinulla on versio %2."
+
+#: ../src/ui/updater.cpp:131
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Version %1 was downloaded and verified."
+msgstr "Versio %1 on ladattu ja tarkistettu."
+
+#: ../src/ui/updater.cpp:149 ../src/ui/updater.cpp:183
+msgctxt "chrono_disk_map::Updater|"
+msgid "Looking for a newer version…"
+msgstr "Etsitään uudempaa versiota…"
+
+#: ../src/ui/updater.cpp:171
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
+msgstr "Tätä kopiota ei asennettu paketista, joten se ei voi päivittää itseään. Se on versio %1."
+
+#: ../src/ui/updater.cpp:196
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "GitHub did not answer the question (error %1). Try again later."
+msgstr "GitHub ei vastannut kyselyyn (virhe %1). Yritä myöhemmin uudelleen."
+
+#: ../src/ui/updater.cpp:197
+msgctxt "chrono_disk_map::Updater|"
+msgid "GitHub could not be reached: the answer was not GitHub's. Try again later."
+msgstr "GitHubiin ei saatu yhteyttä: vastaus ei tullut GitHubilta. Yritä myöhemmin uudelleen."
+
+#: ../src/ui/updater.cpp:198
+msgctxt "chrono_disk_map::Updater|"
+msgid "GitHub could not be reached. Is this computer connected to the internet?"
+msgstr "GitHubiin ei saatu yhteyttä. Onko tämä tietokone yhteydessä internetiin?"
+
+#: ../src/ui/updater.cpp:219
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "You have the newest version, %1."
+msgstr "Sinulla on uusin versio, %1."
+
+#: ../src/ui/updater.cpp:261
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update could not be saved in %1. Choose Update to try again."
+msgstr "Päivitystä ei voitu tallentaa kohteeseen %1. Yritä uudelleen valitsemalla Päivitä."
+
+#: ../src/ui/updater.cpp:268
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Downloading version %1"
+msgstr "Ladataan versiota %1"
+
+#: ../src/ui/updater.cpp:323
+msgctxt "chrono_disk_map::Updater|"
+msgid "The download did not complete: the update could not be written, so check the free space in your Downloads folder. Nothing was installed. Choose Update to try again."
+msgstr "Lataus ei valmistunut: päivitystä ei voitu kirjoittaa, joten tarkista Lataukset-kansion vapaa tila. Mitään ei asennettu. Yritä uudelleen valitsemalla Päivitä."
+
+#: ../src/ui/updater.cpp:325
+msgctxt "chrono_disk_map::Updater|"
+msgid "The download did not complete. Nothing was installed. Choose Update to try again."
+msgstr "Lataus ei valmistunut. Mitään ei asennettu. Yritä uudelleen valitsemalla Päivitä."
+
+#: ../src/ui/updater.cpp:334
+msgctxt "chrono_disk_map::Updater|"
+msgid "The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was installed."
+msgstr "Ladattu tiedosto ei vastaa GitHubin sormenjälkeä, joten sitä ei säilytetty eikä mitään asennettu."
+
+#: ../src/ui/updater.cpp:343
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update could not be saved. Nothing was installed. Choose Update to try again."
+msgstr "Päivitystä ei voitu tallentaa. Mitään ei asennettu. Yritä uudelleen valitsemalla Päivitä."
+
+#: ../src/ui/updater.cpp:365
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update has changed since it was checked, so it was not installed. Choose Update to download it again."
+msgstr "Päivitys on muuttunut tarkistuksen jälkeen, joten sitä ei asennettu. Lataa se uudelleen valitsemalla Päivitä."
+
+#: ../src/ui/updater.cpp:376
+msgctxt "chrono_disk_map::Updater|"
+msgid "The setup could not be started. It is still in its folder; choose Install to try again."
+msgstr "Asennusohjelmaa ei voitu käynnistää. Se on yhä kansiossaan; yritä uudelleen valitsemalla Asenna."
+
+#: ../src/ui/updater.cpp:381 ../src/ui/updater.cpp:402
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Installing version %1."
+msgstr "Asennetaan versiota %1."
+
+#: ../src/ui/updater.cpp:390
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "This system's software installer could not be reached: %1. Choose Install to try again."
+msgstr "Tämän järjestelmän ohjelmistoasentajaan ei saatu yhteyttä: %1. Yritä uudelleen valitsemalla Asenna."
+
+#: ../src/ui/updater.cpp:462
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update was not installed. Choose Install to try again."
+msgstr "Päivitystä ei asennettu. Yritä uudelleen valitsemalla Asenna."
+
+#: ../src/ui/updater.cpp:463
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update was not installed: %1. Choose Install to try again."
+msgstr "Päivitystä ei asennettu: %1. Yritä uudelleen valitsemalla Asenna."
+
+#: ../src/ui/updater.cpp:468
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Version %1 has been installed.\nRestart to use the new version."
+msgstr "Versio %1 on asennettu.\nKäynnistä uudelleen käyttääksesi uutta versiota."
+
+#: ../src/app/main.cpp:108
+#, qt-format
+msgctxt "main|"
+msgid "The command line cannot be read.\n%1"
+msgstr "Komentoriviä ei voi lukea.\n%1"

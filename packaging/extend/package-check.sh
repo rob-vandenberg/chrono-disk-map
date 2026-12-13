@@ -1,8 +1,9 @@
 #!/bin/bash
 # --- Version ------------------------------------------------------------
-# package-check.sh 0.3.23
+# package-check.sh 2.0.47
 
 # --- Version history ----------------------------------------------------
+# v2.0.47: The Japanese font in fonts/ and its licence
 # v0.3.23: Initial release: the root menu entry and its starter
 
 # The project's own package check: runs in every test container after the standard checks
@@ -14,3 +15,8 @@ grep -qx 'Name=Chrono Disk Map (root)' /usr/share/applications/chrono-disk-map-r
 grep -qx 'Exec=chrono-disk-map-root' /usr/share/applications/chrono-disk-map-root.desktop \
     || { echo "the root menu entry does not start chrono-disk-map-root"; exit 1; }
 echo "  the root menu entry and its starter are installed"
+test -f /opt/chrono-disk-map/licences/noto-fonts/NotoSansCJK-OFL.txt || { echo "the Japanese font's licence is missing"; exit 1; }
+for file in NotoSansJP-Regular.otf NotoSansJP-Bold.otf; do
+    test -s "/opt/chrono-disk-map/fonts/$file" || { echo "the Japanese font fonts/$file is missing"; exit 1; }
+done
+echo "  the Japanese font and its licence are installed"

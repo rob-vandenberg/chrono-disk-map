@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.46 LANGUAGES CXX)
+project(chrono-disk-map VERSION 2.0.47 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.46
+# CMakeLists.txt 2.0.47
 
 # --- Version history ----------------------------------------------------
+# v2.0.47: 13 languages (the owner set 2.0); Noto Sans JP beside the program in fonts/
 # v1.0.46: Page Up and Page Down change the Settings section
 # v1.0.45: The detail tips in their old wording
 # v1.0.44: Single instance (application-requirements.md 17)
@@ -277,6 +278,16 @@ qt_add_resources(chrono_disk_map_ui "art" PREFIX "/" BASE art FILES art/chrono-d
 qt_add_resources(chrono_disk_map_ui "licence" PREFIX "/" FILES LICENSE)
 
 install(TARGETS chrono-disk-map RUNTIME DESTINATION .)
+
+# The Japanese font (Noto Sans JP, OFL): files beside the program in fonts/, read only on a computer without a Japanese
+# font (application-requirements.md 8.3 item 8). Files, not resources: 9 MB the program reads only when it needs them.
+set(chrono_disk_map_japanese_fonts
+    "${PROJECT_SOURCE_DIR}/fonts/NotoSansJP-Regular.otf"
+    "${PROJECT_SOURCE_DIR}/fonts/NotoSansJP-Bold.otf")
+add_custom_command(TARGET chrono-disk-map POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:chrono-disk-map>/fonts"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${chrono_disk_map_japanese_fonts} "$<TARGET_FILE_DIR:chrono-disk-map>/fonts")
+install(FILES ${chrono_disk_map_japanese_fonts} DESTINATION fonts)
 
 option(CHRONO_DISK_MAP_BUILD_TESTS "Build the tests (a release build leaves them out)" ON)
 if(CHRONO_DISK_MAP_BUILD_TESTS)

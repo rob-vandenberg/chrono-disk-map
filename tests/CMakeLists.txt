@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.44
+# tests/CMakeLists.txt 2.0.47
 
 # --- Version history ----------------------------------------------------
+# v2.0.47: The user interface tests run with the computer's language set to US English, whatever this machine's
 # v1.0.44: test_single_instance
 # v1.0.43: test_keyboard_shortcuts
 # v1.0.34: test_about_box
@@ -63,7 +64,7 @@ function(add_ui_test name)
     qt_add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE chrono_disk_map_ui Qt6::Test)
     add_test(NAME ${name} COMMAND ${name})
-    set_tests_properties(${name} PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set_tests_properties(${name} PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LC_ALL=en_US.UTF-8;LANGUAGE=en_US")
 endfunction()
 
 add_ui_test(test_main_window)
@@ -71,6 +72,7 @@ add_ui_test(test_start_dialog)
 add_ui_test(test_views)
 add_ui_test(test_export_window)
 add_ui_test(test_appearance)
+target_compile_definitions(test_appearance PRIVATE CHRONO_DISK_MAP_FONTS="${PROJECT_SOURCE_DIR}/fonts")
 add_ui_test(test_settings_window)
 add_ui_test(test_keyboard_shortcuts)
 add_ui_test(test_update)
@@ -89,5 +91,5 @@ qt_add_executable(test_ui_scaling test_ui_scaling.cpp)
 target_link_libraries(test_ui_scaling PRIVATE chrono_disk_map_ui Qt6::Test)
 add_test(NAME test_ui_scaling COMMAND test_ui_scaling)
 set_tests_properties(test_ui_scaling PROPERTIES TIMEOUT 60
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/offscreen_1920x1080.json")
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/offscreen_1920x1080.json;LC_ALL=en_US.UTF-8;LANGUAGE=en_US")
 add_ui_test(test_command_runner)

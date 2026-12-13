@@ -1,0 +1,1834 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language: ja\n"
+"X-Qt-Contexts: true\n"
+
+#: ../src/core/age_text.cpp:22
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n year(s) ago"
+msgid_plural "%n year(s) ago"
+msgstr[0] "%n 年前"
+
+#: ../src/core/age_text.cpp:23
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n month(s) ago"
+msgid_plural "%n month(s) ago"
+msgstr[0] "%n か月前"
+
+#: ../src/core/age_text.cpp:24
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n week(s) ago"
+msgid_plural "%n week(s) ago"
+msgstr[0] "%n 週間前"
+
+#: ../src/core/age_text.cpp:25
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n day(s) ago"
+msgid_plural "%n day(s) ago"
+msgstr[0] "%n 日前"
+
+#: ../src/core/age_text.cpp:26
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n hour(s) ago"
+msgid_plural "%n hour(s) ago"
+msgstr[0] "%n 時間前"
+
+#: ../src/core/age_text.cpp:27
+#, qt-format
+msgctxt "AgeText|"
+msgid "%n minute(s) ago"
+msgid_plural "%n minute(s) ago"
+msgstr[0] "%n 分前"
+
+#: ../src/core/age_text.cpp:34
+msgctxt "AgeText|"
+msgid "just now"
+msgstr "たった今"
+
+#: ../src/core/command_line.cpp:37 ../src/core/command_line.cpp:42
+#, qt-format
+msgctxt "CommandLine|"
+msgid "\"%1\" needs a path."
+msgstr "「%1」にはパスが必要です。"
+
+#: ../src/core/command_line.cpp:48
+msgctxt "CommandLine|"
+msgid "\"filter\" needs a filter."
+msgstr "「filter」にはフィルターが必要です。"
+
+#: ../src/core/command_line.cpp:50
+msgctxt "CommandLine|"
+msgid "\"filter\" needs a \"scan\" or \"load\" before it."
+msgstr "「filter」の前には「scan」か「load」が必要です。"
+
+#: ../src/core/command_line.cpp:55
+msgctxt "CommandLine|"
+msgid "\"export\" needs the name of a configuration and a file."
+msgstr "「export」には設定の名前とファイルが必要です。"
+
+#: ../src/core/command_line.cpp:57
+msgctxt "CommandLine|"
+msgid "\"export\" needs a \"scan\" or \"load\" before it."
+msgstr "「export」の前には「scan」か「load」が必要です。"
+
+#: ../src/core/command_line.cpp:61
+#, qt-format
+msgctxt "CommandLine|"
+msgid "\"%1\" is not a command. The commands are scan, load, filter, export and autoclose."
+msgstr "「%1」はコマンドではありません。コマンドは scan、load、filter、export、autoclose です。"
+
+#: ../src/core/export_configurations.cpp:134
+msgctxt "ExportConfigurations|"
+msgid "This is no export configuration of Chrono Disk Map."
+msgstr "これは Chrono Disk Map のエクスポート設定ではありません。"
+
+#: ../src/core/export_configurations.cpp:156
+#, qt-format
+msgctxt "ExportConfigurations|"
+msgid "The file is damaged: %1"
+msgstr "ファイルが壊れています: %1"
+
+#: ../src/core/export_configurations.cpp:158
+msgctxt "ExportConfigurations|"
+msgid "The configuration has no name."
+msgstr "設定に名前がありません。"
+
+#: ../src/ui/export_window.cpp:123
+msgctxt "ExportWindow|"
+msgid "Chrono Disk Map - Export current view focus"
+msgstr "Chrono Disk Map - 現在のビューをエクスポート"
+
+#: ../src/ui/export_window.cpp:135 ../src/ui/export_window.cpp:393
+#: ../src/ui/export_window.cpp:400 ../src/ui/export_window.cpp:422
+#: ../src/ui/export_window.cpp:436
+msgctxt "ExportWindow|"
+msgid "Export to file"
+msgstr "ファイルにエクスポート"
+
+#: ../src/ui/export_window.cpp:137 ../src/ui/export_window.cpp:465
+#: ../src/ui/export_window.cpp:473
+msgctxt "ExportWindow|"
+msgid "Store configuration"
+msgstr "設定を保存"
+
+#: ../src/ui/export_window.cpp:138 ../src/ui/export_window.cpp:486
+msgctxt "ExportWindow|"
+msgid "Delete configuration"
+msgstr "設定を削除"
+
+#: ../src/ui/export_window.cpp:140 ../src/ui/export_window.cpp:502
+#: ../src/ui/export_window.cpp:523
+msgctxt "ExportWindow|"
+msgid "Import configuration"
+msgstr "設定をインポート"
+
+#: ../src/ui/export_window.cpp:141 ../src/ui/export_window.cpp:533
+#: ../src/ui/export_window.cpp:542
+msgctxt "ExportWindow|"
+msgid "Export configuration"
+msgstr "設定をエクスポート"
+
+#: ../src/ui/export_window.cpp:146 ../src/ui/export_window.cpp:147
+msgctxt "ExportWindow|"
+msgid "Edit configuration"
+msgstr "設定を編集"
+
+#: ../src/ui/export_window.cpp:151
+msgctxt "ExportWindow|"
+msgid "Configuration"
+msgstr "設定"
+
+#: ../src/ui/export_window.cpp:159
+msgctxt "ExportWindow|"
+msgid "Example: TextFile|*.txt"
+msgstr "例: テキストファイル|*.txt"
+
+#: ../src/ui/export_window.cpp:161 ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "It doesn't matter"
+msgstr "どちらでもよい"
+
+#: ../src/ui/export_window.cpp:161
+msgctxt "ExportWindow|"
+msgid "Files first"
+msgstr "ファイルを先に"
+
+#: ../src/ui/export_window.cpp:161
+msgctxt "ExportWindow|"
+msgid "Folders first"
+msgstr "フォルダーを先に"
+
+#: ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "Sort by size"
+msgstr "サイズで並べ替え"
+
+#: ../src/ui/export_window.cpp:163
+msgctxt "ExportWindow|"
+msgid "Sort by name"
+msgstr "名前で並べ替え"
+
+#: ../src/ui/export_window.cpp:164
+msgctxt "ExportWindow|"
+msgid "Descending"
+msgstr "降順"
+
+#: ../src/ui/export_window.cpp:169
+msgctxt "ExportWindow|"
+msgid "Preferred file name"
+msgstr "推奨ファイル名"
+
+#: ../src/ui/export_window.cpp:170
+msgctxt "ExportWindow|"
+msgid "Preferred file extension"
+msgstr "推奨拡張子"
+
+#: ../src/ui/export_window.cpp:171
+msgctxt "ExportWindow|"
+msgid "Block sorting"
+msgstr "ブロックの並べ替え"
+
+#: ../src/ui/export_window.cpp:172
+msgctxt "ExportWindow|"
+msgid "Fine sorting"
+msgstr "細かい並べ替え"
+
+#: ../src/ui/export_window.cpp:178
+msgctxt "ExportWindow|"
+msgid "Global parameters"
+msgstr "全体のパラメーター"
+
+#: ../src/ui/export_window.cpp:179
+msgctxt "ExportWindow|"
+msgid "Header"
+msgstr "ヘッダー"
+
+#: ../src/ui/export_window.cpp:180
+msgctxt "ExportWindow|"
+msgid "Detail"
+msgstr "明細"
+
+#: ../src/ui/export_window.cpp:181
+msgctxt "ExportWindow|"
+msgid "Footer"
+msgstr "フッター"
+
+#: ../src/ui/export_window.cpp:183
+msgctxt "ExportWindow|"
+msgid "This is a hard coded binary configuration, edit and preview not available"
+msgstr "これは組み込みのバイナリ設定です。編集とプレビューは使えません"
+
+#: ../src/ui/export_window.cpp:185
+msgctxt "ExportWindow|"
+msgid "Preview (may show partial data)"
+msgstr "プレビュー (一部のデータのみ表示される場合があります)"
+
+#: ../src/ui/export_window.cpp:394 ../src/ui/export_window.cpp:423
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" could not be written.\n%2"
+msgstr "「%1」を書き込めませんでした。\n%2"
+
+#: ../src/ui/export_window.cpp:401 ../src/ui/export_window.cpp:534
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be written.\n%2"
+msgstr "「%1」に書き込めません。\n%2"
+
+#: ../src/ui/export_window.cpp:405
+msgctxt "ExportWindow|"
+msgid "Exporting..."
+msgstr "エクスポート中..."
+
+#: ../src/ui/export_window.cpp:405
+msgctxt "ExportWindow|"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ../src/ui/export_window.cpp:465
+msgctxt "ExportWindow|"
+msgid "Name:"
+msgstr "名前:"
+
+#: ../src/ui/export_window.cpp:474
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be replaced. Please choose another name."
+msgstr "「%1」は置き換えられません。別の名前を選んでください。"
+
+#: ../src/ui/export_window.cpp:487
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "Delete the configuration \"%1\"?"
+msgstr "設定「%1」を削除しますか?"
+
+#: ../src/ui/export_window.cpp:503
+#, qt-format
+msgctxt "ExportWindow|"
+msgid "\"%1\" cannot be imported.\n%2"
+msgstr "「%1」をインポートできません。\n%2"
+
+#: ../src/ui/export_window.cpp:524 ../src/ui/export_window.cpp:544
+msgctxt "ExportWindow|"
+msgid "Export configuration (*.cdmexport)"
+msgstr "エクスポート設定 (*.cdmexport)"
+
+#: ../src/core/filter.cpp:144
+msgctxt "Filter|"
+msgid "An empty condition"
+msgstr "空の条件"
+
+#: ../src/core/filter.cpp:150
+msgctxt "Filter|"
+msgid "A folder condition without a name"
+msgstr "名前のないフォルダー条件"
+
+#: ../src/core/filter.cpp:166
+#, qt-format
+msgctxt "Filter|"
+msgid "No file class named \"%1\""
+msgstr "「%1」という名前のファイルクラスはありません"
+
+#: ../src/core/filter.cpp:173
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown attribute in \"%1\""
+msgstr "「%1」に不明な属性があります"
+
+#: ../src/core/filter.cpp:186
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown tag in \"%1\""
+msgstr "「%1」に不明なタグがあります"
+
+#: ../src/core/filter.cpp:200
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown prefix \"%1\""
+msgstr "不明な接頭辞「%1」"
+
+#: ../src/core/filter.cpp:217
+#, qt-format
+msgctxt "Filter|"
+msgid "An unknown unit \"%1\""
+msgstr "不明な単位「%1」"
+
+#: ../src/ui/log_console.cpp:38
+msgctxt "LogConsole|"
+msgid "Chrono Disk Map Log Console"
+msgstr "Chrono Disk Map ログコンソール"
+
+#: ../src/ui/log_console.cpp:39 ../src/ui/log_console.cpp:40
+msgctxt "LogConsole|"
+msgid "Trash log"
+msgstr "ログを消去"
+
+#: ../src/ui/log_console.cpp:41 ../src/ui/log_console.cpp:42
+msgctxt "LogConsole|"
+msgid "Dismiss console"
+msgstr "コンソールを閉じる"
+
+#: ../src/ui/main_window.cpp:89
+msgctxt "MainWindow|"
+msgid "Ready"
+msgstr "準備完了"
+
+#: ../src/ui/main_window.cpp:248
+msgctxt "MainWindow|"
+msgid "File"
+msgstr "ファイル"
+
+#: ../src/ui/main_window.cpp:249
+msgctxt "MainWindow|"
+msgid "Edit"
+msgstr "編集"
+
+#: ../src/ui/main_window.cpp:250
+msgctxt "MainWindow|"
+msgid "Windows"
+msgstr "ウィンドウ"
+
+#: ../src/ui/main_window.cpp:251
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr "ヘルプ"
+
+#: ../src/ui/main_window.cpp:252
+msgctxt "MainWindow|"
+msgid "Toolbar"
+msgstr "ツールバー"
+
+#: ../src/ui/main_window.cpp:253
+msgctxt "MainWindow|"
+msgid "New"
+msgstr "新規"
+
+#: ../src/ui/main_window.cpp:254
+msgctxt "MainWindow|"
+msgid "New view"
+msgstr "新しいビュー"
+
+#: ../src/ui/main_window.cpp:255
+msgctxt "MainWindow|"
+msgid "Export to file"
+msgstr "ファイルにエクスポート"
+
+#: ../src/ui/main_window.cpp:256
+msgctxt "MainWindow|"
+msgid "Exit"
+msgstr "終了"
+
+#: ../src/ui/main_window.cpp:257
+msgctxt "MainWindow|"
+msgid "Preferences..."
+msgstr "環境設定..."
+
+#: ../src/ui/main_window.cpp:258
+msgctxt "MainWindow|"
+msgid "Show Log Console"
+msgstr "ログコンソールを表示"
+
+#: ../src/ui/main_window.cpp:259
+msgctxt "MainWindow|"
+msgid "Tile Horizontally"
+msgstr "左右に並べる"
+
+#: ../src/ui/main_window.cpp:260
+msgctxt "MainWindow|"
+msgid "Tile Vertically"
+msgstr "上下に並べる"
+
+#: ../src/ui/main_window.cpp:261
+msgctxt "MainWindow|"
+msgid "Cascade"
+msgstr "重ねて表示"
+
+#: ../src/ui/main_window.cpp:262
+msgctxt "MainWindow|"
+msgid "Minimize All"
+msgstr "すべて最小化"
+
+#: ../src/ui/main_window.cpp:263
+msgctxt "MainWindow|"
+msgid "Close"
+msgstr "閉じる"
+
+#: ../src/ui/main_window.cpp:264
+msgctxt "MainWindow|"
+msgid "Support website"
+msgstr "サポートサイト"
+
+#: ../src/ui/main_window.cpp:265
+msgctxt "MainWindow|"
+msgid "About"
+msgstr "バージョン情報"
+
+#: ../src/ui/main_window.cpp:266 ../src/ui/main_window.cpp:267
+msgctxt "MainWindow|"
+msgid "Go back"
+msgstr "戻る"
+
+#: ../src/ui/main_window.cpp:287
+msgctxt "MainWindow|"
+msgid "Show unaccessible (or not yet scanned) space"
+msgstr "アクセスできない (またはまだスキャンしていない) 領域を表示"
+
+#: ../src/ui/main_window.cpp:404
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Detail level %1"
+msgstr "詳細レベル %1"
+
+#: ../src/ui/main_window.cpp:268 ../src/ui/main_window.cpp:269
+msgctxt "MainWindow|"
+msgid "Go forward"
+msgstr "進む"
+
+#: ../src/ui/main_window.cpp:270 ../src/ui/main_window.cpp:271
+msgctxt "MainWindow|"
+msgid "Upper level"
+msgstr "一つ上のレベル"
+
+#: ../src/ui/main_window.cpp:272 ../src/ui/main_window.cpp:273
+msgctxt "MainWindow|"
+msgid "Home"
+msgstr "ホーム"
+
+#: ../src/ui/main_window.cpp:274 ../src/ui/main_window.cpp:275
+msgctxt "MainWindow|"
+msgid "Perform a new master scan"
+msgstr "新しいマスタースキャンを実行"
+
+#: ../src/ui/main_window.cpp:276 ../src/ui/main_window.cpp:277
+msgctxt "MainWindow|"
+msgid "Scan entire view using master scan"
+msgstr "マスタースキャンでビュー全体をスキャン"
+
+#: ../src/ui/main_window.cpp:278 ../src/ui/main_window.cpp:279
+msgctxt "MainWindow|"
+msgid "Less detail"
+msgstr "詳細を減らす"
+
+#: ../src/ui/main_window.cpp:280 ../src/ui/main_window.cpp:281
+msgctxt "MainWindow|"
+msgid "More detail"
+msgstr "詳細を増やす"
+
+#: ../src/ui/main_window.cpp:282 ../src/ui/main_window.cpp:283
+msgctxt "MainWindow|"
+msgid "File Classes style"
+msgstr "ファイルクラスのスタイル"
+
+#: ../src/ui/main_window.cpp:284 ../src/ui/main_window.cpp:285
+msgctxt "MainWindow|"
+msgid "Show free space"
+msgstr "空き領域を表示"
+
+#: ../src/ui/main_window.cpp:286
+msgctxt "MainWindow|"
+msgid "Show unaccessible space"
+msgstr "アクセスできない領域を表示"
+
+#: ../src/ui/main_window.cpp:288
+msgctxt "MainWindow|"
+msgid "Tag red"
+msgstr "赤のタグ"
+
+#: ../src/ui/main_window.cpp:289
+msgctxt "MainWindow|"
+msgid "Tag yellow"
+msgstr "黄のタグ"
+
+#: ../src/ui/main_window.cpp:290
+msgctxt "MainWindow|"
+msgid "Tag green"
+msgstr "緑のタグ"
+
+#: ../src/ui/main_window.cpp:291
+msgctxt "MainWindow|"
+msgid "Tag blue"
+msgstr "青のタグ"
+
+#: ../src/ui/main_window.cpp:292
+msgctxt "MainWindow|"
+msgid "Remove all tags"
+msgstr "すべてのタグを削除"
+
+#: ../src/ui/main_window.cpp:305
+#, qt-format
+msgctxt "MainWindow|"
+msgid "%n message(s) in the log console. Click to open."
+msgid_plural "%n message(s) in the log console. Click to open."
+msgstr[0] "ログコンソールに %n 件のメッセージがあります。クリックで開きます。"
+
+#: ../src/ui/main_window.cpp:349
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Master status: %1"
+msgstr "マスターの状態: %1"
+
+#: ../src/ui/main_window.cpp:351
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Master status: %1 %2%"
+msgstr "マスターの状態: %1 %2%"
+
+#: ../src/ui/main_window.cpp:373
+#, qt-format
+msgctxt "MainWindow|"
+msgid "\"%1\" cannot be opened.\n%2"
+msgstr "「%1」を開けません。\n%2"
+
+#: ../src/ui/main_window.cpp:428
+#, qt-format
+msgctxt "MainWindow|"
+msgid "Chrono Disk Map (root) %1"
+msgstr "Chrono Disk Map (root) %1"
+
+#: ../src/ui/settings/section_map.cpp:104
+msgctxt "MapSection|"
+msgid "Element font size"
+msgstr "要素のフォントサイズ"
+
+#: ../src/ui/settings/section_map.cpp:105
+#: ../src/ui/settings/section_map.cpp:108
+msgctxt "MapSection|"
+msgid "Small"
+msgstr "小"
+
+#: ../src/ui/settings/section_map.cpp:106
+#: ../src/ui/settings/section_map.cpp:109
+msgctxt "MapSection|"
+msgid "Big"
+msgstr "大"
+
+#: ../src/ui/settings/section_map.cpp:107
+msgctxt "MapSection|"
+msgid "Minimum element size (pixel)"
+msgstr "要素の最小サイズ (ピクセル)"
+
+#: ../src/ui/settings/section_map.cpp:110
+msgctxt "MapSection|"
+msgid "Element proportions"
+msgstr "要素の縦横比"
+
+#: ../src/ui/settings/section_map.cpp:111
+msgctxt "MapSection|"
+msgid "Tall"
+msgstr "縦長"
+
+#: ../src/ui/settings/section_map.cpp:112
+msgctxt "MapSection|"
+msgid "Wide"
+msgstr "横長"
+
+#: ../src/ui/settings/section_map.cpp:113
+msgctxt "MapSection|"
+msgid "Initial detail level"
+msgstr "最初の詳細レベル"
+
+#: ../src/ui/settings/section_map.cpp:115
+msgctxt "MapSection|"
+msgid "Map"
+msgstr "マップ"
+
+#: ../src/ui/settings/section_map.cpp:117
+msgctxt "MapSection|"
+msgid "Show free space on new views"
+msgstr "新しいビューで空き領域を表示"
+
+#: ../src/ui/settings/section_map.cpp:119
+msgctxt "MapSection|"
+msgid "Show unknown space on new views"
+msgstr "新しいビューで不明な領域を表示"
+
+#: ../src/ui/settings/section_map.cpp:120
+msgctxt "MapSection|"
+msgid "Sort items"
+msgstr "項目を並べ替え"
+
+#: ../src/ui/settings/section_map.cpp:127
+msgctxt "MapSection|"
+msgid "Zoom animation duration"
+msgstr "ズームアニメーションの長さ"
+
+#: ../src/ui/settings/section_map.cpp:129
+msgctxt "MapSection|"
+msgid "Fast"
+msgstr "速い"
+
+#: ../src/ui/settings/section_map.cpp:129
+msgctxt "MapSection|"
+msgid "Slow"
+msgstr "遅い"
+
+#: ../src/ui/settings/section_map.cpp:131
+msgctxt "MapSection|"
+msgid "DynaZoom (elements do arrange during zoom)"
+msgstr "DynaZoom (ズーム中に要素を並べ直す)"
+
+#: ../src/ui/settings/section_map.cpp:132
+msgctxt "MapSection|"
+msgid "Animation smoothness (framerate)"
+msgstr "アニメーションの滑らかさ (フレームレート)"
+
+#: ../src/ui/settings/section_map.cpp:134
+#: ../src/ui/settings/section_map.cpp:166
+msgctxt "MapSection|"
+msgid "Smooth"
+msgstr "滑らか"
+
+#: ../src/ui/settings/section_map.cpp:134
+msgctxt "MapSection|"
+msgid "Jerky"
+msgstr "カクカク"
+
+#: ../src/ui/settings/section_map.cpp:136
+msgctxt "MapSection|"
+msgid "DynaSmooth (framerate depends on user interaction)"
+msgstr "DynaSmooth (フレームレートはユーザーの操作に応じて変わる)"
+
+#: ../src/ui/settings/section_map.cpp:143
+msgctxt "MapSection|"
+msgid "File system"
+msgstr "ファイルシステム"
+
+#: ../src/ui/settings/section_map.cpp:145
+msgctxt "MapSection|"
+msgid "File system changes detection"
+msgstr "ファイルシステムの変更を検出"
+
+#: ../src/ui/settings/section_map.cpp:146
+msgctxt "MapSection|"
+msgid "Main window"
+msgstr "メインウィンドウ"
+
+#: ../src/ui/settings/section_map.cpp:148
+msgctxt "MapSection|"
+msgid "Flash window after scan if hidden"
+msgstr "隠れているときはスキャン後にウィンドウを点滅"
+
+#: ../src/ui/settings/section_map.cpp:149
+msgctxt "MapSection|"
+msgid "Element tooltip"
+msgstr "要素のツールチップ"
+
+#: ../src/ui/settings/section_map.cpp:150
+msgctxt "MapSection|"
+msgid "Keep open on change"
+msgstr "変更があっても開いたままにする"
+
+#: ../src/ui/settings/section_map.cpp:152
+msgctxt "MapSection|"
+msgid "Show file date and time"
+msgstr "ファイルの日付と時刻を表示"
+
+#: ../src/ui/settings/section_map.cpp:153
+msgctxt "MapSection|"
+msgid "Show file age"
+msgstr "ファイルの経過時間を表示"
+
+#: ../src/ui/settings/section_map.cpp:154
+msgctxt "MapSection|"
+msgid "Log"
+msgstr "ログ"
+
+#: ../src/ui/settings/section_map.cpp:155
+msgctxt "MapSection|"
+msgid "Log scan warnings"
+msgstr "スキャンの警告をログに記録"
+
+#: ../src/ui/settings/section_map.cpp:162
+msgctxt "MapSection|"
+msgid "Level contrast"
+msgstr "レベルのコントラスト"
+
+#: ../src/ui/settings/section_map.cpp:163
+msgctxt "MapSection|"
+msgid "Flat"
+msgstr "平ら"
+
+#: ../src/ui/settings/section_map.cpp:164
+msgctxt "MapSection|"
+msgid "Deep"
+msgstr "深い"
+
+#: ../src/ui/settings/section_map.cpp:165
+msgctxt "MapSection|"
+msgid "Border contrast"
+msgstr "枠のコントラスト"
+
+#: ../src/ui/settings/section_map.cpp:167
+msgctxt "MapSection|"
+msgid "Hard"
+msgstr "強い"
+
+#: ../src/ui/settings/section_map.cpp:168
+msgctxt "MapSection|"
+msgid "Hilight halo levels"
+msgstr "強調表示の光のレベル"
+
+#: ../src/ui/settings/section_map.cpp:169
+msgctxt "MapSection|"
+msgid "Quiet"
+msgstr "控えめ"
+
+#: ../src/ui/settings/section_map.cpp:170
+msgctxt "MapSection|"
+msgid "Psychedelic"
+msgstr "サイケデリック"
+
+#: ../src/ui/settings/section_map.cpp:171
+msgctxt "MapSection|"
+msgid "Effects"
+msgstr "効果"
+
+#: ../src/ui/settings/section_map.cpp:172
+msgctxt "MapSection|"
+msgid "Mouse hover"
+msgstr "マウスオーバー"
+
+#: ../src/ui/settings/section_map.cpp:173
+msgctxt "MapSection|"
+msgid "Drop shadow"
+msgstr "ドロップシャドウ"
+
+#: ../src/ui/map_widget.cpp:386
+msgctxt "MapWidget|"
+msgid "Free space"
+msgstr "空き領域"
+
+#: ../src/ui/map_widget.cpp:386
+msgctxt "MapWidget|"
+msgid "Unknown space"
+msgstr "不明な領域"
+
+#: ../src/ui/map_widget.cpp:616
+msgctxt "MapWidget|"
+msgid "Containing: %Ln item(s)"
+msgid_plural "Containing: %Ln item(s)"
+msgstr[0] "内容: %Ln 個の項目"
+
+#: ../src/ui/map_widget.cpp:617
+msgctxt "MapWidget|"
+msgid "(Double click to zoom)"
+msgstr "(ダブルクリックでズーム)"
+
+#: ../src/ui/map_widget.cpp:626
+msgctxt "MapWidget|"
+msgid "Created"
+msgstr "作成日時"
+
+#: ../src/ui/map_widget.cpp:627
+msgctxt "MapWidget|"
+msgid "Modified"
+msgstr "更新日時"
+
+#: ../src/ui/map_widget.cpp:628
+msgctxt "MapWidget|"
+msgid "Accessed"
+msgstr "アクセス日時"
+
+#: ../src/ui/map_widget.cpp:630
+#, qt-format
+msgctxt "MapWidget|"
+msgid "%1: "
+msgstr "%1: "
+
+#: ../src/ui/properties_dialog.cpp:51
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "%1 (%2 bytes)"
+msgstr "%1 (%2 バイト)"
+
+#: ../src/ui/properties_dialog.cpp:68
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "Properties - %1"
+msgstr "プロパティ - %1"
+
+#: ../src/ui/properties_dialog.cpp:80
+msgctxt "PropertiesDialog|"
+msgid "Name:"
+msgstr "名前:"
+
+#: ../src/ui/properties_dialog.cpp:81
+msgctxt "PropertiesDialog|"
+msgid "Place:"
+msgstr "場所:"
+
+#: ../src/ui/properties_dialog.cpp:84
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "Link to %1"
+msgstr "%1 へのリンク"
+
+#: ../src/ui/properties_dialog.cpp:87
+msgctxt "PropertiesDialog|"
+msgid "Kind:"
+msgstr "種類:"
+
+#: ../src/ui/properties_dialog.cpp:88
+msgctxt "PropertiesDialog|"
+msgid "Size:"
+msgstr "サイズ:"
+
+#: ../src/ui/properties_dialog.cpp:89
+msgctxt "PropertiesDialog|"
+msgid "Size on disk:"
+msgstr "ディスク上のサイズ:"
+
+#: ../src/ui/properties_dialog.cpp:91
+msgctxt "PropertiesDialog|"
+msgid "Contains:"
+msgstr "内容:"
+
+#: ../src/ui/properties_dialog.cpp:91
+msgctxt "PropertiesDialog|"
+msgid "%Ln item(s)"
+msgid_plural "%Ln item(s)"
+msgstr[0] "%Ln 個の項目"
+
+#: ../src/ui/properties_dialog.cpp:93 ../src/ui/properties_dialog.cpp:96
+msgctxt "PropertiesDialog|"
+msgid "Owner:"
+msgstr "所有者:"
+
+#: ../src/ui/properties_dialog.cpp:93
+#, qt-format
+msgctxt "PropertiesDialog|"
+msgid "%1 (group %2)"
+msgstr "%1 (グループ %2)"
+
+#: ../src/ui/properties_dialog.cpp:94
+msgctxt "PropertiesDialog|"
+msgid "Permissions:"
+msgstr "アクセス権:"
+
+#: ../src/ui/properties_dialog.cpp:96
+msgctxt "PropertiesDialog|"
+msgid "(no longer on the disk)"
+msgstr "(もうディスク上にありません)"
+
+#: ../src/ui/properties_dialog.cpp:98
+msgctxt "PropertiesDialog|"
+msgid "Created:"
+msgstr "作成日時:"
+
+#: ../src/ui/properties_dialog.cpp:99
+msgctxt "PropertiesDialog|"
+msgid "Modified:"
+msgstr "更新日時:"
+
+#: ../src/ui/properties_dialog.cpp:100
+msgctxt "PropertiesDialog|"
+msgid "Accessed:"
+msgstr "アクセス日時:"
+
+#: ../src/ui/c_message_box.cpp:91
+msgctxt "QMessageBox|"
+msgid "Show Details..."
+msgstr "詳細を表示..."
+
+#: ../src/ui/c_message_box.cpp:96
+msgctxt "QMessageBox|"
+msgid "Hide Details..."
+msgstr "詳細を隠す..."
+
+#: ../src/ui/c_message_box.cpp:989
+#, qt-format
+msgctxt "QMessageBox|"
+msgid "<h3>About Qt</h3><p>This program uses Qt version %1.</p>"
+msgstr "<h3>Qt について</h3><p>このプログラムは Qt バージョン %1 を使用しています。</p>"
+
+#: ../src/ui/c_message_box.cpp:991
+#, qt-format
+msgctxt "QMessageBox|"
+msgid "<p>Qt is a C++ toolkit for cross-platform application development.</p><p>Qt provides single-source portability across all major desktop operating systems. It is also available for embedded Linux and other embedded and mobile operating systems.</p><p>Qt is available under multiple licensing options designed to accommodate the needs of our various users.</p><p>Qt licensed under our commercial license agreement is appropriate for development of proprietary/commercial software where you do not want to share any source code with third parties or otherwise cannot comply with the terms of GNU (L)GPL.</p><p>Qt licensed under GNU (L)GPL is appropriate for the development of Qt&nbsp;applications provided you can comply with the terms and conditions of the respective licenses.</p><p>Please see <a href=\"https://%2/\">%2</a> for an overview of Qt licensing.</p><p>Copyright (C) The Qt Company Ltd. and other contributors.</p><p>Qt and the Qt logo are trademarks of The Qt Company Ltd.</p><p>Qt is The Qt Company Ltd. product developed as an open source project. See <a href=\"https://%3/\">%3</a> for more information.</p>"
+msgstr "<p>Qt はクロスプラットフォームのアプリケーション開発のための C++ ツールキットです。</p><p>Qt は、主要なデスクトップ OS のすべてで単一のソースコードによる移植性を提供します。組み込み Linux やその他の組み込み OS、モバイル OS でも利用できます。</p><p>Qt は、さまざまなユーザーのニーズに合わせた複数のライセンスで提供されています。</p><p>当社の商用ライセンス契約による Qt は、ソースコードを第三者と共有したくない、または GNU (L)GPL の条件を守れないプロプライエタリ/商用ソフトウェアの開発に適しています。</p><p>GNU (L)GPL による Qt は、それぞれのライセンスの条件を守れる場合の Qt&nbsp;アプリケーションの開発に適しています。</p><p>Qt のライセンスの概要は <a href=\"https://%2/\">%2</a> をご覧ください。</p><p>Copyright (C) The Qt Company Ltd. およびその他の貢献者。</p><p>Qt と Qt のロゴは The Qt Company Ltd. の商標です。</p><p>Qt は、オープンソースプロジェクトとして開発されている The Qt Company Ltd. の製品です。詳しくは <a href=\"https://%3/\">%3</a> をご覧ください。</p>"
+
+#: ../src/ui/c_message_box.cpp:1010
+msgctxt "QMessageBox|"
+msgid "About Qt"
+msgstr "Qt について"
+
+#: ../src/core/scanner.cpp:240
+msgctxt "Scanner|"
+msgid "This element cannot be renamed."
+msgstr "この要素の名前は変更できません。"
+
+#: ../src/core/scanner.cpp:244
+msgctxt "Scanner|"
+msgid "Please give a name."
+msgstr "名前を入力してください。"
+
+#: ../src/core/scanner.cpp:246
+msgctxt "Scanner|"
+msgid "A name cannot hold \"/\"."
+msgstr "名前に「/」は使えません。"
+
+#: ../src/core/scanner.cpp:257
+#, qt-format
+msgctxt "Scanner|"
+msgid "\"%1\" already exists."
+msgstr "「%1」はすでに存在します。"
+
+#: ../src/core/scanner.cpp:259
+#, qt-format
+msgctxt "Scanner|"
+msgid "\"%1\" could not be renamed."
+msgstr "「%1」の名前を変更できませんでした。"
+
+#: ../src/ui/settings/settings_sections.cpp:22
+msgctxt "SettingsSections|"
+msgid "General"
+msgstr "全般"
+
+#: ../src/ui/settings/settings_sections.cpp:23
+msgctxt "SettingsSections|"
+msgid "Geometry"
+msgstr "ジオメトリ"
+
+#: ../src/ui/settings/settings_sections.cpp:24
+msgctxt "SettingsSections|"
+msgid "Animation"
+msgstr "アニメーション"
+
+#: ../src/ui/settings/settings_sections.cpp:25
+msgctxt "SettingsSections|"
+msgid "Behavior"
+msgstr "動作"
+
+#: ../src/ui/settings/settings_sections.cpp:26
+msgctxt "SettingsSections|"
+msgid "Look"
+msgstr "外観"
+
+#: ../src/ui/settings/settings_sections.cpp:27
+msgctxt "SettingsSections|"
+msgid "Styles"
+msgstr "スタイル"
+
+#: ../src/ui/settings/settings_sections.cpp:28
+msgctxt "SettingsSections|"
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: ../src/core/snapshot.cpp:70
+msgctxt "Snapshot|"
+msgid "This is no snapshot of Chrono Disk Map."
+msgstr "これは Chrono Disk Map のスナップショットではありません。"
+
+#: ../src/core/snapshot.cpp:75
+msgctxt "Snapshot|"
+msgid "This snapshot was made by a newer version of Chrono Disk Map."
+msgstr "このスナップショットは新しいバージョンの Chrono Disk Map で作成されました。"
+
+#: ../src/core/snapshot.cpp:132
+msgctxt "Snapshot|"
+msgid "The snapshot is damaged."
+msgstr "スナップショットが壊れています。"
+
+#: ../src/ui/start_dialog.cpp:71
+msgctxt "StartDialog|"
+msgid "No path was given."
+msgstr "パスが指定されていません。"
+
+#: ../src/ui/start_dialog.cpp:74
+msgctxt "StartDialog|"
+msgid "The path does not exist."
+msgstr "パスが存在しません。"
+
+#: ../src/ui/start_dialog.cpp:76
+msgctxt "StartDialog|"
+msgid "The path is not a folder."
+msgstr "パスはフォルダーではありません。"
+
+#: ../src/ui/start_dialog.cpp:78
+msgctxt "StartDialog|"
+msgid "You have no permission to read this folder."
+msgstr "このフォルダーを読み取る権限がありません。"
+
+#: ../src/ui/start_dialog.cpp:90 ../src/ui/start_dialog.cpp:237
+#: ../src/ui/start_dialog.cpp:267
+msgctxt "StartDialog|"
+msgid "Choose your Space"
+msgstr "領域を選んでください"
+
+#: ../src/ui/start_dialog.cpp:91
+msgctxt "StartDialog|"
+msgid "Drives or Paths"
+msgstr "ドライブまたはパス"
+
+#: ../src/ui/start_dialog.cpp:92
+msgctxt "StartDialog|"
+msgid "Snapshots"
+msgstr "スナップショット"
+
+#: ../src/ui/start_dialog.cpp:93
+msgctxt "StartDialog|"
+msgid "A folder..."
+msgstr "フォルダー..."
+
+#: ../src/ui/start_dialog.cpp:94
+msgctxt "StartDialog|"
+msgid "Path:"
+msgstr "パス:"
+
+#: ../src/ui/start_dialog.cpp:95 ../src/ui/start_dialog.cpp:98
+msgctxt "StartDialog|"
+msgid "Start"
+msgstr "開始"
+
+#: ../src/ui/start_dialog.cpp:96
+msgctxt "StartDialog|"
+msgid "Drop here a snapshot, or choose one"
+msgstr "ここにスナップショットをドロップするか、選んでください"
+
+#: ../src/ui/start_dialog.cpp:97
+msgctxt "StartDialog|"
+msgid "File:"
+msgstr "ファイル:"
+
+#: ../src/ui/start_dialog.cpp:223
+msgctxt "StartDialog|"
+msgid "Choose a folder to scan"
+msgstr "スキャンするフォルダーを選んでください"
+
+#: ../src/ui/start_dialog.cpp:238
+#, qt-format
+msgctxt "StartDialog|"
+msgid "Cannot scan \"%1\".\n%2"
+msgstr "「%1」をスキャンできません。\n%2"
+
+#: ../src/ui/start_dialog.cpp:248
+msgctxt "StartDialog|"
+msgid "Choose a snapshot"
+msgstr "スナップショットを選んでください"
+
+#: ../src/ui/start_dialog.cpp:250
+msgctxt "StartDialog|"
+msgid "Snapshots (*.cdmsnap)"
+msgstr "スナップショット (*.cdmsnap)"
+
+#: ../src/ui/start_dialog.cpp:261
+msgctxt "StartDialog|"
+msgid "Please choose a snapshot file."
+msgstr "スナップショットファイルを選んでください。"
+
+#: ../src/ui/start_dialog.cpp:263
+msgctxt "StartDialog|"
+msgid "The file does not exist."
+msgstr "ファイルが存在しません。"
+
+#: ../src/ui/start_dialog.cpp:268
+#, qt-format
+msgctxt "StartDialog|"
+msgid "\"%1\" cannot be opened.\n%2"
+msgstr "「%1」を開けません。\n%2"
+
+#: ../src/ui/view_manager.cpp:149
+#, qt-format
+msgctxt "ViewManager|"
+msgid "Cannot scan \"%1\".\n%2"
+msgstr "「%1」をスキャンできません。\n%2"
+
+#: ../src/ui/view_manager.cpp:324
+#, qt-format
+msgctxt "ViewManager|"
+msgid "Cannot open the snapshot \"%1\".\n%2"
+msgstr "スナップショット「%1」を開けません。\n%2"
+
+#: ../src/ui/view_manager.cpp:378
+#, qt-format
+msgctxt "ViewManager|"
+msgid "Cannot scan \"%1\" again.\n%2"
+msgstr "「%1」を再スキャンできません。\n%2"
+
+#: ../src/ui/view_manager.cpp:464
+msgctxt "ViewManager|"
+msgid "Filtering..."
+msgstr "フィルター中..."
+
+#: ../src/ui/view_manager.cpp:464
+msgctxt "ViewManager|"
+msgid "Ready"
+msgstr "準備完了"
+
+#: ../src/ui/view_manager.cpp:470
+msgctxt "ViewManager|"
+msgid "Scanning..."
+msgstr "スキャン中..."
+
+#: ../src/ui/view_window.cpp:134 ../src/ui/view_window.cpp:136
+msgctxt "ViewWindow|"
+msgid "Filter"
+msgstr "フィルター"
+
+#: ../src/ui/view_window.cpp:135
+msgctxt "ViewWindow|"
+msgid "Look at \"Help/Filtering help\" to learn how to filter"
+msgstr "フィルターの使い方は「ヘルプ/フィルターのヘルプ」をご覧ください"
+
+#: ../src/ui/view_window.cpp:142 ../src/ui/view_window.cpp:704
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "filtering %1%"
+msgstr "フィルター中 %1%"
+
+#: ../src/ui/view_window.cpp:328
+msgctxt "ViewWindow|"
+msgid "Tag Consistency Check"
+msgstr "タグの整合性チェック"
+
+#: ../src/ui/view_window.cpp:329
+msgctxt "ViewWindow|"
+msgid "Please wait the end of filtering process"
+msgstr "フィルター処理が終わるまでお待ちください"
+
+#: ../src/ui/view_window.cpp:359
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "%1 could not be started."
+msgstr "%1 を起動できませんでした。"
+
+#: ../src/ui/view_window.cpp:364
+msgctxt "ViewWindow|"
+msgid "Open"
+msgstr "開く"
+
+#: ../src/ui/view_window.cpp:367 ../src/ui/view_window.cpp:390
+msgctxt "ViewWindow|"
+msgid "Open with"
+msgstr "プログラムから開く"
+
+#: ../src/ui/view_window.cpp:380
+msgctxt "ViewWindow|"
+msgid "Other Application..."
+msgstr "その他のアプリケーション..."
+
+#: ../src/ui/view_window.cpp:391
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Open \"%1\" with:"
+msgstr "「%1」を開くプログラム:"
+
+#: ../src/ui/view_window.cpp:398
+msgctxt "ViewWindow|"
+msgid "Open containing folder"
+msgstr "含まれているフォルダーを開く"
+
+#: ../src/ui/view_window.cpp:400
+msgctxt "ViewWindow|"
+msgid "Open Terminal Here"
+msgstr "ここで端末を開く"
+
+#: ../src/ui/view_window.cpp:404
+msgctxt "ViewWindow|"
+msgid "The terminal"
+msgstr "端末"
+
+#: ../src/ui/view_window.cpp:414
+msgctxt "ViewWindow|"
+msgid "Actions"
+msgstr "操作"
+
+#: ../src/ui/view_window.cpp:426
+msgctxt "ViewWindow|"
+msgid "Compress"
+msgstr "圧縮"
+
+#: ../src/ui/view_window.cpp:428
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Here (as %1)"
+msgstr "ここに (%1 として)"
+
+#: ../src/ui/view_window.cpp:434
+msgctxt "ViewWindow|"
+msgid "Compress..."
+msgstr "圧縮..."
+
+#: ../src/ui/view_window.cpp:440
+msgctxt "ViewWindow|"
+msgid "Extract Here"
+msgstr "ここに展開"
+
+#: ../src/ui/view_window.cpp:442
+msgctxt "ViewWindow|"
+msgid "The archive tool"
+msgstr "アーカイブツール"
+
+#: ../src/ui/view_window.cpp:447
+msgctxt "ViewWindow|"
+msgid "Send to device"
+msgstr "デバイスに送る"
+
+#: ../src/ui/view_window.cpp:451
+msgctxt "ViewWindow|"
+msgid "Looking for devices..."
+msgstr "デバイスを探しています..."
+
+#: ../src/ui/view_window.cpp:464 ../src/ui/view_window.cpp:477
+msgctxt "ViewWindow|"
+msgid "No device within reach"
+msgstr "届く範囲にデバイスがありません"
+
+#: ../src/ui/view_window.cpp:484
+msgctxt "ViewWindow|"
+msgid "Copy"
+msgstr "コピー"
+
+#: ../src/ui/view_window.cpp:486
+msgctxt "ViewWindow|"
+msgid "Cut"
+msgstr "切り取り"
+
+#: ../src/ui/view_window.cpp:488
+msgctxt "ViewWindow|"
+msgid "Copy path"
+msgstr "パスをコピー"
+
+#: ../src/ui/view_window.cpp:489
+msgctxt "ViewWindow|"
+msgid "Rename..."
+msgstr "名前の変更..."
+
+#: ../src/ui/view_window.cpp:495
+msgctxt "ViewWindow|"
+msgid "Zoom in"
+msgstr "ズームイン"
+
+#: ../src/ui/view_window.cpp:499 ../src/ui/view_window.cpp:551
+#: ../src/ui/view_window.cpp:557
+msgctxt "ViewWindow|"
+msgid "Move to Trash"
+msgstr "ゴミ箱に移動"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Red"
+msgstr "赤"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Yellow"
+msgstr "黄"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Green"
+msgstr "緑"
+
+#: ../src/ui/view_window.cpp:503
+msgctxt "ViewWindow|"
+msgid "Blue"
+msgstr "青"
+
+#: ../src/ui/view_window.cpp:511
+msgctxt "ViewWindow|"
+msgid "Remove tag"
+msgstr "タグを削除"
+
+#: ../src/ui/view_window.cpp:514
+msgctxt "ViewWindow|"
+msgid "Properties"
+msgstr "プロパティ"
+
+#: ../src/ui/view_window.cpp:530 ../src/ui/view_window.cpp:537
+msgctxt "ViewWindow|"
+msgid "Rename"
+msgstr "名前の変更"
+
+#: ../src/ui/view_window.cpp:531
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "New name for \"%1\":"
+msgstr "「%1」の新しい名前:"
+
+#: ../src/ui/view_window.cpp:537
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "%1 Nothing was changed."
+msgstr "%1 何も変更されていません。"
+
+#: ../src/ui/view_window.cpp:552
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "Move \"%1\" (%2) to the Trash?"
+msgstr "「%1」(%2) をゴミ箱に移動しますか?"
+
+#: ../src/ui/view_window.cpp:558
+#, qt-format
+msgctxt "ViewWindow|"
+msgid "\"%1\" could not be moved to the Trash. Nothing was changed."
+msgstr "「%1」をゴミ箱に移動できませんでした。何も変更されていません。"
+
+#: ../src/ui/view_window.cpp:706
+msgctxt "ViewWindow|"
+msgid "Snapshot"
+msgstr "スナップショット"
+
+#: ../src/ui/view_window.cpp:707
+msgctxt "ViewWindow|"
+msgid "full scan..."
+msgstr "フルスキャン..."
+
+#: ../src/ui/view_window.cpp:707
+msgctxt "ViewWindow|"
+msgid "Ready"
+msgstr "準備完了"
+
+#: ../src/ui/about_box.cpp:368
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "About Chrono Disk Map"
+msgstr "Chrono Disk Map について"
+
+#: ../src/ui/about_box.cpp:369
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Copyright © 2026 Rob Vandenberg"
+msgstr "Copyright © 2026 Rob Vandenberg"
+
+#: ../src/ui/about_box.cpp:370
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Check for Update"
+msgstr "アップデートを確認"
+
+#: ../src/ui/about_box.cpp:371
+msgctxt "chrono_disk_map::AboutBox|"
+msgid "Close"
+msgstr "閉じる"
+
+#: ../src/ui/settings/section_general.cpp:67
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Language"
+msgstr "言語"
+
+#: ../src/ui/settings/section_general.cpp:79
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Theme"
+msgstr "テーマ"
+
+#: ../src/ui/settings/section_general.cpp:87
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "UI scaling"
+msgstr "UI の拡大縮小"
+
+#: ../src/ui/settings/section_general.cpp:103
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Check for updates"
+msgstr "更新の確認"
+
+#: ../src/ui/settings/section_general.cpp:128
+#: ../src/ui/settings/section_general.cpp:245
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Factory reset"
+msgstr "初期化"
+
+#: ../src/ui/settings/section_general.cpp:139
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Delete All Settings"
+msgstr "すべての設定を削除"
+
+#: ../src/ui/settings/section_general.cpp:140
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Check Now"
+msgstr "今すぐ確認"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Daily"
+msgstr "毎日"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Weekly"
+msgstr "毎週"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Monthly"
+msgstr "毎月"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Quarterly"
+msgstr "四半期ごと"
+
+#: ../src/ui/settings/section_general.cpp:141
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Never"
+msgstr "しない"
+
+#: ../src/ui/settings/section_general.cpp:147
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Light"
+msgstr "ライト"
+
+#: ../src/ui/settings/section_general.cpp:148
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Dark"
+msgstr "ダーク"
+
+#: ../src/ui/settings/section_general.cpp:149
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Follow the system"
+msgstr "システムに従う"
+
+#: ../src/ui/settings/section_general.cpp:150
+#: ../src/ui/settings/section_general.cpp:170
+#, qt-format
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "%1%"
+msgstr "%1%"
+
+#: ../src/ui/settings/section_general.cpp:246
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Every profile, template and setting will be deleted. Backup your data first if you want to keep them. A factory reset cannot be undone."
+msgstr "すべてのプロファイル、テンプレート、設定が削除されます。残したい場合は先にデータをバックアップしてください。工場出荷時の状態へのリセットは元に戻せません。"
+
+#: ../src/ui/settings/section_general.cpp:249
+msgctxt "chrono_disk_map::GeneralSection|"
+msgid "Reset"
+msgstr "リセット"
+
+#: ../src/ui/settings/key_capture_dialog.cpp:20
+msgctxt "chrono_disk_map::KeyCaptureDialog|"
+msgid "Press the new key"
+msgstr "新しいキーを押してください"
+
+#: ../src/ui/settings/key_capture_dialog.cpp:21
+#, qt-format
+msgctxt "chrono_disk_map::KeyCaptureDialog|"
+msgid "Press a key for \"%1\""
+msgstr "「%1」のキーを押してください"
+
+#: ../src/ui/settings/settings_window.cpp:182
+#, qt-format
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "%1 - Settings"
+msgstr "%1 - 設定"
+
+#: ../src/ui/settings/settings_window.cpp:187
+#: ../src/ui/settings/settings_window.cpp:232
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Restore Defaults"
+msgstr "既定値に戻す"
+
+#: ../src/ui/settings/settings_window.cpp:230
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Restore defaults"
+msgstr "既定値に戻す"
+
+#: ../src/ui/settings/settings_window.cpp:230
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Restore the default values on this page?"
+msgstr "このページの値を既定値に戻しますか?"
+
+#: ../src/ui/settings/settings_window.cpp:250
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Unsaved changes"
+msgstr "保存されていない変更"
+
+#: ../src/ui/settings/settings_window.cpp:250
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Save the changes you made in Settings?"
+msgstr "設定で行った変更を保存しますか?"
+
+#: ../src/ui/settings/settings_window.cpp:252
+msgctxt "chrono_disk_map::SettingsWindow|"
+msgid "Discard"
+msgstr "破棄"
+
+#: ../src/ui/settings/section_shortcuts.cpp:132
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "Add a key"
+msgstr "キーを追加"
+
+#: ../src/ui/settings/section_shortcuts.cpp:137
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "no key"
+msgstr "キーなし"
+
+#: ../src/ui/settings/section_shortcuts.cpp:150
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "Remove this key"
+msgstr "このキーを削除"
+
+#: ../src/ui/settings/section_shortcuts.cpp:168
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: ../src/ui/settings/section_shortcuts.cpp:171
+#, qt-format
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "The %1 key is reserved and cannot be assigned."
+msgstr "%1 キーは予約済みのため割り当てられません。"
+
+#: ../src/ui/settings/section_shortcuts.cpp:180
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "This key has already been assigned"
+msgstr "このキーは既に割り当てられています"
+
+#: ../src/ui/settings/section_shortcuts.cpp:182
+#, qt-format
+msgctxt "chrono_disk_map::ShortcutsSection|"
+msgid "%1 is assigned to \"%2\". Reassign it to \"%3\"?"
+msgstr "%1 は「%2」に割り当てられています。「%3」に割り当て直しますか？"
+
+#: ../src/ui/settings/section_styles.cpp:107
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Drive"
+msgstr "ドライブ"
+
+#: ../src/ui/settings/section_styles.cpp:108
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Folder"
+msgstr "フォルダー"
+
+#: ../src/ui/settings/section_styles.cpp:109
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "File (default)"
+msgstr "ファイル (既定)"
+
+#: ../src/ui/settings/section_styles.cpp:110
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Free space"
+msgstr "空き領域"
+
+#: ../src/ui/settings/section_styles.cpp:111
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Unknown space"
+msgstr "不明な領域"
+
+#: ../src/ui/settings/section_styles.cpp:175
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "New class"
+msgstr "新しいクラス"
+
+#: ../src/ui/settings/section_styles.cpp:197
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Default view style"
+msgstr "ビューの既定のスタイル"
+
+#: ../src/ui/settings/section_styles.cpp:198
+#: ../src/ui/settings/section_styles.cpp:200
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Flat colors"
+msgstr "単色"
+
+#: ../src/ui/settings/section_styles.cpp:199
+#: ../src/ui/settings/section_styles.cpp:203
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "File classes"
+msgstr "ファイルクラス"
+
+#: ../src/ui/settings/section_styles.cpp:204
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Add a class"
+msgstr "クラスを追加"
+
+#: ../src/ui/settings/section_styles.cpp:205
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Delete the selected class"
+msgstr "選んだクラスを削除"
+
+#: ../src/ui/settings/section_styles.cpp:206
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Description"
+msgstr "説明"
+
+#: ../src/ui/settings/section_styles.cpp:207
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Extensions"
+msgstr "拡張子"
+
+#: ../src/ui/settings/section_styles.cpp:208
+msgctxt "chrono_disk_map::StylesSection|"
+msgid "Class color"
+msgstr "クラスの色"
+
+#: ../src/ui/update_available_dialog.cpp:109
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Download stopped"
+msgstr "ダウンロードを停止しました"
+
+#: ../src/ui/update_available_dialog.cpp:110
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "The download has been stopped.\nThe partially downloaded file has been removed."
+msgstr "ダウンロードを停止しました。\n途中までダウンロードしたファイルは削除されました。"
+
+#: ../src/ui/update_available_dialog.cpp:114
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Installation cancelled"
+msgstr "インストールを取り消しました"
+
+#: ../src/ui/update_available_dialog.cpp:114
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "The installation has been cancelled.\nThe update has not been installed."
+msgstr "インストールを取り消しました。\nアップデートはインストールされていません。"
+
+#: ../src/ui/update_available_dialog.cpp:132
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Skip This Update"
+msgstr "このアップデートをスキップ"
+
+#: ../src/ui/update_available_dialog.cpp:133
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update"
+msgstr "アップデート"
+
+#: ../src/ui/update_available_dialog.cpp:134
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Stop"
+msgstr "停止"
+
+#: ../src/ui/update_available_dialog.cpp:135
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Install"
+msgstr "インストール"
+
+#: ../src/ui/update_available_dialog.cpp:136
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Restart"
+msgstr "再起動"
+
+#: ../src/ui/update_available_dialog.cpp:158
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update complete"
+msgstr "アップデート完了"
+
+#: ../src/ui/update_available_dialog.cpp:159
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Installing update"
+msgstr "アップデートをインストール中"
+
+#: ../src/ui/update_available_dialog.cpp:160
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update downloaded"
+msgstr "更新をダウンロードしました"
+
+#: ../src/ui/update_available_dialog.cpp:161
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Update available"
+msgstr "更新があります"
+
+#: ../src/ui/update_available_dialog.cpp:164
+#, qt-format
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "What is new in version %1 (on GitHub)"
+msgstr "バージョン %1 の新機能 (GitHub)"
+
+#: ../src/ui/update_available_dialog.cpp:167
+#, qt-format
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Saved in %1"
+msgstr "%1 に保存しました"
+
+#: ../src/ui/update_available_dialog.cpp:183
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ../src/ui/update_available_dialog.cpp:186
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Later"
+msgstr "後で"
+
+#: ../src/ui/update_available_dialog.cpp:189
+msgctxt "chrono_disk_map::UpdateAvailableDialog|"
+msgid "Close"
+msgstr "閉じる"
+
+#: ../src/ui/updater.cpp:125
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Version %1 is available. You have version %2."
+msgstr "バージョン %1 が利用できます。お使いのバージョンは %2 です。"
+
+#: ../src/ui/updater.cpp:131
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Version %1 was downloaded and verified."
+msgstr "バージョン %1 をダウンロードして検証しました。"
+
+#: ../src/ui/updater.cpp:149 ../src/ui/updater.cpp:183
+msgctxt "chrono_disk_map::Updater|"
+msgid "Looking for a newer version…"
+msgstr "新しいバージョンを確認しています…"
+
+#: ../src/ui/updater.cpp:171
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
+msgstr "このコピーはパッケージからインストールされていないため、自分でアップデートできません。バージョンは %1 です。"
+
+#: ../src/ui/updater.cpp:196
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "GitHub did not answer the question (error %1). Try again later."
+msgstr "GitHub が問い合わせに応答しませんでした (エラー %1)。後でもう一度お試しください。"
+
+#: ../src/ui/updater.cpp:197
+msgctxt "chrono_disk_map::Updater|"
+msgid "GitHub could not be reached: the answer was not GitHub's. Try again later."
+msgstr "GitHub に接続できませんでした。GitHub 以外からの応答でした。後でもう一度お試しください。"
+
+#: ../src/ui/updater.cpp:198
+msgctxt "chrono_disk_map::Updater|"
+msgid "GitHub could not be reached. Is this computer connected to the internet?"
+msgstr "GitHub に接続できませんでした。このコンピューターはインターネットに接続されていますか？"
+
+#: ../src/ui/updater.cpp:219
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "You have the newest version, %1."
+msgstr "最新のバージョン %1 を使用しています。"
+
+#: ../src/ui/updater.cpp:261
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update could not be saved in %1. Choose Update to try again."
+msgstr "アップデートを %1 に保存できませんでした。もう一度試すには「アップデート」を選んでください。"
+
+#: ../src/ui/updater.cpp:268
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Downloading version %1"
+msgstr "バージョン %1 をダウンロード中"
+
+#: ../src/ui/updater.cpp:323
+msgctxt "chrono_disk_map::Updater|"
+msgid "The download did not complete: the update could not be written, so check the free space in your Downloads folder. Nothing was installed. Choose Update to try again."
+msgstr "ダウンロードが完了しませんでした。アップデートを書き込めなかったため、ダウンロードフォルダーの空き領域を確認してください。何もインストールされていません。もう一度試すには「アップデート」を選んでください。"
+
+#: ../src/ui/updater.cpp:325
+msgctxt "chrono_disk_map::Updater|"
+msgid "The download did not complete. Nothing was installed. Choose Update to try again."
+msgstr "ダウンロードが完了しませんでした。何もインストールされていません。もう一度試すには「アップデート」を選んでください。"
+
+#: ../src/ui/updater.cpp:334
+msgctxt "chrono_disk_map::Updater|"
+msgid "The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was installed."
+msgstr "ダウンロードしたファイルが GitHub のフィンガープリントと一致しないため、保存せず、何もインストールしていません。"
+
+#: ../src/ui/updater.cpp:343
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update could not be saved. Nothing was installed. Choose Update to try again."
+msgstr "アップデートを保存できませんでした。何もインストールされていません。もう一度試すには「アップデート」を選んでください。"
+
+#: ../src/ui/updater.cpp:365
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update has changed since it was checked, so it was not installed. Choose Update to download it again."
+msgstr "確認後にアップデートが変わったため、インストールしていません。もう一度ダウンロードするには「アップデート」を選んでください。"
+
+#: ../src/ui/updater.cpp:376
+msgctxt "chrono_disk_map::Updater|"
+msgid "The setup could not be started. It is still in its folder; choose Install to try again."
+msgstr "セットアップを起動できませんでした。更新はフォルダーに残っています。もう一度試すには「インストール」を選択してください。"
+
+#: ../src/ui/updater.cpp:381 ../src/ui/updater.cpp:402
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Installing version %1."
+msgstr "バージョン %1 をインストールしています。"
+
+#: ../src/ui/updater.cpp:390
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "This system's software installer could not be reached: %1. Choose Install to try again."
+msgstr "このシステムのソフトウェアインストーラーに接続できませんでした：%1。もう一度試すには「インストール」を選択してください。"
+
+#: ../src/ui/updater.cpp:462
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update was not installed. Choose Install to try again."
+msgstr "アップデートはインストールされていません。もう一度試すには「インストール」を選んでください。"
+
+#: ../src/ui/updater.cpp:463
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "The update was not installed: %1. Choose Install to try again."
+msgstr "アップデートはインストールされていません: %1。もう一度試すには「インストール」を選んでください。"
+
+#: ../src/ui/updater.cpp:468
+#, qt-format
+msgctxt "chrono_disk_map::Updater|"
+msgid "Version %1 has been installed.\nRestart to use the new version."
+msgstr "バージョン %1 をインストールしました。\n新しいバージョンを使うには再起動してください。"
+
+#: ../src/app/main.cpp:108
+#, qt-format
+msgctxt "main|"
+msgid "The command line cannot be read.\n%1"
+msgstr "コマンドラインを読み取れません。\n%1"

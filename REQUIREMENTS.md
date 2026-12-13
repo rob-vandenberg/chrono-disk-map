@@ -102,5 +102,5 @@ R-25. **A true Chrono application** (the owner, 12 December 2026). Chrono Disk M
       the Chrono application requirements (`application-requirements.md`): the Settings window, the About window, language, theme,
       UI scaling, the update check, the factory reset and the fonts. Where that document and R-23 disagree, the
       document wins, with two exceptions: the 32 px toolbar icons stay (Q47), and there is no Localization section
-      (Q45). Every text goes through `tr()` from roadmap step 21 on; the program is US English only until the
-      translations follow later (Q48).
+      (Q45). Every text goes through `tr()` from roadmap step 21 on; from 2.0.47 on the program speaks the 13 languages
+      of `application-requirements.md` 8.2 (roadmap step 28).

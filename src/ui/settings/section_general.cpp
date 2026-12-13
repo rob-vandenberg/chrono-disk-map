@@ -10,17 +10,21 @@
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocale>
 #include "ui/c_message_box.h"
 #include <QPushButton>
 #include <QRadioButton>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// section_general.cpp 1.0.40
+// section_general.cpp 2.0.47
 
 // --- Version history ----------------------------------------------------
+// v2.0.47: The 13 languages, the one in use at the top; a choice is shown at once and Cancel puts the old one back;
+//          Restore Defaults chooses the computer's language (application-requirements.md 8.1)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.38: 12 pixels from the UI scaling slider to its percentage, 6 between the Check for updates dropdown and
 //          Check Now (application-requirements.md section 4, gaps E and F)
@@ -40,9 +44,6 @@ constexpr int standardScale = 100;
 constexpr double updatesWider = 1.3;
 constexpr int besideEachOther = 6;   // between controls beside each other (gap E)
 constexpr int sliderToPercent = 12;  // from the UI scaling slider to its percentage (gap F)
-constexpr QLatin1StringView languageKey("appearance/language");
-// The languages the program ships: US English only for now (the owner, Q48); each in its own words
-constexpr QLatin1StringView usEnglish("en_US");
 
 } // namespace
 
@@ -67,7 +68,7 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     m_language->setObjectName(QStringLiteral("language"));
     // 20 languages before a scroll bar (section 8.1 item 4); a language's name is never translated
     m_language->setMaxVisibleItems(languageRows);
-    m_language->addItem(QStringLiteral("English (United States)"), QString(usEnglish));
+    // Filled by load(): the language in use first
     m_language->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     auto* languageRow = new QHBoxLayout;
     languageRow->addWidget(m_language);
@@ -153,6 +154,8 @@ GeneralSection::GeneralSection(const SettingsContext& context)
     connect(m_light, &QRadioButton::clicked, this, [this] { m_context.appearance.setTheme(Theme::Light); });
     connect(m_dark, &QRadioButton::clicked, this, [this] { m_context.appearance.setTheme(Theme::Dark); });
     connect(m_system, &QRadioButton::clicked, this, [this] { m_context.appearance.setTheme(Theme::System); });
+    connect(m_language, &QComboBox::currentIndexChanged, this,
+            [this] { m_context.appearance.setLanguage(m_language->currentData().toString()); });
     connect(m_scale, &QSlider::valueChanged, this, &GeneralSection::showScale);
     // While it is dragged nothing is scaled: the slider would move away from under the pointer (section 10.2)
     connect(m_scale, &QSlider::sliderReleased, this, [this] { m_context.appearance.setScale(m_scale->value()); });
@@ -175,11 +178,33 @@ void GeneralSection::showTheme(Theme theme)
     m_context.appearance.setTheme(theme);
 }
 
+void GeneralSection::showLanguages()
+{
+    // The language in use when Settings opens stands at the top, then the others in the order of their own names
+    // (section 8.1); the order stays while other languages are tried
+    const QSignalBlocker quiet(m_language);
+    m_language->clear();
+    const QList<Appearance::Language> languages = Appearance::languages();
+    for (const Appearance::Language& language : languages) {
+        if (language.code == m_languageBefore)
+            m_language->addItem(language.name, language.code);
+    }
+    for (const Appearance::Language& language : languages) {
+        if (language.code != m_languageBefore)
+            m_language->addItem(language.name, language.code);
+    }
+}
+
 void GeneralSection::load()
 {
     m_themeBefore = m_context.appearance.theme();
     m_scaleBefore = m_context.appearance.scale();
-    m_language->setCurrentIndex(qMax(0, m_language->findData(m_context.settings.value(languageKey, QString(usEnglish)))));
+    m_languageBefore = m_context.appearance.language();
+    showLanguages();
+    {
+        const QSignalBlocker quiet(m_language);
+        m_language->setCurrentIndex(qMax(0, m_language->findData(m_languageBefore)));
+    }
     showTheme(m_themeBefore);
     m_scale->setValue(m_scaleBefore);
     showScale();
@@ -190,7 +215,8 @@ void GeneralSection::load()
 
 void GeneralSection::apply()
 {
-    m_context.settings.setValue(languageKey, m_language->currentData());
+    m_context.appearance.setLanguage(m_language->currentData().toString());
+    m_context.appearance.saveLanguage();
     m_context.settings.setValue(update_settings::frequency, m_updates->currentData().toInt());
     // Only what changed: a theme asked with --dark or --light for this run is not stored by an OK that left it alone
     if (m_context.appearance.theme() != m_themeBefore)
@@ -200,11 +226,13 @@ void GeneralSection::apply()
     // Settings may stay open (Apply): Cancel then puts back what is saved now
     m_themeBefore = m_context.appearance.theme();
     m_scaleBefore = m_context.appearance.scale();
+    m_languageBefore = m_context.appearance.language();
 }
 
 void GeneralSection::showDefaults()
 {
-    m_language->setCurrentIndex(qMax(0, m_language->findData(QString(usEnglish))));
+    // The computer's language when the program has it, else US English (section 8.1 item 8)
+    m_language->setCurrentIndex(qMax(0, m_language->findData(Appearance::defaultLanguage(QLocale::system().name()))));
     showTheme(Theme::System);
     m_scale->setValue(standardScale);
     m_updates->setCurrentIndex(m_updates->findData(static_cast<int>(update_settings::defaultFrequency)));
@@ -246,6 +274,7 @@ void GeneralSection::showUpdateAnswer()
 
 void GeneralSection::revert()
 {
+    m_context.appearance.setLanguage(m_languageBefore);
     m_context.appearance.setTheme(m_themeBefore);
     m_context.appearance.setScale(m_scaleBefore);
 }

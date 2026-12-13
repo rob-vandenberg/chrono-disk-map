@@ -1,6 +1,9 @@
 #include "core/age_text.h"
 #include "core/scanner.h"
 #include "core/us_english.h"
+#include "ui/language_switch.h"
+#include "ui/settings/appearance.h"
+#include "ui/settings/settings_window.h"
 #include "ui/app_settings.h"
 #include "ui/log_console.h"
 #include "ui/main_window.h"
@@ -20,11 +23,18 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTranslator>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QLabel>
+#include <QListWidget>
+#include <QRadioButton>
+#include <QSettings>
 
 // --- Version ------------------------------------------------------------
-// test_language_switch.cpp 1.0.43
+// test_language_switch.cpp 2.0.47
 
 // --- Version history ----------------------------------------------------
+// v2.0.47: Every language's file and Qt's own file load; German shows and US English comes back
 // v1.0.43: The tip's key stands outside its translated words, in its own translated name
 // v1.0.29: Initial release: every window shows a new language at once, and US English again after it
 
@@ -56,6 +66,9 @@ private slots:
     void initTestCase();
     void every_window_shows_the_new_language_at_once_and_us_english_after_it();
     void texts_made_when_asked_follow_the_language_in_use();
+    void every_language_has_its_file_and_qt_s_own();
+    void german_shows_at_once_and_us_english_comes_back();
+    void every_word_fits_in_every_language();
 };
 
 void TestLanguageSwitch::initTestCase()
@@ -118,6 +131,88 @@ void TestLanguageSwitch::texts_made_when_asked_follow_the_language_in_use()
     QCOMPARE(ageText(2 * 3600), QStringLiteral("[2 hours ago]"));
     QVERIFY(QCoreApplication::removeTranslator(&brackets));
     QCOMPARE(ageText(2 * 3600), QStringLiteral("2 hours ago"));
+}
+
+void TestLanguageSwitch::every_language_has_its_file_and_qt_s_own()
+{
+    for (const chrono_disk_map::Appearance::Language& language : chrono_disk_map::Appearance::languages()) {
+        QTranslator program;
+        QVERIFY2(program.load(QStringLiteral(":/i18n/chrono-disk-map_%1").arg(language.code)), qPrintable(language.code));
+        // English has Qt's own words in the code; every other language has Qt's file beside the program's
+        if (!language.code.startsWith(QLatin1String("en"))) {
+            QTranslator qtTexts;
+            QVERIFY2(qtTexts.load(QStringLiteral(":/i18n/qtbase_%1").arg(language.code)), qPrintable(language.code));
+        }
+    }
+}
+
+void TestLanguageSwitch::german_shows_at_once_and_us_english_comes_back()
+{
+    MainWindow window;
+    QMenu* fileMenu = window.menuBar()->actions().first()->menu();
+    chrono_disk_map::showLanguage(QStringLiteral("de"));
+    QCoreApplication::processEvents();
+    QCOMPARE(fileMenu->title(), QStringLiteral("Datei"));
+    QCOMPARE(ageText(2 * 3600), QStringLiteral("vor 2 Stunden"));
+    chrono_disk_map::showLanguage(QStringLiteral("en_US"));
+    QCoreApplication::processEvents();
+    QCOMPARE(fileMenu->title(), QStringLiteral("File"));
+    QCOMPARE(ageText(2 * 3600), QStringLiteral("2 hours ago"));
+}
+
+namespace {
+
+// The words of every button, dropdown, label and choice that is shown fit in the room it has (8.4 item 3)
+QStringList cutWords(const QWidget& window, const QString& code)
+{
+    QStringList cut;
+    for (QWidget* each : window.findChildren<QWidget*>()) {
+        if (!each->isVisible())
+            continue;
+        const auto* label = qobject_cast<QLabel*>(each);
+        if (label != nullptr && (label->wordWrap() || label->text().isEmpty()))
+            continue;
+        const bool hasWords = label != nullptr || qobject_cast<QAbstractButton*>(each) != nullptr
+                              || qobject_cast<QComboBox*>(each) != nullptr;
+        if (hasWords && each->width() < each->minimumSizeHint().width())
+            cut << QStringLiteral("%1: %2 (%3 < %4)").arg(code, each->objectName().isEmpty()
+                                                              ? QString::fromLatin1(each->metaObject()->className())
+                                                              : each->objectName())
+                        .arg(each->width()).arg(each->minimumSizeHint().width());
+    }
+    return cut;
+}
+
+}  // namespace
+
+void TestLanguageSwitch::every_word_fits_in_every_language()
+{
+    QTemporaryDir place;
+    QSettings store(place.filePath(QStringLiteral("settings.conf")), QSettings::IniFormat);
+    chrono_disk_map::Appearance appearance(store);
+    MainWindow main;
+    main.resize(800, 600);
+    main.show();
+    main.showStartDialog();
+    auto* start = main.findChild<StartDialog*>();
+    QVERIFY(start);
+    chrono_disk_map::SettingsWindow settings(store, appearance, AppSettings());
+    settings.show();
+    auto* sections = settings.findChild<QListWidget*>();
+    QStringList cut;
+    for (const chrono_disk_map::Appearance::Language& language : chrono_disk_map::Appearance::languages()) {
+        appearance.setLanguage(language.code);
+        QCoreApplication::processEvents();
+        for (int row = 0; row < sections->count(); ++row) {
+            sections->setCurrentRow(row);
+            QCoreApplication::processEvents();
+            cut << cutWords(settings, language.code + QLatin1Char('/') + sections->item(row)->text());
+        }
+        cut << cutWords(*start, language.code + QStringLiteral("/start"));
+        cut << cutWords(main, language.code + QStringLiteral("/main"));
+    }
+    appearance.setLanguage(QStringLiteral("en_US"));
+    QVERIFY2(cut.isEmpty(), qPrintable(cut.join(QLatin1Char('\n'))));
 }
 
 QTEST_MAIN(TestLanguageSwitch)
