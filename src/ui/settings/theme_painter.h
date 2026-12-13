@@ -8,9 +8,11 @@ class QStyleOptionComplex;
 class QWidget;
 
 // --- Version ------------------------------------------------------------
-// theme_painter.h 1.0.28
+// theme_painter.h 1.0.41
 
 // --- Version history ----------------------------------------------------
+// v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
+//          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
 // v1.0.28: Copied whole from Chrono IP Scanner 1.5.131 (application-requirements.md 9.3.4, 10.3)
 // v1.5.131: Initial release: the parts Fusion would shade itself, drawn from the named colours (changelist CO)
 
@@ -25,7 +27,7 @@ bool paintThemedPrimitive(QStyle::PrimitiveElement element, const QStyleOption* 
                           const QWidget* widget);
 bool paintThemedControl(QStyle::ControlElement element, const QStyleOption* option, QPainter* painter,
                         const QWidget* widget);
-// The scroll bar as a whole; the slider's groove only (the rest of the slider is Fusion's, drawn after it).
+// The scroll bar, the slider and the number box, each as a whole.
 bool paintThemedComplex(const QStyle* style, QStyle::ComplexControl control, const QStyleOptionComplex* option,
                         QPainter* painter, const QWidget* widget);
 

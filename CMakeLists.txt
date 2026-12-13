@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.40 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.41 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.40
+# CMakeLists.txt 1.0.41
 
 # --- Version history ----------------------------------------------------
+# v1.0.41: The whole slider in the named colours; theme and style files at their newest version; Settings 760 x 529
 # v1.0.40: CMessageBox (c_message_box.cpp, copied unchanged from the shared code)
 # v1.0.39: The start dialog says "A folder..."
 # v1.0.38: Page gaps measured from what is drawn (drawn_column, drawn_gap, drawn_room); Settings 760 x 526

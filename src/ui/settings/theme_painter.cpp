@@ -8,13 +8,17 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QSlider>
+#include <QTransform>
 #include <QStyleOption>
 #include <QWidget>
 
 // --- Version ------------------------------------------------------------
-// theme_painter.cpp 1.0.28
+// theme_painter.cpp 1.0.41
 
 // --- Version history ----------------------------------------------------
+// v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
+//          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
 // v1.0.28: Copied whole from Chrono IP Scanner 1.5.131 (application-requirements.md 9.3.4, 10.3)
 // v1.5.131: Initial release: the parts Fusion would shade itself, drawn from the named colours (changelist CO)
 
@@ -49,6 +53,7 @@ public:
     RealPixels(QPainter& painter, const QRect& rect)
         : m_painter(painter)
         , m_rect(painter.transform().mapRect(QRectF(rect)).toAlignedRect())
+        , m_mapping(painter.transform())
     {
         m_painter.save();
         m_painter.resetTransform();
@@ -59,12 +64,15 @@ public:
     RealPixels& operator=(const RealPixels&) = delete;
 
     [[nodiscard]] QRect rect() const { return m_rect; }
+    // Another rectangle in the same painter coordinates as the one given, in device pixels.
+    [[nodiscard]] QRect map(const QRect& rect) const { return m_mapping.mapRect(QRectF(rect)).toAlignedRect(); }
     // The rectangle moved in by half a pixel on each side: a 1 pixel pen on it covers whole pixels.
     [[nodiscard]] QRectF outline() const { return QRectF(m_rect).adjusted(0.5, 0.5, -0.5, -0.5); }
 
 private:
     QPainter& m_painter;
     QRect m_rect;
+    QTransform m_mapping;
 };
 
 void fillAndOutline(QPainter& painter, const QRectF& outline, qreal rounding, const QBrush& fill, const QColor& line)
@@ -230,21 +238,81 @@ void paintScrollBar(const QStyle& style, const QStyleOptionSlider& bar, QPainter
     }
 }
 
-void paintSliderGroove(const QStyle& style, const QStyleOptionSlider& slider, QPainter& painter, const QWidget* widget)
+void paintSlider(const QStyle& style, const QStyleOptionSlider& slider, QPainter& painter, const QWidget* widget)
 {
+    // The groove, its filled part up to the handle, the tick marks and the handle (application-requirements.md,
+    // section 9.3 item 3, and the palette's slider_groove, slider_fill, slider_handle and slider_tick).
     const QRect groove = style.subControlRect(QStyle::CC_Slider, &slider, QStyle::SC_SliderGroove, widget);
-    const RealPixels real(painter, groove);
-    QRectF area(real.rect());
-    // A groove of 4 pixels at 100%, in the middle of the place Fusion gives it.
+    const QRect handle = style.subControlRect(QStyle::CC_Slider, &slider, QStyle::SC_SliderHandle, widget);
+    const bool horizontal = slider.orientation == Qt::Horizontal;
     const qreal thickness = scaledSize(4);
-    if (slider.orientation == Qt::Horizontal) {
-        area = QRectF(area.left(), area.center().y() - thickness / 2, area.width(), thickness);
-    } else {
-        area = QRectF(area.center().x() - thickness / 2, area.top(), thickness, area.height());
+    {
+        const RealPixels real(painter, groove);
+        const QRectF area(real.rect());
+        const QRectF track = horizontal ? QRectF(area.left(), area.center().y() - thickness / 2, area.width(), thickness)
+                                        : QRectF(area.center().x() - thickness / 2, area.top(), thickness, area.height());
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(colour(ThemeColour::SliderGroove));
+        painter.drawRoundedRect(track, thickness / 2, thickness / 2);
+        // The filled part, from the start of the groove to the middle of the handle.
+        const QRectF realHandle = QRectF(real.map(handle));
+        QRectF filled = track;
+        if (horizontal) {
+            (slider.upsideDown ? filled.setLeft(realHandle.center().x()) : filled.setRight(realHandle.center().x()));
+        } else {
+            (slider.upsideDown ? filled.setBottom(realHandle.center().y()) : filled.setTop(realHandle.center().y()));
+        }
+        painter.setBrush(enabled(slider) ? colour(ThemeColour::SliderFill) : colour(ThemeColour::SliderGroove));
+        painter.drawRoundedRect(filled, thickness / 2, thickness / 2);
     }
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(colour(ThemeColour::SliderGroove));
-    painter.drawRoundedRect(area, thickness / 2, thickness / 2);
+    // The tick marks: one at every tick interval, above (or below) the groove, through the middle of whole pixels.
+    if (slider.tickPosition != QSlider::NoTicks && slider.tickInterval > 0 && horizontal) {
+        const RealPixels real(painter, slider.rect);
+        const QRectF whole(real.rect());
+        const QRectF realGroove = QRectF(real.map(groove));
+        const QRectF realHandle = QRectF(real.map(handle));
+        const qreal length = scaledSize(4);
+        const qreal span = realGroove.width() - realHandle.width();
+        // Flat ends: exactly as long as the mark, never half a pixel past them (as in Chrono Thumbnails 3.1.152).
+        QPen tickPen(colour(ThemeColour::SliderTick), 1);
+        tickPen.setCapStyle(Qt::FlatCap);
+        painter.setPen(tickPen);
+        for (int value = slider.minimum; value <= slider.maximum; value += slider.tickInterval) {
+            const qreal x = qFloor(realGroove.left() + realHandle.width() / 2
+                                   + QStyle::sliderPositionFromValue(slider.minimum, slider.maximum, value,
+                                                                     qRound(span), slider.upsideDown))
+                            + 0.5;
+            if ((slider.tickPosition & QSlider::TicksAbove) != 0) {
+                painter.drawLine(QPointF(x, whole.top()), QPointF(x, whole.top() + length));
+            }
+            if ((slider.tickPosition & QSlider::TicksBelow) != 0) {
+                painter.drawLine(QPointF(x, whole.bottom() - length), QPointF(x, whole.bottom()));
+            }
+        }
+    }
+    // The handle, with a button_border outline.
+    {
+        const RealPixels real(painter, handle);
+        fillAndOutline(painter, real.outline(), scaledSize(2), colour(ThemeColour::SliderHandle),
+                       hasFocusOrHover(slider) ? colour(ThemeColour::Focus) : colour(ThemeColour::ButtonBorder));
+    }
+}
+
+void paintSpinBox(const QStyle& style, const QStyleOptionSpinBox& box, QPainter& painter, const QWidget* widget)
+{
+    // A field: a base fill and a field_border outline (focus while it has the keyboard); the arrows in icon colour.
+    paintField(box, painter, true);
+    const QColor arrows = enabled(box) ? colour(ThemeColour::Icon) : colour(ThemeColour::DisabledText);
+    const QRect up = style.subControlRect(QStyle::CC_SpinBox, &box, QStyle::SC_SpinBoxUp, widget);
+    const QRect down = style.subControlRect(QStyle::CC_SpinBox, &box, QStyle::SC_SpinBoxDown, widget);
+    if (!up.isEmpty()) {
+        const RealPixels real(painter, up);
+        paintArrow(painter, QRectF(real.rect()), Qt::UpArrow, arrows);
+    }
+    if (!down.isEmpty()) {
+        const RealPixels real(painter, down);
+        paintArrow(painter, QRectF(real.rect()), Qt::DownArrow, arrows);
+    }
 }
 
 } // namespace
@@ -313,16 +381,24 @@ bool paintThemedControl(QStyle::ControlElement element, const QStyleOption* opti
 bool paintThemedComplex(const QStyle* style, QStyle::ComplexControl control, const QStyleOptionComplex* option,
                         QPainter* painter, const QWidget* widget)
 {
+    if (style == nullptr || option == nullptr || painter == nullptr) {
+        return false;
+    }
+    if (const auto* box = qstyleoption_cast<const QStyleOptionSpinBox*>(option); control == QStyle::CC_SpinBox && box != nullptr) {
+        paintSpinBox(*style, *box, *painter, widget);
+        return true;
+    }
     const auto* slider = qstyleoption_cast<const QStyleOptionSlider*>(option);
-    if (style == nullptr || slider == nullptr || painter == nullptr) {
+    if (slider == nullptr) {
         return false;
     }
     if (control == QStyle::CC_ScrollBar) {
         paintScrollBar(*style, *slider, *painter, widget);
         return true;
     }
-    if (control == QStyle::CC_Slider && (slider->subControls & QStyle::SC_SliderGroove) != 0) {
-        paintSliderGroove(*style, *slider, *painter, widget);
+    if (control == QStyle::CC_Slider) {
+        paintSlider(*style, *slider, *painter, widget);
+        return true;
     }
     return false;
 }

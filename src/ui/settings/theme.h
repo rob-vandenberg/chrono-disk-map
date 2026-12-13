@@ -4,9 +4,11 @@
 #include <QPalette>
 
 // --- Version ------------------------------------------------------------
-// theme.h 1.0.28
+// theme.h 1.0.41
 
 // --- Version history ----------------------------------------------------
+// v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
+//          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
 // v1.0.28: Copied whole from Chrono IP Scanner 1.5.131 (application-requirements.md 9.3.4, 10.3)
 // v1.5.131: The 48 named colours of application-requirements.md (APPLICATION-REQUIREMENTS.md 3.9.2), changelist CO
 // v0.0.3: Initial release, adapted from Chrono Rename
@@ -60,6 +62,9 @@ enum class ThemeColour {
     ScrollbarHandle,
     ScrollbarHandleHover,
     SliderGroove,
+    SliderFill,
+    SliderHandle,
+    SliderTick,
     IndicatorBorder,
     IndicatorFill,
     IndicatorMark,

@@ -7,9 +7,11 @@
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// theme.cpp 1.0.28
+// theme.cpp 1.0.41
 
 // --- Version history ----------------------------------------------------
+// v1.0.41: Copied whole from Chrono IP Scanner (scaled_style 1.5.134): the whole slider in the named colours
+//          slider_fill, slider_handle and slider_tick; a slider as tall as its handle reaches (10.3, 9.3)
 // v1.0.28: Copied whole from Chrono IP Scanner 1.5.131 (application-requirements.md 9.3.4, 10.3)
 // v1.5.131: The 48 named colours of APPLICATION-REQUIREMENTS.md 3.9.2; the palette built from them (changelist CO)
 // v0.0.3: Initial release, adapted from Chrono Rename
@@ -59,6 +61,9 @@ constexpr Colours darkColours{
     0xff4e5155, // scrollbar_handle
     0xff3daee9, // scrollbar_handle_hover
     0xff4e5155, // slider_groove
+    0xff3daee9, // slider_fill
+    0xff35383b, // slider_handle
+    0xff4e5155, // slider_tick
     0xff8e9093, // indicator_border
     0xff1a1c1f, // indicator_fill
     0xff3daee9, // indicator_mark
@@ -110,6 +115,9 @@ constexpr Colours lightColours{
     0xffb8babc, // scrollbar_handle
     0xff3daee9, // scrollbar_handle_hover
     0xffc6c8ca, // slider_groove
+    0xff3daee9, // slider_fill
+    0xffffffff, // slider_handle
+    0xff1e1e1e, // slider_tick
     0xff8c9196, // indicator_border
     0xffffffff, // indicator_fill
     0xff3daee9, // indicator_mark

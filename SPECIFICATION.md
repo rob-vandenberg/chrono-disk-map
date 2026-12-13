@@ -419,7 +419,7 @@ Cancel below the page. Every change takes effect at once; OK and Apply store it,
 changes" warning), Enter never presses OK and Esc is Cancel. A page is a column of groups, each a heading with a frame
 under it; the controls inside a frame do not repeat its heading. Every text is in sentence case. Settings live in
 the user's configuration folder (`QSettings`). The gaps of a page run between what is drawn: the ink of a text and
-the outline of a control or frame (application-requirements.md section 4). The window opens at 760 x 526 pixels at
+the outline of a control or frame (application-requirements.md section 4). The window opens at 760 x 529 pixels at
 100%, the content only, without the title bar: the exact fit of General, the bottom line of its Factory reset frame
 level with the bottom of the sidebar, added up from those gaps (the owner, 13 December 2026). At other scales the
 height is measured from General as it is laid out, since text and controls do not grow exactly with the scale. It is

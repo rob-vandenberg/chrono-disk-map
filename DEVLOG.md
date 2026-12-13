@@ -375,3 +375,14 @@ Every message box is now a `CMessageBox`, copied unchanged from the shared code 
 message boxes stays for the boxes Qt's own file dialogs show (the shared README, item 5). Measured: the Factory reset
 question is 250 x 64 at 50 %, 500 x 128 at 100 % and 1000 x 256 at 200 %, its text wrapped alike at every scale.
 Tests: `test_export_window`, `test_settings_window`, `test_update`, `test_views`, `test_start_dialog`.
+
+## 1.0.41 (13 December 2026)
+
+The slider is drawn whole in the named colours of application-requirements.md 9.2: `slider_groove`, the blue
+`slider_fill` up to the handle, `slider_handle` with a `button_border` outline, and `slider_tick` for the tick marks
+(before: only the groove, the rest Fusion's). `theme`, `theme_painter` and `scaled_style` were copied whole from
+Chrono IP Scanner's newest (scaled_style 1.5.134, with "a slider as tall as its handle reaches"); `program_scale`,
+`scaled_sizes` and `exact_font` were already the same. All 51 named colours now match the master table. The slider
+now draws 22 pixels high, so General's exact fit is 760 x 529 at 100% (measured: the Factory reset frame level with
+the sidebar at 50%, 100%, 150% and 200%; gaps C and F exact). Tests: `test_appearance`, `test_settings_window`,
+`test_ui_scaling`.

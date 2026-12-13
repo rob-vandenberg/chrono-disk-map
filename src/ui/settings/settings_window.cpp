@@ -32,9 +32,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.40
+// settings_window.cpp 1.0.41
 
 // --- Version history ----------------------------------------------------
+// v1.0.41: First and smallest 760 x 529: the slider now draws 22 pixels high (its whole height, handle included)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.38: First and smallest 760 x 526: added up from the gaps of section 4, measured from what is drawn
 // v1.0.37: First and smallest 760 x 566: General fits exactly, the Factory reset frame level with the sidebar
@@ -76,15 +77,15 @@ constexpr QLatin1StringView positionKey("settings-window/position");
 //   17 Language: the top of its box (on the list's top line) down to the bottom of its text
 //   6 + 52 gap A, frame: outline 1, 12, dropdown 26, 12, outline 1
 //   18 + 10 + 6 + 84 gap B, Theme's text, gap A, frame: 1, 12, three round buttons 16 + 6 + 14 + 6 + 16, 12, 1
-//   18 + 13 + 6 + 45 gap B, UI scaling's text, gap A, frame: 1, 12, slider 19, 12, 1
+//   18 + 13 + 6 + 48 gap B, UI scaling's text, gap A, frame: 1, 12, slider 22, 12, 1
 //   18 + 13 + 6 + 52 gap B, Check for updates' text, gap A, frame: 1, 12, dropdown and Check Now 26, 12, 1
 //   18 + 12 + 6 + 52 gap B, Factory reset's text, gap A, frame: 1, 12, Delete All Settings 26, 12, 1
 //   24 + 26 + 12 above the buttons, the buttons, window edge
-//   = 526
+//   = 529
 // Text and controls do not grow exactly with the UI scaling, so at other scales the smallest height is measured from
-// General as it is laid out (keepSmallest); at 100% that gives these 526.
-constexpr QSize firstSize(760, 526);
-constexpr QSize smallestSize(760, 526);
+// General as it is laid out (keepSmallest); at 100% that gives these 529.
+constexpr QSize firstSize(760, 529);
+constexpr QSize smallestSize(760, 529);
 constexpr double largestPartOfScreen = 0.9;
 
 } // namespace
