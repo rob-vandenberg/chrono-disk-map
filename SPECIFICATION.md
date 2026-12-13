@@ -48,6 +48,9 @@ Conventions:
    stays below 100 % while the scan runs, as the used space also holds what no scan reaches (the owner, 11 December
    2026).
 5. The window remembers its size, position and maximized state between runs.
+6. One copy runs per person (application-requirements.md 17): a start while the program already runs brings the
+   running copy to the front, out of a minimized state, and ends. A start with commands on the command line
+   (chapter 15) runs on its own, and so does the root entry (R-24), which counts apart from the person's own copy.
 
 ### 2.1 The menu bar
 

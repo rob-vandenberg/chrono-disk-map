@@ -404,3 +404,11 @@ no key); a key another action has asks first, Tab and Shift+Tab are reserved. A 
 Cancel puts the keys back, OK keeps them. `KeyboardShortcuts` holds the actions
 and keeps only the changed keys under `keyboard-shortcuts/<id>`. Tests: `test_keyboard_shortcuts` (new),
 `test_settings_window`.
+
+## 1.0.44 (13 December 2026)
+
+Single instance (application-requirements.md 17): a start without commands finds the running copy through a local
+socket named after the user's number, asks it to come to the front and ends; the first copy listens. A start with
+commands runs on its own and does not listen; root has its own number, so the root entry runs beside the person's
+copy. A socket file left by a copy that crashed is taken away. `SingleInstance` in `src/app`. Tests:
+`test_single_instance` (new), `test_qt_arguments`; on this machine a second start ended in 0.04 s.

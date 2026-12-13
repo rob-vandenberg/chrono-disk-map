@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.43 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.44 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.43
+# CMakeLists.txt 1.0.44
 
 # --- Version history ----------------------------------------------------
+# v1.0.44: Single instance (application-requirements.md 17)
 # v1.0.43: Settings > Keyboard shortcuts (application-requirements.md 19)
 # v1.0.42: About, Export, Log console and start dialog keep their size; Properties a fixed dialog box
 # v1.0.41: The whole slider in the named colours; theme and style files at their newest version; Settings 760 x 529
@@ -259,9 +260,11 @@ qt_add_resources(chrono_disk_map_ui "icons" PREFIX "/" BASE art FILES
 add_library(chrono_disk_map_app STATIC
     src/app/qt_arguments.cpp
     src/app/qt_arguments.h
+    src/app/single_instance.cpp
+    src/app/single_instance.h
 )
 target_include_directories(chrono_disk_map_app PUBLIC src)
-target_link_libraries(chrono_disk_map_app PUBLIC Qt6::Core)
+target_link_libraries(chrono_disk_map_app PUBLIC Qt6::Core Qt6::Network)
 
 qt_add_executable(chrono-disk-map src/app/main.cpp)
 target_link_libraries(chrono-disk-map PRIVATE chrono_disk_map_app chrono_disk_map_ui Qt6::Widgets)

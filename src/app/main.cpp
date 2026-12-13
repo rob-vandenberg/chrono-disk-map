@@ -1,4 +1,5 @@
 #include "app/qt_arguments.h"
+#include "app/single_instance.h"
 #include "core/command_line.h"
 #include "core/us_english.h"
 #include "ui/app_settings.h"
@@ -19,9 +20,10 @@
 #include <cstdio>
 
 // --- Version ------------------------------------------------------------
-// main.cpp 1.0.40
+// main.cpp 1.0.44
 
 // --- Version history ----------------------------------------------------
+// v1.0.44: A start without commands goes to the copy already running (17)
 // v1.0.40: CMessageBox told the program's scaling and icons at start; Qt's own message boxes still spaced
 // v1.0.33: The Updater and the one restart after the event loop
 // v1.0.31: The theme and scale handed to the Settings window
@@ -78,8 +80,19 @@ int main(int argc, char* argv[])
         std::fprintf(stderr, "The command line cannot be read. %s\n", error.toLocal8Bit().constData());
         return 1;
     }
+    // A start without commands goes to the copy that is already running, which comes to the front, and ends here
+    // (application-requirements.md 17); a start with commands runs on its own. Root counts apart (R-24).
+    SingleInstance single(QStringLiteral("chrono-disk-map"));
+    if (arguments.isEmpty() && single.handOverToRunning())
+        return 0;
     AppSettings settings = AppSettings::load();
     MainWindow window;
+    QObject::connect(&single, &SingleInstance::showRequested, &window, [&window] {
+        if (window.isMinimized())
+            window.showNormal();
+        window.raise();
+        window.activateWindow();
+    });
     ViewManager views(&window, settings);
     views.setAppearance(&store, &appearance);
     // The update check (application-requirements.md 11): by itself as General says, and by hand

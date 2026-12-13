@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# tests/CMakeLists.txt 1.0.43
+# tests/CMakeLists.txt 1.0.44
 
 # --- Version history ----------------------------------------------------
+# v1.0.44: test_single_instance
 # v1.0.43: test_keyboard_shortcuts
 # v1.0.34: test_about_box
 # v1.0.33: test_update, test_release_check and test_program_restart with its probe
@@ -31,6 +32,11 @@ qt_add_executable(test_qt_arguments test_qt_arguments.cpp)
 target_link_libraries(test_qt_arguments PRIVATE chrono_disk_map_app Qt6::Test)
 add_test(NAME test_qt_arguments COMMAND test_qt_arguments)
 set_tests_properties(test_qt_arguments PROPERTIES TIMEOUT 20)
+
+qt_add_executable(test_single_instance test_single_instance.cpp)
+target_link_libraries(test_single_instance PRIVATE chrono_disk_map_app Qt6::Test)
+add_test(NAME test_single_instance COMMAND test_single_instance)
+set_tests_properties(test_single_instance PROPERTIES TIMEOUT 20)
 
 # A test of the core, without a screen
 function(add_core_test name)
