@@ -412,3 +412,10 @@ socket named after the user's number, asks it to come to the front and ends; the
 commands runs on its own and does not listen; root has its own number, so the root entry runs beside the person's
 copy. A socket file left by a copy that crashed is taken away. `SingleInstance` in `src/app`. Tests:
 `test_single_instance` (new), `test_qt_arguments`; on this machine a second start ended in 0.04 s.
+
+## 1.0.45 (13 December 2026)
+
+The toolbar tips of Less detail and More detail read "Less detail (Ctrl -)" and "More detail (Ctrl +)" again, as
+before 1.0.43 (the owner): a key that ends in "-" or "+" stands after a space in a tip; the tips still follow the
+keys of Settings > Keyboard shortcuts. `STATUS.md` brought up to date. Tests: `test_main_window`,
+`test_language_switch`, `test_keyboard_shortcuts`.

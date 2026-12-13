@@ -79,14 +79,15 @@ icon theme, so they show the same as root and under every theme (the owner, 12 D
 | 5 | "Home (Ctrl+Home)" | Ctrl+Home | a house | button |
 | 6 | "Perform a new master scan" | | two blue arrows in a circle | button |
 | 7 | "Scan entire view using master scan" | | a page with two grey arrows in a circle | button |
-| 8 | "Less detail (Ctrl+-)" | Ctrl+- | a solid blue cube | button |
-| 9 | "More detail (Ctrl++)" | Ctrl++ | a lighter, glassy blue cube | button |
+| 8 | "Less detail (Ctrl -)" | Ctrl+- | a solid blue cube | button |
+| 9 | "More detail (Ctrl +)" | Ctrl++ | a lighter, glassy blue cube | button |
 | 10 | "File Classes style (Ctrl+T)" | Ctrl+T | three cubes in yellow, blue and green | toggle |
 | 11 | "Show free space (Ctrl+F)" | Ctrl+F | a green star | toggle |
 | 12 | "Show unaccessible (or not yet scanned) space (Ctrl+U)" | Ctrl+U | a small ghost | toggle |
 
 A tooltip names the key its action has now (the first, as in the menu), and no key when it has none, so a key
-changed in Settings > Keyboard shortcuts shows at once (chapter 14.6). The table gives the standard keys.
+changed in Settings > Keyboard shortcuts shows at once (chapter 14.6). A key that ends in "-" or "+" stands after a
+space: "Ctrl -" (the owner, 13 December 2026). The table gives the standard keys.
 
 1. Groups: [1] | [2 3 4 5] | [6 7] | [8 9] | [10 11 12].
 2. All buttons except 1 are disabled when no view is open. Back and Forward follow the history (chapter 6);

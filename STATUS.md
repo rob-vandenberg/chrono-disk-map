@@ -1,4 +1,8 @@
 # Status of Chrono Disk Map
 
-Version 0.3.26: steps 1 to 18, a quieter log with a status bar sign, a root menu entry, a detail level that stops at the deepest folder, every icon drawn by us, "Open containing folder" that selects the element in the file manager, an app description for Discover, and the full right-click menu, and the scan's progress bar of `ROADMAP.md` are done (the tree in memory, sizes as text, the real disk partitions, the scan, the map layout, the main window and the settings, the start dialog, the views and the map, mouse and navigation, colour styles and free space, the packages). Steps 2 to 9 and
-18 run in autonomous mode (the owner, 11 December 2026). A chosen place is scanned and shown as a map, with hover, tooltips, selection, zoom, navigation, the File Classes style and the free and unknown space.
+Version 1.0.45, released. Steps 1 to 27g of `ROADMAP.md` are done: a chosen place is scanned and shown as a map,
+with hover, tooltips, selection, zoom, navigation, the filter, colour tags, several views, file system changes,
+export, snapshots and the command line. The program has its own fonts and theme, UI scaling from 50% to 200%, the
+Settings window with General, the five map sections and Keyboard shortcuts, updates with restart and factory reset,
+the About window, and the `.deb` and `.rpm` packages. Its windows keep their size and place, every message box is
+the shared `CMessageBox`, and only one copy runs at a time. Next is step 28, the language translations (1.0.46).

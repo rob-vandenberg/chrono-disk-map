@@ -53,4 +53,5 @@ rewritten (10.3). Chrono Disk Map has no Localization section (the owner, Q45).
 | 27e | 1.0.42 | About, Export, Log console and start dialog remember their size; Properties a fixed dialog box (2.3, 2.5, 16) | Done |
 | 27f | 1.0.43 | The Keyboard shortcuts section (19) | Done |
 | 27g | 1.0.44 | Single instance (17) | Done |
-| 28 | 1.0.45 | Add language translations | Open |
+| 27h | 1.0.45 | The toolbar tips of Less and More detail in their old wording ("Ctrl -", "Ctrl +") | Done |
+| 28 | 1.0.46 | Add language translations | Open |

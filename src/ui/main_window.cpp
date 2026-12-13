@@ -31,9 +31,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// main_window.cpp 1.0.43
+// main_window.cpp 1.0.45
 
 // --- Version history ----------------------------------------------------
+// v1.0.45: The tips write a key that ends in "-" or "+" after a space: "Less detail (Ctrl -)"
 // v1.0.43: Every action registered for Settings > Keyboard shortcuts, with the keys kept in the settings (19);
 //          the toolbar tips and the detail sign name the keys the actions have now
 // v1.0.42: The start dialog centred again once it shows at its kept size
@@ -408,11 +409,13 @@ void MainWindow::showKeysInTips()
 {
     // Each tip names the key its action has now, the first as in the menu, and none without a key; again whenever a
     // key changes in Settings > Keyboard shortcuts. A tip that stays the same changes nothing, so this ends there.
+    // A key that ends in "-" or "+" stands after a space, not after a "+": "Less detail (Ctrl -)" (the owner)
     for (auto tip = m_tips.cbegin(); tip != m_tips.cend(); ++tip) {
         const QKeySequence key = tip.key()->shortcut();
-        tip.key()->setToolTip(key.isEmpty() ? tip.value()
-                                            : tip.value() + QStringLiteral(" (")
-                                                  + key.toString(QKeySequence::NativeText) + u')');
+        QString keyText = key.toString(QKeySequence::NativeText);
+        if (keyText.size() > 2 && (keyText.endsWith(QStringLiteral("+-")) || keyText.endsWith(QStringLiteral("++"))))
+            keyText = keyText.left(keyText.size() - 2) + u' ' + keyText.back();
+        tip.key()->setToolTip(key.isEmpty() ? tip.value() : tip.value() + QStringLiteral(" (") + keyText + u')');
     }
     if (m_detailLevel > 0)
         showDetailLevel(m_detailLevel);
