@@ -419,3 +419,10 @@ The toolbar tips of Less detail and More detail read "Less detail (Ctrl -)" and 
 before 1.0.43 (the owner): a key that ends in "-" or "+" stands after a space in a tip; the tips still follow the
 keys of Settings > Keyboard shortcuts. `STATUS.md` brought up to date. Tests: `test_main_window`,
 `test_language_switch`, `test_keyboard_shortcuts`.
+
+## 1.0.46 (13 December 2026)
+
+Page Up and Page Down go to the Settings section above and below, wherever the focus is in the window, sliders,
+lists and dropdowns included; a number field keeps them; nothing happens at the first and the last section (the
+owner). The master no longer gives Page Up and Page Down to the UI scaling slider. The window watches the keys
+before the field with the focus gets them. Tests: `test_settings_window`, `test_keyboard_shortcuts`.

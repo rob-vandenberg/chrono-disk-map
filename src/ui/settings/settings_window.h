@@ -10,9 +10,10 @@ class QKeyEvent;
 class QShowEvent;
 
 // --- Version ------------------------------------------------------------
-// settings_window.h 1.0.43
+// settings_window.h 1.0.46
 
 // --- Version history ----------------------------------------------------
+// v1.0.46: changesSection: Page Up and Page Down change the section
 // v1.0.43: The keyboard shortcuts in the sections' context
 // v1.0.38: The smallest height measured from General at the scale in use
 // v1.0.36: The title bar no longer counted in the first and smallest size
@@ -79,6 +80,8 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     // General laid out anew (what its page draws was measured): the smallest height follows it
     bool eventFilter(QObject* watched, QEvent* event) override;
+    // Page Up or Page Down in this window, outside a number field: the section above or below. True: the key is used
+    bool changesSection(QObject* receiver, const QKeyEvent* key);
 
 private:
     void fitSidebar();

@@ -22,15 +22,17 @@
 #include <QSettings>
 #include <QSignalSpy>
 #include <QSlider>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// test_settings_window.cpp 1.0.43
+// test_settings_window.cpp 1.0.46
 
 // --- Version history ----------------------------------------------------
+// v1.0.46: Page Up and Page Down change the section outside a number field
 // v1.0.43: Keyboard shortcuts in the section list
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
 // v1.0.33: The factory reset warning
@@ -79,6 +81,7 @@ private slots:
     void cancel_with_save_keeps_the_changes();
     void restore_defaults_touches_the_active_section_only();
     void enter_never_presses_ok_and_esc_is_cancel();
+    void page_up_and_page_down_change_the_section_outside_a_number_field();
     void the_map_colours_count_as_changes();
     void a_red_filter_takes_the_new_theme_s_danger_colour();
     void closing_the_main_window_asks_about_unsaved_settings_first();
@@ -196,6 +199,50 @@ void TestSettingsWindow::restore_defaults_touches_the_active_section_only()
     QCOMPARE(window.findChild<QSlider*>(QStringLiteral("elementProportions"))->value(), 10);
     QCOMPARE(shown.last().first().value<AppSettings>().levelContrast, AppSettings().levelContrast);
     QVERIFY(buttonNamed(window, QStringLiteral("Apply"))->isEnabled());  // nothing is saved by it
+}
+
+void TestSettingsWindow::page_up_and_page_down_change_the_section_outside_a_number_field()
+{
+    SettingsWindow window(*m_store, *m_appearance, AppSettings());
+    auto* sidebar = window.findChild<QListWidget*>();
+    QVERIFY(sidebar);
+    // From the sidebar; nothing at the first section
+    QTest::keyClick(sidebar, Qt::Key_PageUp);
+    QCOMPARE(window.currentSection(), settings_sections::general);
+    QTest::keyClick(sidebar, Qt::Key_PageDown);
+    QCOMPARE(window.currentSection(), settings_sections::geometry);
+    // From the UI scaling slider, whose value stays
+    window.showSection(settings_sections::general);
+    QSlider* scale = window.section(settings_sections::general)->findChild<QSlider*>();
+    QVERIFY(scale);
+    const int scaleBefore = scale->value();
+    QTest::keyClick(scale, Qt::Key_PageDown);
+    QCOMPARE(window.currentSection(), settings_sections::geometry);
+    QCOMPARE(scale->value(), scaleBefore);
+    // From a map slider, whose value stays
+    QSlider* contrast = window.findChild<QSlider*>(QStringLiteral("levelContrast"));
+    QVERIFY(contrast);
+    window.showSection(settings_sections::look);
+    const int contrastBefore = contrast->value();
+    QTest::keyClick(contrast, Qt::Key_PageUp);
+    QCOMPARE(window.currentSection(), settings_sections::behavior);
+    QCOMPARE(contrast->value(), contrastBefore);
+    // From the class list on Styles, and nothing after the last section
+    window.showSection(settings_sections::styles);
+    auto* classes = window.section(settings_sections::styles)->findChild<QListWidget*>();
+    QVERIFY(classes);
+    QTest::keyClick(classes, Qt::Key_PageDown);
+    QCOMPARE(window.currentSection(), settings_sections::keyboardShortcuts);
+    QTest::keyClick(classes, Qt::Key_PageDown);
+    QCOMPARE(window.currentSection(), settings_sections::keyboardShortcuts);
+    // A number field keeps the keys
+    window.showSection(settings_sections::general);
+    auto* number = new QSpinBox(window.section(settings_sections::general));
+    number->setRange(0, 100);
+    number->setValue(50);
+    QTest::keyClick(number, Qt::Key_PageUp);
+    QCOMPARE(number->value(), 60);
+    QCOMPARE(window.currentSection(), settings_sections::general);
 }
 
 void TestSettingsWindow::enter_never_presses_ok_and_esc_is_cancel()

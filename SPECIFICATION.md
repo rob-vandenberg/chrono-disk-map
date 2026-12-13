@@ -439,7 +439,10 @@ between runs. A page taller
 than the window scrolls.
 
 The sidebar holds seven sections, none of them nested (the owner, Q44): General, Geometry, Animation, Behavior, Look,
-Styles and Keyboard shortcuts. The sidebar has no icons. **[Interpretation]** The grouping of the settings into frames below is the
+Styles and Keyboard shortcuts. The sidebar has no icons. Page Up and Page Down go to the section above and below,
+wherever the keyboard focus is in the window: on the sliders, in the lists and the dropdowns too. A number field
+keeps them for itself. At General Page Up does nothing, at Keyboard shortcuts Page Down (the owner, 13 December
+2026). **[Interpretation]** The grouping of the settings into frames below is the
 builder's (taken in autonomous mode).
 
 ### 14.0 General
@@ -454,7 +457,8 @@ section (the owner, Q45).
    `appearance/theme`. A theme asked with `--dark` or `--light` for one run is stored only when the person picks
    one here.
 3. "UI scaling": a slider from 50% to 200% in steps of 5%, a tick every 25%, the percentage on its right; the new
-   scale is used when the mouse button is let go (keys use it at once). Stored as `appearance/scale`.
+   scale is used when the mouse button is let go (the arrow keys use it at once, one step of 5% each). Stored as
+   `appearance/scale`.
 
 4. "Check for updates": a dropdown with Daily, Weekly, Monthly, Quarterly and Never (one, seven, 30 and 90 days; the
    default Daily), 30% wider than its longest item, and "Check Now" to its right with its answer beside it. The

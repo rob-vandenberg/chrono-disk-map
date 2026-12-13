@@ -13,6 +13,8 @@
 #include "settings/scaled_sizes.h"
 
 #include <QAbstractButton>
+#include <QAbstractSpinBox>
+#include <QApplication>
 #include <QCloseEvent>
 #include <QDialogButtonBox>
 #include <QEvent>
@@ -32,9 +34,10 @@
 #include <QVBoxLayout>
 
 // --- Version ------------------------------------------------------------
-// settings_window.cpp 1.0.43
+// settings_window.cpp 1.0.46
 
 // --- Version history ----------------------------------------------------
+// v1.0.46: Page Up and Page Down go to the section above and below, outside a number field (the owner)
 // v1.0.43: The keyboard shortcuts in the sections' context
 // v1.0.41: First and smallest 760 x 529: the slider now draws 22 pixels high (its whole height, handle included)
 // v1.0.40: CMessageBox in place of QMessageBox (application-requirements.md 2.1)
@@ -159,6 +162,9 @@ SettingsWindow::SettingsWindow(QSettings& settings, Appearance& appearance, cons
         each->setDefault(false);
     }
     connect(m_sidebar, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
+    // Page Up and Page Down go to the section above and below, wherever the focus is in the window (the owner,
+    // 13 December 2026): seen before the field that has the focus gets them (eventFilter)
+    qApp->installEventFilter(this);
     connect(buttons, &QDialogButtonBox::accepted, this, &SettingsWindow::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &SettingsWindow::cancel);
     m_apply = buttons->button(QDialogButtonBox::Apply);
@@ -451,9 +457,31 @@ void SettingsWindow::keepSmallest()
 
 bool SettingsWindow::eventFilter(QObject* watched, QEvent* event)
 {
+    if (event->type() == QEvent::KeyPress && changesSection(watched, static_cast<QKeyEvent*>(event)))
+        return true;
     if (watched == m_general && event->type() == QEvent::LayoutRequest)
         QMetaObject::invokeMethod(this, &SettingsWindow::keepSmallest, Qt::QueuedConnection);
     return QDialog::eventFilter(watched, event);
+}
+
+bool SettingsWindow::changesSection(QObject* receiver, const QKeyEvent* key)
+{
+    const bool up = key->key() == Qt::Key_PageUp;
+    if ((!up && key->key() != Qt::Key_PageDown) || (key->modifiers() & ~Qt::KeypadModifier) != Qt::NoModifier)
+        return false;
+    // Only for this window: its dialog boxes, message boxes and open dropdown lists keep their own keys
+    auto* widget = qobject_cast<QWidget*>(receiver);
+    if (widget == nullptr || widget->window() != this)
+        return false;
+    // A number field keeps Page Up and Page Down; its text field is inside it
+    for (const QWidget* at = widget; at != nullptr && at != this; at = at->parentWidget())
+        if (qobject_cast<const QAbstractSpinBox*>(at) != nullptr)
+            return false;
+    // At the first and the last section nothing happens
+    const int row = m_sidebar->currentRow() + (up ? -1 : 1);
+    if (row >= 0 && row < m_sidebar->count())
+        m_sidebar->setCurrentRow(row);
+    return true;
 }
 
 void SettingsWindow::resizeEvent(QResizeEvent* event)

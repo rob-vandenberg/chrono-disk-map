@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-disk-map VERSION 1.0.45 LANGUAGES CXX)
+project(chrono-disk-map VERSION 1.0.46 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 1.0.45
+# CMakeLists.txt 1.0.46
 
 # --- Version history ----------------------------------------------------
+# v1.0.46: Page Up and Page Down change the Settings section
 # v1.0.45: The detail tips in their old wording
 # v1.0.44: Single instance (application-requirements.md 17)
 # v1.0.43: Settings > Keyboard shortcuts (application-requirements.md 19)
